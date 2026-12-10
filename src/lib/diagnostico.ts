@@ -1,6 +1,6 @@
 // Diagnóstico visual da prévia: arquétipo, dom, travas, números ausentes (lições) e planos de expressão.
 // Mesma convenção de src/lib/numerologia.ts. Textos curtos, para ler em segundos.
-import { anoPessoal, calcularMapa, letras, sequencias, triangulo, valor, type Mapa , ANO_REF } from './numerologia';
+import { anoPessoal, calcularMapa, idade, letras, reduzir, sequencias, triangulo, valor, type Mapa, ANO_REF } from './numerologia';
 import { num, ANOS, type Area } from './numeros';
 import { CENAS, CONSEQUENCIA_FRASE, TEMPO_FRASE, gen, type Genero, type Respostas } from './quiz';
 
@@ -224,9 +224,103 @@ export type Diagnostico = {
   triangulo: { letras: string[]; linhas: number[][] };
   sequencias: { numero: number; linha: number; inicio: number; tamanho: number }[];
   bloqueios: Bloqueio[];
+  momento: Momento;
   janela: string;
   tempo: string;
 };
+
+export type Momento = {
+  idade: number;
+  pinaculos: { n: number; de: number; ate: number | null; ausente: boolean }[];
+  atual: number;
+  fase: string;
+  pede: string;
+  desafio: { n: number; texto: string };
+  liga: { texto: string; forte: boolean };
+  tempoLinha: string;
+  proximo: string;
+};
+
+/** O que cada Pináculo pede (fase da vida regida por um número). */
+const PINACULO: Record<number, string> = {
+  1: 'independência: assumir as próprias decisões e o próprio dinheiro',
+  2: 'parceria: crescer junto, sem se apagar para agradar',
+  3: 'expressão: mostrar o que você sabe fazer e ser vist{o|a} por isso',
+  4: 'construção: base, rotina e organização para o dinheiro parar de escapar',
+  5: 'mudança: sair do que ficou pequeno e arriscar com critério',
+  6: 'responsabilidade: cuidar de quem você ama sem deixar a sua vida para depois',
+  7: 'aprofundamento: entender os próprios padrões antes do próximo passo',
+  8: 'colheita material: cobrar, negociar e ocupar o lugar que é seu',
+  9: 'encerramento: soltar o que já terminou para abrir espaço ao novo',
+};
+
+/** Desafio de cada período (diferença entre os números da data). */
+const DESAFIO: Record<number, string> = {
+  0: 'escolher. Com todas as portas abertas, o risco é não entrar em nenhuma',
+  1: 'se afirmar sem medo de desagradar',
+  2: 'não se apagar para evitar conflito',
+  3: 'parar de se espalhar e terminar o que começa',
+  4: 'largar a sensação de que tudo depende de você',
+  5: 'usar a liberdade sem perder o controle do dinheiro',
+  6: 'parar de se responsabilizar pela vida de todo mundo',
+  7: 'confiar e pedir ajuda em vez de se isolar',
+  8: 'ter uma relação com dinheiro sem medo e sem culpa',
+};
+
+const FASE = [
+  { nome: 'fase de formação', texto: 'É agora que os padrões do nome se fixam. O que você destravar nesta fase deixa de se repetir pelo resto da vida.' },
+  { nome: 'fase de construção', texto: 'É a fase de juntar e crescer. Por isso um bloqueio de prosperidade pesa tanto agora: cada ano travado é um ano a menos de construção.' },
+  { nome: 'fase de consolidação', texto: 'Você já viu esse padrão voltar mais de uma vez. Não é azar: é a vibração do seu nome pedindo para ser trabalhada.' },
+  { nome: 'fase de colheita', texto: 'O mapa diz que este é o tempo de colher o que é seu, e não de continuar carregando o que é dos outros.' },
+];
+
+function momento(r: Respostas, ausentes: number[], b1: { titulo: string; n: number } | undefined, caminho: number, hoje = new Date()): Momento {
+  const g = r.genero;
+  const anos = idade({ dia: r.dia, mes: r.mes, ano: r.ano }, hoje);
+  const b = (n: number) => reduzir(n, false);
+  const M = b(r.mes);
+  const D = b(r.dia);
+  const A = b(String(r.ano).split('').reduce((s, x) => s + Number(x), 0));
+  const p1 = reduzir(M + D);
+  const p2 = reduzir(D + A);
+  const p3 = reduzir(b(p1) + b(p2));
+  const p4 = reduzir(M + A);
+  const des = [Math.abs(M - D), Math.abs(D - A), 0, Math.abs(M - A)];
+  des[2] = Math.abs(des[0] - des[1]);
+  const fim1 = 36 - b(caminho);
+  const limites = [fim1, fim1 + 9, fim1 + 18];
+  const pinaculos = [p1, p2, p3, p4].map((n, i) => ({ n, de: i === 0 ? 0 : limites[i - 1] + 1, ate: i < 3 ? limites[i] : null, ausente: ausentes.includes(b(n)) }));
+  const atual = anos <= limites[0] ? 0 : anos <= limites[1] ? 1 : anos <= limites[2] ? 2 : 3;
+  const P = pinaculos[atual];
+  const dn = des[atual];
+  const titulo = b1 ? b1.titulo.replace(/^./, (c) => c.toLowerCase()) : '';
+  let liga = { texto: '', forte: false };
+  if (P.ausente)
+    liga = { texto: `Este período vibra no ${P.n}, e o ${b(P.n)} é justamente um número que falta no seu nome. A vida está pedindo uma energia que o seu nome não tem. É por isso que o bloqueio pesa mais agora do que antes.`, forte: true };
+  else if (dn > 0 && ausentes.includes(dn))
+    liga = { texto: `O desafio deste período é o ${dn}, e o ${dn} também falta no seu nome. O mesmo ponto aparece duas vezes no seu mapa: não é coincidência que ele esteja travando agora.`, forte: true };
+  else if (titulo)
+    liga = { texto: `Repare como o desafio deste período conversa com o seu bloqueio principal, ${titulo}: os dois pedem a mesma virada.`, forte: false };
+  const t = r.tempo;
+  const tempoLinha =
+    t === 3 ? 'Você disse que vive isso desde que se lembra. Faz sentido: bloqueio de nome vem com o nome, desde o primeiro dia.'
+    : t === 2 ? `Mais de três anos, nos seus ${anos} anos de vida: tempo suficiente para deixar de ser fase e virar padrão.`
+    : t === 1 ? 'Um ou dois anos é o tempo que um bloqueio leva para sair do acaso e começar a se repetir.'
+    : t === 0 ? 'Se começou há poucos meses, é o melhor momento para agir: o padrão ainda não se fixou.'
+    : '';
+  const proximo = atual < 3 ? `Em ${r.ano + limites[atual] + 1} você entra no próximo período, regido pelo ${pinaculos[atual + 1].n}. O que não for destravado até lá tende a ir junto.` : '';
+  return {
+    idade: anos,
+    pinaculos,
+    atual,
+    fase: gen(`${FASE[atual].nome}|${FASE[atual].texto}`, g),
+    pede: gen(PINACULO[b(P.n)], g),
+    desafio: { n: dn, texto: gen(DESAFIO[dn], g) },
+    liga: { texto: gen(liga.texto, g), forte: liga.forte },
+    tempoLinha: gen(tempoLinha, g),
+    proximo,
+  };
+}
 
 export type Bloqueio = {
   tipo: 'ausente' | 'sequencia' | 'caminho' | 'tensao' | 'excesso';
@@ -301,6 +395,7 @@ export function diagnosticar(r: Respostas, anoRef = ANO_REF): Diagnostico {
   const tempo = r.tempo !== undefined ? TEMPO_FRASE[r.tempo] : '';
   const anoN = anoPessoal({ dia: r.dia, mes: r.mes, ano: r.ano }, anoRef).numero;
   return {
+    momento: momento(r, ausentes, bloqueios[0], m.caminho.numero),
     tempo,
     triangulo: tri,
     sequencias: seqs,

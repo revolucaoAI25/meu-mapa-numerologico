@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { AlertTriangle, ArrowRight, Lock } from 'lucide-react';
 import { AREAS, CENAS, gen, type Respostas } from '@/lib/quiz';
-import { diagnosticar, type Bloqueio } from '@/lib/diagnostico';
+import { diagnosticar, type Bloqueio, type Momento } from '@/lib/diagnostico';
 import { ANOS } from '@/lib/numeros';
 import { Revela } from './Resultado';
 import { Mandala } from './Simbolos';
@@ -129,6 +129,62 @@ function CartaoBloqueio({ b, i, contagem, area }: { b: Bloqueio; i: number; cont
   );
 }
 
+function MomentoVida({ mo }: { mo: Momento }) {
+  const [faseNome, faseTexto] = mo.fase.split('|');
+  return (
+    <div className="vidro px-5 py-6 text-left">
+      <p className="text-[10px] font-bold uppercase tracking-[.22em] text-ouro">Por que isso pesa agora</p>
+      <h3 className="mt-2 font-serif text-[22px] leading-tight text-marfim">
+        {mo.idade} anos: a sua <span className="ouro-texto">{faseNome}</span>
+      </h3>
+      {/* Linha dos 4 pináculos */}
+      <div className="mt-9 flex gap-1.5">
+        {mo.pinaculos.map((p, i) => {
+          const atual = i === mo.atual;
+          return (
+            <div key={i} className="relative flex-1">
+              {atual && (
+                <span className="absolute -top-5 left-1/2 -translate-x-1/2 whitespace-nowrap text-[9.5px] font-bold uppercase tracking-[.14em] text-ouro-claro">você está aqui</span>
+              )}
+              <div
+                className={`flex h-14 flex-col items-center justify-center rounded-xl border transition ${
+                  atual ? 'border-ouro bg-ouro/15 shadow-brilho' : p.ausente ? 'border-alerta/40 bg-alerta-fundo/60' : 'border-white/10 bg-white/[.03]'
+                } ${i < mo.atual ? 'opacity-50' : ''}`}
+              >
+                <span className={`font-serif text-[22px] leading-none ${atual ? 'text-ouro-claro' : p.ausente ? 'text-alerta' : 'text-marfim/70'}`}>{p.n}</span>
+                {p.ausente && <span className="mt-0.5 text-[8.5px] font-bold uppercase tracking-wider text-alerta">falta no nome</span>}
+              </div>
+              <p className="mt-1.5 text-center text-[10.5px] text-marfim/45">{p.ate === null ? `${p.de}+ anos` : `${p.de}–${p.ate}`}</p>
+            </div>
+          );
+        })}
+      </div>
+      <p className="mt-4 text-[14.5px] leading-snug text-marfim/80">{faseTexto}</p>
+      <div className="mt-4 space-y-2.5">
+        <div className="rounded-2xl bg-white/[.04] px-4 py-3">
+          <p className="text-[9.5px] font-bold uppercase tracking-[.16em] text-ouro">Este período pede</p>
+          <p className="mt-1 text-[14.5px] leading-snug text-marfim/90">{mo.pede.replace(/^./, (c) => c.toUpperCase())}.</p>
+        </div>
+        <div className="rounded-2xl bg-white/[.04] px-4 py-3">
+          <p className="text-[9.5px] font-bold uppercase tracking-[.16em] text-alerta">O seu desafio agora · {mo.desafio.n}</p>
+          <p className="mt-1 text-[14.5px] leading-snug text-marfim/90">{mo.desafio.texto.replace(/^./, (c) => c.toUpperCase())}.</p>
+        </div>
+      </div>
+      {mo.liga.texto && (
+        <p className={`mt-4 rounded-2xl px-4 py-3 text-[14.5px] leading-snug ${mo.liga.forte ? 'border border-alerta-vivo/40 bg-alerta-fundo text-marfim' : 'text-marfim/80'}`}>
+          {mo.liga.forte && <AlertTriangle size={15} className="mb-0.5 mr-1.5 inline text-alerta" />}
+          {mo.liga.texto}
+        </p>
+      )}
+      {(mo.tempoLinha || mo.proximo) && (
+        <p className="mt-3 text-[13.5px] leading-snug text-marfim/60">
+          {mo.tempoLinha} {mo.proximo}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export function Diagnostico({ r, onSeguir }: { r: Respostas; onSeguir: () => void }) {
   const d = useMemo(() => diagnosticar(r), [r]);
   const g = r.genero;
@@ -242,6 +298,11 @@ export function Diagnostico({ r, onSeguir }: { r: Respostas; onSeguir: () => voi
             Não é falta de esforço. Na numerologia, bloqueio que não é trabalhado <b className="text-marfim">volta em forma de padrão</b>, em {area} e no resto da vida.
           </p>
         </div>
+      </Revela>
+
+      {/* Momento de vida */}
+      <Revela className="mt-6">
+        <MomentoVida mo={d.momento} />
       </Revela>
 
       {/* Ciclo */}

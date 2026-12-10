@@ -423,9 +423,29 @@ function Famosos({ onSeguir }: { onSeguir: () => void }) {
       <div className="cascata">
         <p className="rotulo">Antes de ler o seu nome</p>
         <h1 className="titulo mt-3">
-          Eles ficaram conhecidos <span className="ouro-texto italic">por outro nome</span>
+          O seu nome não é só um nome. <span className="ouro-texto italic">É uma vibração.</span>
         </h1>
-        <p className="texto mt-3">Na numerologia, cada nome vibra num número. Veja a vibração do nome de batismo e a do nome que o Brasil inteiro conhece.</p>
+        <p className="texto mt-3">
+          Toda vez que alguém te chama, que você assina ou se apresenta, essa vibração se repete. Na numerologia, ela mostra os seus talentos e também os bloqueios que voltam sempre.
+        </p>
+      </div>
+      <div className="mt-6 grid grid-cols-3 gap-2 tela-entra" style={{ animationDelay: '200ms' }}>
+        {[
+          ['1', 'Entender o que o seu nome vibra'],
+          ['2', 'Ver o que ele trava'],
+          ['3', 'Escolher mudar isso'],
+        ].map(([n, t]) => (
+          <div key={n} className="vidro flex flex-col items-center gap-1.5 px-2 py-3">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full border border-ouro/50 font-serif text-[14px] text-ouro-claro">{n}</span>
+            <span className="text-[11.5px] leading-tight text-marfim/75">{t}</span>
+          </div>
+        ))}
+      </div>
+      <div className="mt-8 tela-entra" style={{ animationDelay: '350ms' }}>
+        <p className="font-serif text-[20px] leading-snug text-marfim">
+          E ninguém precisa ficar preso a ela. <span className="text-ouro-claro">Eles não ficaram.</span>
+        </p>
+        <p className="texto mt-2 text-[14.5px]">Estes nomes que o Brasil inteiro conhece não são os de batismo. Compare a vibração de cada um:</p>
       </div>
       <div className="mt-7 space-y-3.5">
         {lista.map((f, i) => {
@@ -454,9 +474,11 @@ function Famosos({ onSeguir }: { onSeguir: () => void }) {
       </div>
       <div className="vidro moldura mt-7 px-5 py-6">
         <p className="font-serif text-[21px] leading-snug text-marfim">
-          O nome que você carrega <span className="text-ouro-claro">vibra todos os dias.</span>
+          Eles não mudaram quem eram. <span className="text-ouro-claro">Mudaram a vibração que carregavam.</span>
         </p>
-        <p className="texto mt-2 text-[15px]">Essa vibração pode abrir caminhos ou criar bloqueios que se repetem. Agora é a vez do seu.</p>
+        <p className="texto mt-2 text-[15px]">
+          Você não precisa trocar de nome para mudar a sua. Mas precisa saber o que ela diz hoje: onde o seu nome te favorece e onde ele te trava. É isso que vamos ler agora.
+        </p>
       </div>
       <button type="button" className="btn-ouro mt-7" onClick={onSeguir}>
         <Sparkles size={18} /> Ler o meu nome
