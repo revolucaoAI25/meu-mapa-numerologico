@@ -192,6 +192,37 @@ export function MapaView({ r, bumps = [], token, avisoBumps = false }: { r: Resp
         </div>
       </Revela>
 
+      {/* Bloqueios e chaves */}
+      <section>
+        <Titulo rotulo="Seus bloqueios" id="bloqueios">
+          Os seus {mc.bloqueios.length} bloqueios e as chaves
+        </Titulo>
+        <div className="space-y-4">
+          {mc.bloqueios.map((b, i) => (
+            <Revela key={b.titulo}>
+              <article className="overflow-hidden rounded-[24px] border border-alerta-vivo/40 bg-gradient-to-b from-alerta-fundo to-ameixa-noite">
+                <div className="px-5 pb-4 pt-5">
+                  <div className="flex items-center gap-4">
+                    <span className="flex h-14 min-w-[56px] items-center justify-center rounded-2xl border border-alerta-vivo/60 bg-alerta-escuro px-2 font-serif text-[24px] text-white">{b.marca}</span>
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-[.2em] text-alerta">Bloqueio {i + 1}</p>
+                      <h3 className="font-serif text-[21px] leading-tight text-marfim">{b.titulo}</h3>
+                      <p className="text-[12px] text-marfim/50">{b.origem}</p>
+                    </div>
+                  </div>
+                  <p className="texto mt-4 text-[15.5px]">{b.texto}</p>
+                  <p className="mt-2 text-[15px] font-medium leading-snug text-marfim">{b.sintoma}</p>
+                </div>
+                <div className="papel !rounded-none px-5 py-4">
+                  <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[.2em] text-uva">⚿ A chave · {b.chave.nome}</p>
+                  <p className="mt-1.5 text-[15px] leading-snug text-ameixa/85">{b.chave.pratica}</p>
+                </div>
+              </article>
+            </Revela>
+          ))}
+        </div>
+      </section>
+
       {/* Capítulos numéricos */}
       {mc.capitulos.slice(1, 6).map((c, i) => (
         <section key={c.id}>

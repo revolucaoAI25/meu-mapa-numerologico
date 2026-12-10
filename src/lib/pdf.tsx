@@ -137,6 +137,33 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = []): Promise<Buf
         <Rodape nome={mc.primeiro} />
       </Page>
 
+      {/* Bloqueios e chaves */}
+      <Page size="A4" style={s.pagina}>
+        <Text style={s.rotulo}>Seus bloqueios</Text>
+        <Text style={s.h1}>Os seus {mc.bloqueios.length} bloqueios e as chaves</Text>
+        {mc.bloqueios.map((b, i) => (
+          <View key={b.titulo} wrap={false} style={{ marginTop: 14, borderRadius: 10, borderWidth: 1, borderColor: '#D9A3AE', overflow: 'hidden' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', padding: 10, backgroundColor: '#FBEFF1' }}>
+              <View style={{ minWidth: 40, height: 34, borderRadius: 8, backgroundColor: '#8E1F35', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 }}>
+                <Text style={{ fontFamily: 'Serif', fontSize: 15, color: '#FFFFFF' }}>{b.marca}</Text>
+              </View>
+              <View style={{ marginLeft: 10, flex: 1 }}>
+                <Text style={{ fontSize: 7, fontWeight: 700, letterSpacing: 1.6, color: '#8E1F35', textTransform: 'uppercase' }}>Bloqueio {i + 1} · {b.origem}</Text>
+                <Text style={{ fontFamily: 'Serif', fontSize: 14, color: K.ameixa, marginTop: 2 }}>{b.titulo}</Text>
+              </View>
+            </View>
+            <View style={{ paddingHorizontal: 10, paddingVertical: 8 }}>
+              <Text>{b.texto} {b.sintoma}</Text>
+              <View style={{ marginTop: 8, backgroundColor: '#EFE7F1', borderRadius: 8, padding: 8 }}>
+                <Text style={{ fontSize: 7, fontWeight: 700, letterSpacing: 1.6, color: K.ouroEsc, textTransform: 'uppercase' }}>A chave · {b.chave.nome}</Text>
+                <Text style={{ marginTop: 3 }}>{b.chave.pratica}</Text>
+              </View>
+            </View>
+          </View>
+        ))}
+        <Rodape nome={mc.primeiro} />
+      </Page>
+
       {/* Capítulos numéricos */}
       {mc.capitulos.slice(1, 6).map((c, i) => (
         <Page key={c.id} size="A4" style={s.pagina}>

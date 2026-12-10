@@ -5,7 +5,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, ChevronLeft, Lock, Sparkles } from 'lucide-react';
 import { caminhoDeVida, dataValida, expressao, idade, letras as letrasDe, motivacao, normalizarNome, primeiroNome, triangulo, valor, type Data } from '@/lib/numerologia';
 import { num, type Area } from '@/lib/numeros';
-import { AREAS, AREA_IDS, CENAS, CONSEQUENCIAS, MESES, codificar, gen, type Genero, type Respostas } from '@/lib/quiz';
+import { AREAS, AREA_IDS, CENAS, CONSEQUENCIAS, MESES, TEMPOS, codificar, gen, type Genero, type Respostas } from '@/lib/quiz';
+
+const PERGUNTA_FINAL: Record<Area, string> = {
+  dinheiro: 'Por causa do dinheiro, o que mais te machuca hoje?',
+  reconhecimento: 'Por não ser valorizad{o|a}, o que mais te machuca hoje?',
+  projetos: 'Por não tirar os planos do papel, o que mais te machuca hoje?',
+  recomeco: 'Nessa fase, o que mais te machuca hoje?',
+};
 import { arquetipo, DOM, TRAVA } from '@/lib/diagnostico';
 import { trackCustom } from '@/lib/tracking';
 import { especialista, famosos, prints } from '@/config/oferta';
@@ -16,9 +23,9 @@ import { CartaoEspecialista, Retrato } from './Especialista';
 export { Retrato };
 import { Resultado } from './Resultado';
 
-type Tela = 'abertura' | 'cena' | 'genero' | 'data' | 'caminho' | 'famosos' | 'nome' | 'vogais' | 'depoimento' | 'especialista' | 'trava' | 'analise' | 'resultado';
+type Tela = 'abertura' | 'cena' | 'tempo' | 'genero' | 'data' | 'caminho' | 'famosos' | 'nome' | 'vogais' | 'depoimento' | 'especialista' | 'trava' | 'analise' | 'resultado';
 
-const ORDEM: Tela[] = ['abertura', 'cena', 'genero', 'data', 'caminho', 'famosos', 'nome', 'vogais', 'depoimento', 'especialista', 'trava', 'analise', 'resultado'];
+const ORDEM: Tela[] = ['abertura', 'cena', 'tempo', 'genero', 'data', 'caminho', 'famosos', 'nome', 'vogais', 'depoimento', 'especialista', 'trava', 'analise', 'resultado'];
 const CHAVE = 'cdn:quiz';
 export const CHAVE_LEITURA = 'cdn:leitura';
 
@@ -96,7 +103,10 @@ export function Funil() {
       <main className={`wrap ${saindo ? 'tela-sai' : 'tela-entra'}`} key={tela}>
         {tela === 'abertura' && <Abertura onEscolher={(area) => ir('cena', { area })} />}
         {tela === 'cena' && r.area && (
-          <Escolha rotulo={AREAS[r.area].titulo} titulo="Qual dessas frases parece ter sido escrita sobre você?" opcoes={CENAS[r.area].map((c) => `“${gen(c.texto, g)}”`)} serif onEscolher={(cena) => ir('genero', { cena })} />
+          <Escolha rotulo={AREAS[r.area].opcao} titulo="Qual dessas frases parece ter sido escrita sobre você?" opcoes={CENAS[r.area].map((c) => `“${gen(c.texto, g)}”`)} serif onEscolher={(cena) => ir('tempo', { cena })} />
+        )}
+        {tela === 'tempo' && r.area && r.cena !== undefined && (
+          <Escolha rotulo="Sobre isso" titulo="Há quanto tempo você vive isso?" opcoes={TEMPOS} onEscolher={(tempo) => ir('genero', { tempo })} />
         )}
         {tela === 'genero' && <TelaGenero onEscolher={(genero) => ir('data', { genero })} />}
         {tela === 'data' && <TelaData g={g} inicial={r} onPronto={(d) => ir('caminho', d)} />}
@@ -107,7 +117,7 @@ export function Funil() {
         {tela === 'depoimento' && <Depoimento g={g} onSeguir={() => ir('especialista')} />}
         {tela === 'especialista' && <Especialista onSeguir={() => ir('trava')} />}
         {tela === 'trava' && r.area && (
-          <Escolha rotulo="Última pergunta" titulo="E quando isso acontece, o que mais te custa?" opcoes={CONSEQUENCIAS[r.area].map((c) => gen(c, g))} onEscolher={(i) => ir('analise', { consequencia: i, civil: 1, intencao: 0 })} />
+          <Escolha rotulo="Última pergunta" titulo={gen(PERGUNTA_FINAL[r.area], g)} opcoes={CONSEQUENCIAS[r.area].map((c) => gen(c, g))} onEscolher={(i) => ir('analise', { consequencia: i, civil: 1, intencao: 0 })} />
         )}
         {tela === 'analise' && completo(r) && <Analise r={r} onFim={() => ir('resultado')} />}
         {tela === 'resultado' && completo(r) && <Resultado r={r} />}
@@ -313,16 +323,24 @@ function Abertura({ onEscolher }: { onEscolher: (a: Area) => void }) {
         <Selo className="relative h-32 w-32 drop-shadow-[0_0_30px_rgba(217,182,120,.55)]" animado />
       </div>
       <p className="rotulo mt-6">Código do Seu Nome · teste gratuito</p>
-      <h1 className="mt-3 font-serif text-[33px] leading-[1.08] text-marfim">
-        Por que tanto esforço <span className="ouro-texto italic">não vira prosperidade</span> na sua vida?
+      <h1 className="mt-3 font-serif text-[34px] leading-[1.06] text-marfim">
+        Descubra a <span className="ouro-texto italic">numerologia do seu nome</span>
       </h1>
-      <p className="texto mt-4">
-        Na numerologia, o seu <b className="text-marfim">nome</b> e a sua <b className="text-marfim">data de nascimento</b> mostram o seu potencial e também <b className="text-alerta">o que está travando</b> ele.
+      <p className="mt-3 font-serif text-[20px] leading-snug text-marfim/90">
+        e os <span className="text-alerta">bloqueios</span> que ele pode estar criando na sua prosperidade.
       </p>
+      <div className="mx-auto mt-5 flex max-w-[340px] items-center justify-center gap-2 text-[12.5px] text-marfim/70">
+        {['Seu nome', 'Sua data', 'Seus bloqueios'].map((t, i) => (
+          <span key={t} className="flex items-center gap-2">
+            {i > 0 && <span className="text-ouro/50">→</span>}
+            <span className={`rounded-full border px-2.5 py-1 ${i === 2 ? 'border-alerta/50 text-alerta' : 'border-ouro/35 text-ouro-claro'}`}>{t}</span>
+          </span>
+        ))}
+      </div>
       <div className="filete mt-7">
         <Estrela className="h-3 w-3" />
       </div>
-      <h2 className="mt-4 font-serif text-[22px] leading-snug text-marfim">Onde a sua vida está mais travada hoje?</h2>
+      <h2 className="mt-4 font-serif text-[22px] leading-snug text-marfim">O que mais está pesando na sua vida hoje?</h2>
       <div className="mt-5 space-y-3 text-left">
         {AREA_IDS.map((id) => (
           <button key={id} type="button" className="opcao group" onClick={() => onEscolher(id)}>
@@ -330,7 +348,7 @@ function Abertura({ onEscolher }: { onEscolher: (a: Area) => void }) {
               <IconeArea tipo={AREAS[id].icone} className="h-6 w-6" />
             </span>
             <span className="flex-1">
-              <span className="block font-serif text-[20px] text-marfim">{AREAS[id].titulo}</span>
+              <span className="block font-serif text-[19px] leading-tight text-marfim">{AREAS[id].opcao}</span>
               <span className="block text-[14px] leading-snug text-marfim/65">{AREAS[id].desc}</span>
             </span>
             <ArrowRight size={18} className="shrink-0 text-ouro/60" />

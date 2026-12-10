@@ -5,6 +5,7 @@
  * - Gênero só ajusta a concordância. Estado civil só entra quando a pessoa escolheu uma cena de convivência.
  */
 import { calcularMapa, idade, mesPessoal, motivacao as contaMotivacao, personalidade as contaPersonalidade, expressao as contaExpressao, primeiroNome, nomeBonito, type Conta, type Data, type Mapa } from './numerologia';
+import { diagnosticar, type Bloqueio } from './diagnostico';
 import { ANOS, NUMEROS, num, type Area } from './numeros';
 import { AREAS, CENAS, CONSEQUENCIA_FRASE, INTENCOES, MESES, gen, type Respostas } from './quiz';
 
@@ -199,6 +200,7 @@ export type MapaCompleto = {
   bussola: { ano: number; tema: string; texto: string[]; perguntas: string[] };
   carta: { nome: string; numero: number; posicao: string; potencial: string; pergunta: string };
   calendario: { mes: string; ano: number; numero: number; tema: string; pergunta: string }[];
+  bloqueios: Bloqueio[];
 };
 
 const PERGUNTA_MES: Record<number, string> = {
@@ -339,6 +341,7 @@ export function mapaCompleto(r: Respostas, anoRef = new Date().getFullYear(), ho
     bussola: { ano: anoRef, tema: A.tema, texto: A.texto.map(G), perguntas: A.perguntas.map(G) },
     carta: { nome: pv.primeiro, numero: M.n, posicao: 'Motivação', potencial: G(M.porDentro), pergunta: G(M.pergunta) },
     calendario,
+    bloqueios: diagnosticar(r, anoRef).bloqueios,
   };
 }
 

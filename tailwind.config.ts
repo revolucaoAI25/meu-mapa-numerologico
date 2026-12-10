@@ -11,7 +11,7 @@ export default {
         ouro: { DEFAULT: '#D9B678', claro: '#F2DDAE', escuro: '#B48F4E', brilho: '#FFE9B8' },
         malva: { DEFAULT: '#E7DEEA', escuro: '#CDBFD3' },
         uva: { DEFAULT: '#66586A', claro: '#8C7E91' },
-        alerta: { DEFAULT: '#F0A3B6', escuro: '#7A2E4A', fundo: '#2A1424' },
+        alerta: { DEFAULT: '#FF7A8A', vivo: '#FF4D63', escuro: '#8E1F35', fundo: '#2C0E17' },
       },
       fontFamily: {
         sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],

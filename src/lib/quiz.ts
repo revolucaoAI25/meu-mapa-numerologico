@@ -14,13 +14,19 @@ export type Respostas = {
   civil: Civil;
   consequencia: number;
   intencao: number;
+  /** Há quanto tempo vive a situação (0–3). Opcional para leituras antigas. */
+  tempo?: number;
 };
 
-export const AREAS: Record<Area, { titulo: string; desc: string; icone: 'moedas' | 'estrela' | 'foguete' | 'ciclo'; tema: string }> = {
-  dinheiro: { titulo: 'Dinheiro', desc: 'O dinheiro entra e some. Nunca sobra.', icone: 'moedas', tema: 'liberdade com o dinheiro' },
-  reconhecimento: { titulo: 'Reconhecimento', desc: 'Trabalho muito e ganho menos do que valho.', icone: 'estrela', tema: 'reconhecimento pelo trabalho' },
-  projetos: { titulo: 'Projetos', desc: 'Começo, paro e não saio do lugar.', icone: 'foguete', tema: 'realização de projetos' },
-  recomeco: { titulo: 'Recomeço', desc: 'Sinto que perdi o rumo da minha vida.', icone: 'ciclo', tema: 'direção para recomeçar' },
+export const TEMPOS = ['Há poucos meses', 'Há 1 ou 2 anos', 'Há mais de 3 anos', 'Desde que me lembro'];
+/** Como o tempo entra no diagnóstico: "isso já dura ..." */
+export const TEMPO_FRASE = ['alguns meses', 'um ou dois anos', 'mais de três anos', 'praticamente a vida toda'];
+
+export const AREAS: Record<Area, { titulo: string; opcao: string; desc: string; icone: 'moedas' | 'estrela' | 'foguete' | 'ciclo'; tema: string }> = {
+  dinheiro: { titulo: 'Dinheiro', opcao: 'Falta de dinheiro', desc: 'Pago as contas e não sobra nada. Ou nem as contas fecham.', icone: 'moedas', tema: 'liberdade com o dinheiro' },
+  reconhecimento: { titulo: 'Reconhecimento', opcao: 'Ganho menos do que mereço', desc: 'Trabalho muito, entrego bem e isso não aparece no que eu ganho.', icone: 'estrela', tema: 'reconhecimento pelo trabalho' },
+  projetos: { titulo: 'Projetos', opcao: 'Meus planos não saem do papel', desc: 'Começo, paro no meio e vejo o tempo passar.', icone: 'foguete', tema: 'realização de projetos' },
+  recomeco: { titulo: 'Recomeço', opcao: 'Perdi o rumo', desc: 'Minha vida mudou e não sei qual caminho seguir agora.', icone: 'ciclo', tema: 'direção para recomeçar' },
 };
 
 export const AREA_IDS = Object.keys(AREAS) as Area[];
@@ -32,10 +38,10 @@ export const AREA_IDS = Object.keys(AREAS) as Area[];
 export const CENAS: Record<Area, { texto: string; micro: string; retrato: string }[]> = {
   dinheiro: [
     {
-      texto: 'Recebo e quase tudo já tem dono.',
+      texto: 'O salário acaba antes do fim do mês.',
       micro:
-        'O dinheiro chega e, antes de você sentir que ele é seu, já foi distribuído. Vale guardar essa diferença: ter renda e ter margem para escolher são experiências distintas.',
-      retrato: 'O dinheiro entra e, em poucos dias, quase tudo já tem destino. Sobra pouco espaço para escolher.',
+        'O dinheiro chega e, antes de você sentir que ele é seu, já foi embora.',
+      retrato: 'O dinheiro entra e, antes do fim do mês, já acabou. Sobra pouco espaço para escolher.',
     },
     {
       texto: 'Quando consigo guardar um pouco, aparece um imprevisto.',
@@ -44,89 +50,89 @@ export const CENAS: Record<Area, { texto: string; micro: string; retrato: string
       retrato: 'Você consegue juntar um pouco e, quando começa a respirar, um imprevisto leva embora o que demorou para guardar.',
     },
     {
-      texto: 'Até para aceitar um convite simples, preciso olhar o saldo.',
+      texto: 'Tenho dívidas que não consigo quitar.',
       micro:
-        'O peso não está só no valor do convite. Está em precisar fazer a conta antes de dizer sim a algo que deveria ser leve. Isso diz muito sobre a falta de margem, não sobre falta de controle.',
-      retrato: 'Um convite simples chega e, antes da vontade, vem a conta: será que cabe no saldo?',
+        'Você paga, renegocia, aperta, e a dívida continua lá.',
+      retrato: 'As dívidas se acumulam e, por mais que você pague, parecem nunca sair do lugar.',
     },
     {
-      texto: 'Trabalho o mês inteiro e continuo adiando algo importante para mim.',
+      texto: 'Trabalho muito e nunca consigo guardar nada.',
       micro:
-        'Você cumpre o que precisa ser cumprido. O que fica para depois é justamente o que é seu. Vale perceber que o adiamento não é falta de vontade: é a sua prioridade chegando sempre por último.',
-      retrato: 'O mês passa, as contas são pagas, e aquilo que é importante para você volta mais uma vez para o fim da fila.',
+        'O esforço é grande e a reserva continua em zero.',
+      retrato: 'Você trabalha muito e, mês após mês, não sobra nada para guardar.',
     },
   ],
   reconhecimento: [
     {
-      texto: 'Digo meu preço e já ofereço desconto.',
+      texto: 'Cobro barato e tenho medo de aumentar o preço.',
       micro:
-        'O desconto aparece antes mesmo de alguém pedir. Vale observar esse instante: muitas vezes ele acontece durante o silêncio depois do preço, e não por causa de uma objeção real.',
-      retrato: 'Você apresenta o preço, a pessoa faz uma pausa e o desconto aparece antes da resposta.',
+        'O preço baixo parece segurança, mas vira teto.',
+      retrato: 'Você sabe que cobra pouco, mas na hora de aumentar o preço vem o medo de perder o cliente.',
     },
     {
-      texto: 'Minhas responsabilidades aumentam e o que ganho continua igual.',
+      texto: 'Faço mais que os outros e ganho igual ou menos.',
       micro:
-        'O seu trabalho cresceu, e o acordo ficou parado no tempo. Vale guardar essa diferença: fazer mais e ser reconhecid{o|a} por fazer mais são coisas que nem sempre andam juntas sem uma conversa.',
-      retrato: 'Você vai assumindo cada vez mais, e o que recebe continua no mesmo lugar, como se o acordo tivesse ficado parado no tempo.',
+        'O seu trabalho cresceu e o seu ganho ficou parado.',
+      retrato: 'Você assume cada vez mais e o que recebe continua no mesmo lugar.',
     },
     {
-      texto: 'O que começou como favor virou obrigação.',
+      texto: 'Vejo gente menos preparada crescendo antes de mim.',
       micro:
-        'Algo que você ofereceu com boa vontade passou a ser esperado. Vale perceber o momento em que isso mudou: um favor tem começo e fim, uma obrigação não.',
-      retrato: 'Uma ajuda que você ofereceu de boa vontade virou parte do combinado, sem que ninguém tenha combinado nada.',
+        'Competência você tem. O que falta é ela ser vista.',
+      retrato: 'Você vê pessoas menos preparadas sendo promovidas, crescendo e ganhando mais.',
     },
     {
-      texto: 'Entrego tudo pronto e pouca gente vê o trabalho que deu.',
+      texto: 'Ajudo todo mundo e ninguém reconhece.',
       micro:
-        'Quando a entrega chega redonda, o esforço fica invisível. Vale guardar isso: a qualidade do seu trabalho pode estar escondendo o tamanho dele.',
-      retrato: 'Você entrega tudo pronto, redondo, e quase ninguém enxerga o trabalho que existiu até chegar ali.',
+        'Quando a entrega chega redonda, o esforço fica invisível.',
+      retrato: 'Você resolve, ajuda, entrega, e quase ninguém enxerga o tamanho do que você faz.',
     },
   ],
   projetos: [
     {
-      texto: 'O tempo que separo para mim acaba resolvendo coisas dos outros.',
+      texto: 'Tenho uma ideia há anos e nunca tirei do papel.',
       micro:
-        'Você até reserva o tempo. O que acontece é que ele é o primeiro a ser emprestado. Vale perceber: o seu projeto não está sem tempo, está sem proteção.',
-      retrato: 'Você separa um horário para o que é seu e, quando ele chega, alguém precisa de algo. O seu tempo vira o tempo dos outros.',
+        'A ideia continua viva. O que falta é o primeiro passo.',
+      retrato: 'A ideia está aí há anos, e o primeiro passo continua esperando a hora certa.',
     },
     {
-      texto: 'Começo com vontade e paro na primeira semana puxada.',
+      texto: 'Começo as coisas e largo no meio do caminho.',
       micro:
-        'Seu plano tem um jeito de começar. O que ainda merece atenção é como ele continua numa terça-feira em que quase nada sai como você esperava.',
-      retrato: 'Você começa com vontade, e na primeira semana puxada o plano fica para quando der.',
+        'Começar você sabe. O que trava é continuar.',
+      retrato: 'Você começa com vontade e, na primeira semana puxada, o plano fica para quando der.',
     },
     {
-      texto: 'Pesquiso tanto como começar que o primeiro passo fica para depois.',
+      texto: 'Falta tempo e energia para o que é meu.',
       micro:
-        'A pesquisa parece preparação, e em parte é. Vale perceber o ponto em que ela passa a ocupar o lugar do primeiro passo: aprender mais começa a ser uma forma de esperar.',
-      retrato: 'Você pesquisa, compara, anota, e o primeiro passo continua esperando a hora em que tudo estiver claro.',
+        'O seu projeto não está sem tempo, está sem proteção.',
+      retrato: 'O seu tempo vai para o trabalho, a casa e os outros, e o que é seu fica sempre por último.',
     },
   ],
   recomeco: [
     {
-      texto: 'Minha rotina mudou e ainda estou tentando encontrar meu lugar.',
+      texto: 'Saí de um emprego ou relação e não sei por onde recomeçar.',
       micro:
-        'O que mudou foi a rotina, e ela levava junto uma parte de quem você era nos dias. Vale guardar isso: procurar o seu lugar não é estar perdid{o|a}, é estar se reconstruindo.',
-      retrato: 'A rotina mudou e, com ela, os lugares onde você se reconhecia. Agora você procura onde se encaixar de novo.',
+        'Uma porta fechou. A próxima ainda não está clara.',
+      retrato: 'Uma fase acabou e você ainda procura por onde recomeçar.',
     },
     {
-      texto: 'Tenho caminhos demais na cabeça.',
+      texto: 'Sinto que a minha vida parou enquanto a dos outros anda.',
       micro:
-        'Ter muitas possibilidades parece liberdade, mas às vezes paralisa. Vale perceber: talvez não falte direção, e sim permissão para deixar algumas opções para depois.',
-      retrato: 'São muitos caminhos possíveis na cabeça ao mesmo tempo, e escolher um parece abrir mão de todos os outros.',
+        'A sensação de estar parado pesa mais do que o tempo real.',
+      retrato: 'Você olha em volta e sente que todos avançam, enquanto a sua vida parece parada.',
     },
     {
-      texto: 'Sei o que quero deixar para trás. O difícil é decidir por onde começar.',
+      texto: 'Quero mudar de vida, mas tenho medo de errar de novo.',
       micro:
-        'Você já fez a parte que muita gente não faz: reconhecer o que não serve mais. O que falta não é coragem para sair, é clareza sobre a primeira porta.',
-      retrato: 'Você já sabe o que quer deixar para trás. O que ainda não está claro é qual porta abrir primeiro.',
+        'A vontade de mudar está aí. O medo também.',
+      retrato: 'Você quer mudar, mas o medo de errar de novo segura o passo.',
     },
   ],
 };
 
 /** Tela 8: o que mais pesa (consequência) e o que começar nos próximos sete dias (intenção). */
 export const CONSEQUENCIAS: Record<Area, string[]> = {
-  dinheiro: ['Viver no aperto, mesmo trabalhando muito', 'Não conseguir guardar nada', 'Tensão em casa por causa de dinheiro', 'Adiar meus sonhos ano após ano'],
+  dinheiro: ['Viver no aperto, mesmo trabalhando muito', 'Não ter nenhuma reserva para emergência', 'Brigas e tensão em casa por dinheiro', 'Adiar meus sonhos ano após ano'],
   reconhecimento: ['Ganhar menos do que eu valho', 'Ver outros crescendo no meu lugar', 'Trabalhar demais e não ser lembrad{o|a}', 'Duvidar do meu próprio valor'],
   projetos: ['Ver o tempo passar e nada sair do papel', 'Sentir que desperdiço meu potencial', 'Recomeçar do zero toda vez', 'Me sentir para trás em relação aos outros'],
   recomeco: ['Me sentir perdid{o|a}, sem rumo', 'Medo de errar de novo', 'Viver no automático', 'Ver a vida passar e eu parad{o|a}'],
@@ -134,7 +140,7 @@ export const CONSEQUENCIAS: Record<Area, string[]> = {
 
 /** Como a consequência entra no texto: "o que mais pesa é ..." */
 export const CONSEQUENCIA_FRASE: Record<Area, string[]> = {
-  dinheiro: ['viver no aperto, mesmo trabalhando muito', 'não conseguir guardar nada', 'a tensão em casa por causa de dinheiro', 'adiar seus sonhos ano após ano'],
+  dinheiro: ['viver no aperto, mesmo trabalhando muito', 'não ter nenhuma reserva para emergência', 'as brigas e a tensão em casa por dinheiro', 'adiar seus sonhos ano após ano'],
   reconhecimento: ['ganhar menos do que você vale', 'ver outros crescendo no seu lugar', 'trabalhar demais e não ser lembrad{o|a}', 'duvidar do seu próprio valor'],
   projetos: ['ver o tempo passar e nada sair do papel', 'sentir que desperdiça seu potencial', 'recomeçar do zero toda vez', 'se sentir para trás em relação aos outros'],
   recomeco: ['se sentir perdid{o|a}, sem rumo', 'o medo de errar de novo', 'viver no automático', 'ver a vida passar e você parad{o|a}'],
@@ -290,11 +296,11 @@ export function codificar(r: Respostas): string {
     .replace(/\s+/g, '-')
     .slice(0, 70);
   const d = `${String(r.dia).padStart(2, '0')}${String(r.mes).padStart(2, '0')}${r.ano}`;
-  return `cdn_${nome}_${d}-${r.genero}${r.civil}${AREA_COD[r.area]}${r.cena}${r.consequencia}${r.intencao}`;
+  return `cdn_${nome}_${d}-${r.genero}${r.civil}${AREA_COD[r.area]}${r.cena}${r.consequencia}${r.intencao}${r.tempo ?? ''}`;
 }
 
 export function decodificar(s: string | null | undefined): Respostas | null {
-  const m = /cdn_([A-Z-]+)_(\d{2})(\d{2})(\d{4})-([fm])([1-4])([drpn])(\d)(\d)(\d)/i.exec(String(s ?? ''));
+  const m = /cdn_([A-Z-]+)_(\d{2})(\d{2})(\d{4})-([fm])([1-4])([drpn])(\d)(\d)(\d)([0-3])?/i.exec(String(s ?? ''));
   if (!m) return null;
   const area = COD_AREA[m[7].toLowerCase()];
   const r: Respostas = {
@@ -308,6 +314,7 @@ export function decodificar(s: string | null | undefined): Respostas | null {
     cena: Number(m[8]),
     consequencia: Number(m[9]),
     intencao: Number(m[10]),
+    ...(m[11] ? { tempo: Number(m[11]) } : {}),
   };
   if (!CENAS[area][r.cena] || !CONSEQUENCIAS[area][r.consequencia] || !INTENCOES[area][r.intencao]) return null;
   return r;

@@ -2,7 +2,7 @@
 // Mesma convenção de src/lib/numerologia.ts. Textos curtos, para ler em segundos.
 import { anoPessoal, calcularMapa, letras, sequencias, triangulo, valor, type Mapa } from './numerologia';
 import { num, ANOS, type Area } from './numeros';
-import { CENAS, CONSEQUENCIA_FRASE, gen, type Genero, type Respostas } from './quiz';
+import { CENAS, CONSEQUENCIA_FRASE, TEMPO_FRASE, gen, type Genero, type Respostas } from './quiz';
 
 const ARQ: Record<number, [string, string]> = {
   1: ['O Pioneiro', 'A Pioneira'],
@@ -130,6 +130,69 @@ export const JANELA: Record<number, string> = {
   9: 'Ano de encerramento. O que você não fechar agora segue com você para o próximo ciclo.',
 };
 
+
+/** Como cada número (ausente ou repetido) aparece na área escolhida. */
+export const SINTOMA: Record<Area, Record<number, string>> = {
+  dinheiro: {
+    1: 'Na hora de pedir aumento, cobrar alguém ou negociar, você recua.',
+    2: 'As decisões de dinheiro em casa viram atrito ou ficam só nas suas costas.',
+    3: 'O dinheiro some em pequenos gastos que você nem lembra de ter feito.',
+    4: 'Você até se organiza, mas o controle dura poucas semanas.',
+    5: 'Quando entra um dinheiro extra, ele vai embora tão rápido quanto chegou.',
+    6: 'Você ajuda a família com dinheiro e fica sem nada para si.',
+    7: 'Você evita olhar o extrato e adia as decisões sobre dinheiro.',
+    8: 'Quando o dinheiro entra, você paga todo mundo primeiro e nada fica para você.',
+    9: 'Você empresta, dá desconto e perdoa dívida, e quem fica no prejuízo é você.',
+  },
+  reconhecimento: {
+    1: 'Você se apaga nas reuniões e deixa outros levarem o crédito.',
+    2: 'Você aceita condições ruins para não criar conflito.',
+    3: 'Você não consegue mostrar o valor do que faz, e ele passa despercebido.',
+    4: 'Você trabalha mais horas do que todos, sem retorno do mesmo tamanho.',
+    5: 'Você troca de trabalho ou de foco antes de colher o reconhecimento.',
+    6: 'Você assume tarefas dos outros e ninguém percebe o tamanho disso.',
+    7: 'Você sabe muito, mas guarda para si e não se posiciona.',
+    8: 'Na hora de dizer o preço ou pedir aumento, você trava e aceita menos.',
+    9: 'Você dá mais do que recebe e acha normal não ser retribuíd{o|a}.',
+  },
+  projetos: {
+    1: 'Você espera a aprovação de alguém para começar.',
+    2: 'Você depende de alguém para tocar o projeto, e ele para quando a pessoa some.',
+    3: 'Você tem ideias demais e não escolhe uma.',
+    4: 'Falta rotina: o projeto anda em picos e depois para.',
+    5: 'Você abandona no meio quando aparece algo mais novo.',
+    6: 'As necessidades da casa e da família sempre passam na frente.',
+    7: 'Você estuda e planeja tanto que nunca chega a hora de lançar.',
+    8: 'Você não acredita que o projeto possa dar dinheiro e não investe nele.',
+    9: 'Você começa com tudo e larga antes de ver o resultado.',
+  },
+  recomeco: {
+    1: 'Você espera alguém dizer o caminho certo em vez de escolher.',
+    2: 'Você pede opinião a todo mundo e fica ainda mais confus{o|a}.',
+    3: 'Você não consegue explicar nem para si o que quer agora.',
+    4: 'Sem estrutura, cada semana começa do zero.',
+    5: 'Você quer mudar tudo de uma vez e acaba não mudando nada.',
+    6: 'Você reorganiza a vida em função dos outros, não de você.',
+    7: 'Você se fecha e pensa sozinh{o|a} em vez de agir.',
+    8: 'O medo de perder o pouco que tem impede o passo seguinte.',
+    9: 'Você ainda carrega o que acabou e não abre espaço para o novo.',
+  },
+};
+
+/** A chave (prática) para trabalhar cada número no mapa completo. */
+export const CHAVE_NUM: Record<number, { nome: string; pratica: string }> = {
+  1: { nome: 'A Decisão', pratica: 'Por 7 dias, tome uma decisão pequena por dia sem pedir opinião a ninguém. À noite, anote como foi.' },
+  2: { nome: 'A Parceria', pratica: 'Escolha uma pessoa de confiança e divida com ela uma tarefa que você sempre faz sozinh{o|a}. Combine prazo e o que cabe a cada um.' },
+  3: { nome: 'A Voz', pratica: 'Diga em voz alta, para alguém, uma coisa que você quer e nunca pediu. Comece pela frase “eu preciso de…”.' },
+  4: { nome: 'O Ritmo', pratica: 'Escolha um único hábito de 10 minutos e repita no mesmo horário por 7 dias seguidos, sem compensar dias perdidos.' },
+  5: { nome: 'A Etapa', pratica: 'Antes de mudar de rumo, termine uma etapa pequena do que já começou. Só depois decida se segue ou troca.' },
+  6: { nome: 'O Primeiro Lugar', pratica: 'Separe uma parte do seu dinheiro e uma hora do seu tempo para você antes de ajudar qualquer pessoa nesta semana.' },
+  7: { nome: 'O Silêncio Útil', pratica: 'Escreva por 5 minutos, sem parar, o que você sente que precisa fazer. Faça o primeiro item da lista no mesmo dia.' },
+  8: { nome: 'O Valor', pratica: 'Escreva o valor do seu trabalho e repita em voz alta até conseguir dizer sem oferecer desconto. Separe 10% de tudo que entrar antes de pagar qualquer conta.' },
+  9: { nome: 'O Encerramento', pratica: 'Liste três coisas que já acabaram e ainda ocupam espaço na sua vida. Encerre uma delas esta semana: uma conversa, um objeto, uma pendência.' },
+};
+const CHAVE_TENSAO = { nome: 'O Alinhamento', pratica: 'Antes de responder “tá tudo bem”, diga uma frase sobre o que você realmente está sentindo ou querendo. Faça isso uma vez por dia.' };
+
 /** Qual lição pesa mais em cada área (ordem de prioridade). */
 const PRIORIDADE: Record<Area, number[]> = {
   dinheiro: [8, 4, 1, 5, 6, 2, 3, 7, 9],
@@ -162,6 +225,7 @@ export type Diagnostico = {
   sequencias: { numero: number; linha: number; inicio: number; tamanho: number }[];
   bloqueios: Bloqueio[];
   janela: string;
+  tempo: string;
 };
 
 export type Bloqueio = {
@@ -172,6 +236,9 @@ export type Bloqueio = {
   origem: string;
   titulo: string;
   texto: string;
+  /** Como aparece na área escolhida. */
+  sintoma: string;
+  chave: { nome: string; pratica: string };
 };
 
 export function diagnosticar(r: Respostas, anoRef = new Date().getFullYear()): Diagnostico {
@@ -200,7 +267,7 @@ export function diagnosticar(r: Respostas, anoRef = new Date().getFullYear()): D
   const seqNums = [...new Set(seqs.map((q) => q.numero))].sort((a, b) => ordem.indexOf(a) - ordem.indexOf(b));
   const M = num(m.motivacao.numero);
   const P = num(m.personalidade.numero);
-  const cand: (Bloqueio | null)[] = [
+  const cand: (Omit<Bloqueio, 'sintoma' | 'chave'> | null)[] = [
     licoes[0] ? { tipo: 'ausente', n: licoes[0].n, marca: String(licoes[0].n), origem: `O ${licoes[0].n} não aparece no seu nome`, titulo: licoes[0].titulo, texto: licoes[0].texto } : null,
     seqNums[0]
       ? (() => {
@@ -222,9 +289,19 @@ export function diagnosticar(r: Respostas, anoRef = new Date().getFullYear()): D
       : null,
     !ausentes.length ? { tipo: 'excesso', n: dominante, marca: `${contagem[dominante]}×${dominante}`, origem: `O ${dominante} aparece ${contagem[dominante]} vezes`, titulo: `Excesso de ${dominante}`, texto: EXCESSO[dominante].replace(/^Excesso de \d: /, '').replace(/^./, (c) => c.toUpperCase()) } : null,
   ];
-  const bloqueios = cand.filter((b): b is Bloqueio => !!b).slice(0, 4);
+  const base = (n: number) => (n > 9 ? num(n).base ?? ((n - 1) % 9) + 1 : n);
+  const bloqueios = cand
+    .filter((b): b is Omit<Bloqueio, 'sintoma' | 'chave'> & Partial<Bloqueio> => !!b)
+    .slice(0, 4)
+    .map((b) => {
+      const k = b.tipo === 'tensao' ? CHAVE_TENSAO : CHAVE_NUM[base(b.n)];
+      const sintoma = b.tipo === 'tensao' ? gen('Você diz que está tudo bem quando não está, e as pessoas acreditam.', g) : gen(SINTOMA[r.area][base(b.n)], g);
+      return { ...b, sintoma, chave: { nome: k.nome, pratica: gen(k.pratica, g) } } as Bloqueio;
+    });
+  const tempo = r.tempo !== undefined ? TEMPO_FRASE[r.tempo] : '';
   const anoN = anoPessoal({ dia: r.dia, mes: r.mes, ano: r.ano }, anoRef).numero;
   return {
+    tempo,
     triangulo: tri,
     sequencias: seqs,
     bloqueios,
