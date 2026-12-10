@@ -11,7 +11,7 @@ export function PrintWhatsApp({ p, className = '' }: { p: Print; className?: str
     return (
       <div className={`relative overflow-hidden rounded-[26px] border border-white/10 shadow-cartao ${className}`}>
         {p.exemplo && <span className="absolute right-3 top-14 z-10 rounded-full bg-black/60 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white/70">Exemplo</span>}
-        <Image src={p.imagem} alt={`Mensagem de ${p.nome}`} width={540} height={960} className="h-auto w-full" />
+        <Image src={p.imagem} alt={`Conversa com ${p.nome}: ${p.mensagens.map((m) => m.texto).join(' ')}`} width={p.dim?.[0] ?? 540} height={p.dim?.[1] ?? 960} sizes="(max-width: 480px) 80vw, 380px" className="h-auto w-full" />
       </div>
     );
   const iniciais = p.nome.split(/\s+/).map((x) => x[0]).join('').slice(0, 2);

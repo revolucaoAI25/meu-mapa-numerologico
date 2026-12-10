@@ -17,32 +17,41 @@ export function Retrato({ className = '' }: { className?: string }) {
 /** Apresentação da especialista: foto, nome, frase, história curta e selos. */
 export function CartaoEspecialista({ compacto = false }: { compacto?: boolean }) {
   return (
-    <div className="vidro relative overflow-hidden px-5 pb-6 pt-7 text-center">
-      <div className="pointer-events-none absolute -top-24 left-1/2 h-56 w-56 -translate-x-1/2 rounded-full bg-ouro/20 blur-3xl" />
-      <div className="relative mx-auto h-28 w-28">
-        <div className="absolute -inset-3 rounded-full border border-ouro/30 animate-giraLento [border-style:dashed]" />
-        <Retrato className="h-28 w-28" />
+    <div className="vidro relative overflow-hidden text-center">
+      {/* Retrato */}
+      <div className="relative aspect-[4/5] w-full">
+        <Image src={especialista.retrato} alt={`${especialista.nome}, ${especialista.funcao}`} fill sizes="(max-width: 480px) 100vw, 440px" className="object-cover object-top" />
+        <div className="absolute inset-0 bg-gradient-to-t from-ameixa-fundo via-ameixa-fundo/30 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 px-5 pb-5">
+          <p className="font-serif text-[30px] leading-tight text-marfim drop-shadow">{especialista.nome}</p>
+          <p className="mt-0.5 text-[13px] text-ouro-claro">{especialista.funcao}</p>
+        </div>
       </div>
-      <p className="mt-4 font-serif text-[24px] leading-tight text-marfim">{especialista.nome}</p>
-      <p className="text-[13px] text-ouro/90">{especialista.funcao}</p>
-      <p className="mx-auto mt-5 max-w-[330px] font-serif text-[21px] italic leading-snug text-ouro-claro">“{especialista.chamada}”</p>
-      {!compacto && (
-        <div className="mt-5 space-y-3 text-left">
-          {especialista.bio.map((t, i) => (
-            <p key={i} className="text-[15px] leading-[1.6] text-marfim/80">
-              {t}
-            </p>
+      <div className="relative px-5 pb-6 pt-5">
+        <p className="mx-auto max-w-[330px] font-serif text-[21px] italic leading-snug text-ouro-claro">“{especialista.chamada}”</p>
+        {!compacto && (
+          <div className="mt-5 space-y-3 text-left">
+            {especialista.bio.map((t, i) => (
+              <div key={i}>
+                <p className="text-[15px] leading-[1.6] text-marfim/80">{t}</p>
+                {i === 1 && (
+                  <figure className="mt-4 overflow-hidden rounded-2xl ring-1 ring-ouro/25">
+                    <Image src={especialista.trabalhando} alt={`${especialista.nome} montando um mapa numerológico`} width={1200} height={896} sizes="(max-width: 480px) 90vw, 400px" className="h-auto w-full" />
+                  </figure>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+        <div className="mt-5 flex flex-wrap justify-center gap-2">
+          {especialista.selos.map((s) => (
+            <span key={s} className="rounded-full border border-ouro/35 bg-ouro/[.07] px-3 py-1 text-[11.5px] text-ouro-claro">
+              {s}
+            </span>
           ))}
         </div>
-      )}
-      <div className="mt-5 flex flex-wrap justify-center gap-2">
-        {especialista.selos.map((s) => (
-          <span key={s} className="rounded-full border border-ouro/35 bg-ouro/[.07] px-3 py-1 text-[11.5px] text-ouro-claro">
-            {s}
-          </span>
-        ))}
+        <p className="mt-4 text-[10.5px] uppercase tracking-[.2em] text-marfim/35">{marca.nome}</p>
       </div>
-      <p className="mt-4 text-[10.5px] uppercase tracking-[.2em] text-marfim/35">{marca.nome}</p>
     </div>
   );
 }
