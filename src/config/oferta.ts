@@ -45,36 +45,36 @@ export const preco = {
  * Os itens com `exemplo: true` são modelos de layout e aparecem com a etiqueta "Exemplo": troque antes de anunciar.
  */
 export type Print = { nome: string; hora: string; imagem?: string; dim?: [number, number]; exemplo?: boolean; mensagens: { de: 'cliente' | 'casa'; texto: string; hora?: string }[] };
-const img = (n: number, h: number) => ({ imagem: `/depoimentos/print-${n}.jpg`, dim: [1080, h] as [number, number] });
+const img = (n: number) => ({ imagem: `/depoimentos/print-${n}.jpg`, dim: [1080, 1920] as [number, number] });
 export const prints: Print[] = [
-  { nome: 'Cláudia R.', hora: '21:14', exemplo: true, ...img(1, 1191), mensagens: [
+  { nome: 'Cláudia R.', hora: '21:14', exemplo: true, ...img(1), mensagens: [
     { de: 'cliente', texto: 'O bloqueio do 8 sou eu escrita 😭' },
     { de: 'cliente', texto: 'Não tem nenhum 8 no meu nome e eu SEMPRE travo na hora de cobrar' },
     { de: 'casa', texto: 'A chave desse bloqueio é a do Valor, tá na página logo depois 💛' },
   ] },
-  { nome: 'Sandra L.', hora: '16:55', exemplo: true, ...img(5, 1377), mensagens: [
+  { nome: 'Sandra L.', hora: '16:55', exemplo: true, ...img(5), mensagens: [
     { de: 'cliente', texto: 'Meu mapa deu o bloqueio de querer resolver tudo sozinha' },
     { de: 'cliente', texto: 'Essa semana separei um valor só meu antes de pagar os outros' },
   ] },
-  { nome: 'Juliana A.', hora: '12:27', exemplo: true, ...img(4, 1077), mensagens: [
+  { nome: 'Juliana A.', hora: '12:27', exemplo: true, ...img(4), mensagens: [
     { de: 'cliente', texto: 'Comprei achando que ia ser horóscopo genérico' },
     { de: 'cliente', texto: 'Mas ele mostra a conta do meu nome letra por letra' },
   ] },
-  { nome: 'Márcia T.', hora: '10:30', exemplo: true, ...img(7, 1115), mensagens: [
+  { nome: 'Márcia T.', hora: '10:30', exemplo: true, ...img(7), mensagens: [
     { de: 'cliente', texto: 'O mapa diz que 2027 é meu Ano Pessoal 1, ano de começar' },
     { de: 'cliente', texto: 'Chorei lendo, parecia que alguém tinha escrito pra mim' },
   ] },
-  { nome: 'Renata S.', hora: '19:40', exemplo: true, ...img(3, 1033), mensagens: [
+  { nome: 'Renata S.', hora: '19:40', exemplo: true, ...img(3), mensagens: [
     { de: 'cliente', texto: 'Terminei o ritual das 7 chaves hoje' },
     { de: 'cliente', texto: 'Pela primeira vez consegui ver o padrão de fora' },
   ] },
-  { nome: 'Ricardo P.', hora: '18:59', exemplo: true, ...img(8, 1007), mensagens: [
+  { nome: 'Ricardo P.', hora: '18:59', exemplo: true, ...img(8), mensagens: [
     { de: 'cliente', texto: 'A parte do "por dentro e por fora" acertou em cheio' },
   ] },
-  { nome: 'Aline F.', hora: '22:11', exemplo: true, ...img(6, 1363), mensagens: [
+  { nome: 'Aline F.', hora: '22:11', exemplo: true, ...img(6), mensagens: [
     { de: 'cliente', texto: 'Coloquei a Carta de papel de parede 😍' },
   ] },
-  { nome: 'Patrícia M.', hora: '08:20', exemplo: true, ...img(2, 921), mensagens: [
+  { nome: 'Patrícia M.', hora: '08:20', exemplo: true, ...img(2), mensagens: [
     { de: 'cliente', texto: 'Fiquei arrepiada com a parte do Ano Pessoal ✨' },
   ] },
 ];

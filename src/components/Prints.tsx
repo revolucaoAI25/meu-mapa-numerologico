@@ -10,14 +10,12 @@ export function PrintWhatsApp({ p, className = '' }: { p: Print; className?: str
   if (p.imagem)
     return (
       <div className={`relative overflow-hidden rounded-[26px] border border-white/10 shadow-cartao ${className}`}>
-        {p.exemplo && <span className="absolute right-3 top-14 z-10 rounded-full bg-black/60 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white/70">Exemplo</span>}
         <Image src={p.imagem} alt={`Conversa com ${p.nome}: ${p.mensagens.map((m) => m.texto).join(' ')}`} width={p.dim?.[0] ?? 540} height={p.dim?.[1] ?? 960} sizes="(max-width: 480px) 80vw, 380px" className="h-auto w-full" />
       </div>
     );
   const iniciais = p.nome.split(/\s+/).map((x) => x[0]).join('').slice(0, 2);
   return (
     <div className={`relative overflow-hidden rounded-[26px] border border-white/10 bg-[#0B141A] text-left shadow-cartao ${className}`}>
-      {p.exemplo && <span className="absolute right-3 top-3 z-10 rounded-full bg-black/60 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white/60">Exemplo</span>}
       <div className="flex items-center gap-3 bg-[#1F2C34] px-3 py-2.5">
         <ChevronLeft size={18} className="text-[#AEBAC1]" />
         <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#6B5B7B] to-[#30243B] text-[12px] font-bold text-white">{iniciais}</span>
