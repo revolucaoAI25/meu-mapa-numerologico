@@ -18,7 +18,7 @@ import { trackCustom } from '@/lib/tracking';
 import { especialista, famosos, prints } from '@/config/oferta';
 import { ContaAnimada, NomeVogais, Triangulo } from './Contas';
 import { Estrela, IconeArea, Marca, Selo } from './Simbolos';
-import { PrintWhatsApp } from './Prints';
+import { CarrosselPrints } from './Prints';
 import { CartaoEspecialista, Retrato } from './Especialista';
 export { Retrato };
 import { Resultado } from './Resultado';
@@ -595,8 +595,8 @@ function Depoimento({ g, onSeguir }: { g?: Genero; onSeguir: () => void }) {
     <section className="cascata pt-4 text-center">
       <p className="rotulo">Quem já fez o mapa</p>
       <h1 className="titulo mt-3 text-[27px]">{gen('Você não é a única pessoa que se reconhece nos números', g)}</h1>
-      <div className="mx-auto mt-6 max-w-[330px] -rotate-1">
-        <PrintWhatsApp p={prints[0]} />
+      <div className="mt-6">
+        <CarrosselPrints itens={prints.slice(0, 5)} intervalo={3500} />
       </div>
       <p className="texto mt-6">Quando o bloqueio ganha nome, fica claro por que o mesmo problema se repete.</p>
       <button type="button" className="btn-ouro mt-7" onClick={onSeguir}>
