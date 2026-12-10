@@ -17,10 +17,10 @@ export type Respostas = {
 };
 
 export const AREAS: Record<Area, { titulo: string; desc: string; icone: 'moedas' | 'estrela' | 'foguete' | 'ciclo'; tema: string }> = {
-  dinheiro: { titulo: 'Dinheiro', desc: 'Quero ter mais espaço para escolher, além de pagar contas.', icone: 'moedas', tema: 'liberdade com o dinheiro' },
-  reconhecimento: { titulo: 'Reconhecimento', desc: 'Quero que o valor do meu trabalho apareça no que recebo.', icone: 'estrela', tema: 'reconhecimento pelo trabalho' },
-  projetos: { titulo: 'Projetos', desc: 'Quero tirar do papel algo importante para mim.', icone: 'foguete', tema: 'realização de projetos' },
-  recomeco: { titulo: 'Recomeço', desc: 'Quero encontrar um rumo para a fase que estou vivendo.', icone: 'ciclo', tema: 'direção para recomeçar' },
+  dinheiro: { titulo: 'Dinheiro', desc: 'O dinheiro entra e some. Nunca sobra.', icone: 'moedas', tema: 'liberdade com o dinheiro' },
+  reconhecimento: { titulo: 'Reconhecimento', desc: 'Trabalho muito e ganho menos do que valho.', icone: 'estrela', tema: 'reconhecimento pelo trabalho' },
+  projetos: { titulo: 'Projetos', desc: 'Começo, paro e não saio do lugar.', icone: 'foguete', tema: 'realização de projetos' },
+  recomeco: { titulo: 'Recomeço', desc: 'Sinto que perdi o rumo da minha vida.', icone: 'ciclo', tema: 'direção para recomeçar' },
 };
 
 export const AREA_IDS = Object.keys(AREAS) as Area[];
@@ -126,28 +126,18 @@ export const CENAS: Record<Area, { texto: string; micro: string; retrato: string
 
 /** Tela 8: o que mais pesa (consequência) e o que começar nos próximos sete dias (intenção). */
 export const CONSEQUENCIAS: Record<Area, string[]> = {
-  dinheiro: ['Adiar algo importante', 'Preocupar-me com imprevistos', 'Evitar uma conversa em casa', 'Ter dificuldade para enxergar o que construí'],
-  reconhecimento: ['Aceitar trabalho por menos', 'Criar expectativa de desconto', 'Perder tempo para outros projetos', 'Sair pensando no que queria ter dito'],
-  projetos: ['Perder o embalo', 'Ver o meu tempo desaparecer', 'Acumular começos', 'Adiar algo pessoal'],
-  recomeco: ['Ficar sem direção', 'Adiar decisões', 'Comparar tudo com a fase anterior', 'Tentar resolver tudo de uma vez'],
+  dinheiro: ['Viver no aperto, mesmo trabalhando muito', 'Não conseguir guardar nada', 'Tensão em casa por causa de dinheiro', 'Adiar meus sonhos ano após ano'],
+  reconhecimento: ['Ganhar menos do que eu valho', 'Ver outros crescendo no meu lugar', 'Trabalhar demais e não ser lembrad{o|a}', 'Duvidar do meu próprio valor'],
+  projetos: ['Ver o tempo passar e nada sair do papel', 'Sentir que desperdiço meu potencial', 'Recomeçar do zero toda vez', 'Me sentir para trás em relação aos outros'],
+  recomeco: ['Me sentir perdid{o|a}, sem rumo', 'Medo de errar de novo', 'Viver no automático', 'Ver a vida passar e eu parad{o|a}'],
 };
 
 /** Como a consequência entra no texto: "o que mais pesa é ..." */
 export const CONSEQUENCIA_FRASE: Record<Area, string[]> = {
-  dinheiro: [
-    'adiar mais uma vez algo que é importante para você',
-    'viver com a preocupação de que o próximo imprevisto vai chegar',
-    'evitar uma conversa sobre dinheiro em casa',
-    'não conseguir enxergar o quanto você já construiu',
-  ],
-  reconhecimento: [
-    'aceitar trabalho por menos do que ele vale',
-    'ver as pessoas passarem a esperar o desconto',
-    'perder o tempo que seria dos seus próprios projetos',
-    'sair da conversa pensando no que gostaria de ter dito',
-  ],
-  projetos: ['perder o embalo do começo', 'ver o seu tempo desaparecer', 'acumular começos sem conclusão', 'adiar algo que é só seu'],
-  recomeco: ['ficar sem direção', 'adiar decisões importantes', 'comparar tudo com a fase anterior', 'tentar resolver tudo de uma vez'],
+  dinheiro: ['viver no aperto, mesmo trabalhando muito', 'não conseguir guardar nada', 'a tensão em casa por causa de dinheiro', 'adiar seus sonhos ano após ano'],
+  reconhecimento: ['ganhar menos do que você vale', 'ver outros crescendo no seu lugar', 'trabalhar demais e não ser lembrad{o|a}', 'duvidar do seu próprio valor'],
+  projetos: ['ver o tempo passar e nada sair do papel', 'sentir que desperdiça seu potencial', 'recomeçar do zero toda vez', 'se sentir para trás em relação aos outros'],
+  recomeco: ['se sentir perdid{o|a}, sem rumo', 'o medo de errar de novo', 'viver no automático', 'ver a vida passar e você parad{o|a}'],
 };
 
 export type Chave = { nome: string; pratica: string };

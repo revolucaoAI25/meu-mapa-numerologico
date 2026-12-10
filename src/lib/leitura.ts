@@ -155,7 +155,7 @@ export function previa(r: Respostas, anoRef = new Date().getFullYear()): Previa 
     : '';
   const historia = [
     `Na situação que você escolheu, esse instante ficou bem concreto. ${cena.retrato} E o que mais pesa é ${pesa}.${convivencia}`,
-    `${C.area[area]} Você mesm{o|a} já identificou o ponto em que quer experimentar algo diferente: **${intencao.frase}.**`,
+    `${C.area[area]} O primeiro movimento para destravar isso: **${intencao.frase}.**`,
   ];
 
   const blocos: Bloco[] = [

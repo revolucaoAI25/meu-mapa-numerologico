@@ -2,35 +2,23 @@
 
 import Image from 'next/image';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, Lock, Sparkles } from 'lucide-react';
-import { caminhoDeVida, dataValida, expressao, idade, motivacao, normalizarNome, primeiroNome, triangulo, letras as letrasDe, valor, type Data } from '@/lib/numerologia';
+import { ArrowRight, ChevronLeft, Lock, Sparkles } from 'lucide-react';
+import { caminhoDeVida, dataValida, expressao, idade, letras as letrasDe, motivacao, normalizarNome, primeiroNome, triangulo, valor, type Data } from '@/lib/numerologia';
 import { num, type Area } from '@/lib/numeros';
-import { AREAS, AREA_IDS, CENAS, CIVIS, CONSEQUENCIAS, INTENCOES, MESES, codificar, gen, type Civil, type Genero, type Respostas } from '@/lib/quiz';
+import { AREAS, AREA_IDS, CENAS, CONSEQUENCIAS, MESES, codificar, gen, type Genero, type Respostas } from '@/lib/quiz';
+import { arquetipo, DOM, TRAVA } from '@/lib/diagnostico';
 import { trackCustom } from '@/lib/tracking';
-import { especialista, famosos } from '@/config/oferta';
-import { ContaAnimada, NomeVogais, NumeroRevelado, Triangulo, useDepois } from './Contas';
-import { Estrela, Faiscas, IconeArea, Marca, Selo } from './Simbolos';
+import { especialista, famosos, prints } from '@/config/oferta';
+import { ContaAnimada, NomeVogais, Triangulo } from './Contas';
+import { Estrela, IconeArea, Marca, Selo } from './Simbolos';
+import { PrintWhatsApp } from './Prints';
+import { CartaoEspecialista, Retrato } from './Especialista';
+export { Retrato };
 import { Resultado } from './Resultado';
 
-type Tela =
-  | 'abertura'
-  | 'cena'
-  | 'micro'
-  | 'genero'
-  | 'data'
-  | 'caminho'
-  | 'anitta'
-  | 'nome'
-  | 'vogais'
-  | 'especialista'
-  | 'civil'
-  | 'consequencia'
-  | 'intencao'
-  | 'prova'
-  | 'analise'
-  | 'resultado';
+type Tela = 'abertura' | 'cena' | 'genero' | 'data' | 'caminho' | 'famosos' | 'nome' | 'vogais' | 'depoimento' | 'especialista' | 'trava' | 'analise' | 'resultado';
 
-const ORDEM: Tela[] = ['abertura', 'cena', 'micro', 'genero', 'data', 'caminho', 'anitta', 'nome', 'vogais', 'especialista', 'civil', 'consequencia', 'intencao', 'prova', 'analise', 'resultado'];
+const ORDEM: Tela[] = ['abertura', 'cena', 'genero', 'data', 'caminho', 'famosos', 'nome', 'vogais', 'depoimento', 'especialista', 'trava', 'analise', 'resultado'];
 const CHAVE = 'cdn:quiz';
 export const CHAVE_LEITURA = 'cdn:leitura';
 
@@ -41,9 +29,8 @@ export function Funil() {
   const [saindo, setSaindo] = useState(false);
   const [r, setR] = useState<Parcial>({});
   const historico = useRef<Tela[]>([]);
-  const topo = useRef<HTMLDivElement>(null);
 
-  // Retoma o quiz do mesmo aparelho (ex.: voltou do checkout)
+  // Retoma o resultado no mesmo aparelho (ex.: voltou do checkout)
   useEffect(() => {
     try {
       const salvo = JSON.parse(localStorage.getItem(CHAVE) || 'null');
@@ -74,18 +61,19 @@ export function Funil() {
         setTela(prox);
         setSaindo(false);
         window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-        trackCustom('QuizEtapa', { etapa: ORDEM.indexOf(prox) });
+        trackCustom('QuizEtapa', { etapa: ORDEM.indexOf(prox), tela: prox });
       }, 330);
     },
     [tela],
   );
 
   const voltar = () => {
-    const ant = historico.current.pop();
+    let ant = historico.current.pop();
+    if (ant === 'analise') ant = historico.current.pop();
     if (!ant) return;
     setSaindo(true);
     setTimeout(() => {
-      setTela(ant === 'analise' ? 'prova' : ant);
+      setTela(ant!);
       setSaindo(false);
     }, 280);
   };
@@ -95,7 +83,7 @@ export function Funil() {
   const mostraProgresso = tela !== 'abertura' && tela !== 'resultado' && tela !== 'analise';
 
   return (
-    <div ref={topo} className="min-h-dvh pb-16">
+    <div className="min-h-dvh pb-16">
       {mostraProgresso && (
         <header className="wrap sticky top-0 z-20 flex items-center gap-3 bg-gradient-to-b from-ameixa-fundo via-ameixa-fundo/85 to-transparent pb-4 pt-3">
           <button type="button" onClick={voltar} aria-label="Voltar" className="-ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ouro/80 transition hover:bg-white/5 hover:text-ouro">
@@ -107,37 +95,29 @@ export function Funil() {
       )}
       <main className={`wrap ${saindo ? 'tela-sai' : 'tela-entra'}`} key={tela}>
         {tela === 'abertura' && <Abertura onEscolher={(area) => ir('cena', { area })} />}
-        {tela === 'cena' && r.area && <TelaCena area={r.area} onEscolher={(cena) => ir('micro', { cena })} />}
-        {tela === 'micro' && r.area && r.cena !== undefined && <Micro area={r.area} cena={r.cena} onSeguir={() => ir('genero')} />}
+        {tela === 'cena' && r.area && (
+          <Escolha rotulo={AREAS[r.area].titulo} titulo="Qual dessas frases parece ter sido escrita sobre você?" opcoes={CENAS[r.area].map((c) => `“${gen(c.texto, g)}”`)} serif onEscolher={(cena) => ir('genero', { cena })} />
+        )}
         {tela === 'genero' && <TelaGenero onEscolher={(genero) => ir('data', { genero })} />}
         {tela === 'data' && <TelaData g={g} inicial={r} onPronto={(d) => ir('caminho', d)} />}
-        {tela === 'caminho' && r.dia && r.mes && r.ano && <Caminho data={{ dia: r.dia, mes: r.mes, ano: r.ano }} area={r.area!} g={g} onSeguir={() => ir('anitta')} />}
-        {tela === 'anitta' && <Anitta onSeguir={() => ir('nome')} />}
+        {tela === 'caminho' && r.dia && r.mes && r.ano && <Caminho data={{ dia: r.dia, mes: r.mes, ano: r.ano }} g={g} onSeguir={() => ir('famosos')} />}
+        {tela === 'famosos' && <Famosos onSeguir={() => ir('nome')} />}
         {tela === 'nome' && <TelaNome inicial={r.nome} onPronto={(nome) => ir('vogais', { nome })} />}
-        {tela === 'vogais' && r.nome && <Vogais nome={r.nome} g={g} onSeguir={() => ir('especialista')} />}
-        {tela === 'especialista' && <Especialista onSeguir={() => ir('civil')} />}
-        {tela === 'civil' && <Escolha rotulo="Para contextualizar sua leitura" titulo="Qual é o seu estado civil?" opcoes={CIVIS.map((c) => gen(c.texto, g))} onEscolher={(i) => ir('consequencia', { civil: CIVIS[i].v as Civil })} />}
-        {tela === 'consequencia' && r.area && (
-          <Escolha rotulo="Sua situação" titulo="Quando isso acontece, o que mais pesa?" opcoes={CONSEQUENCIAS[r.area]} onEscolher={(i) => ir('intencao', { consequencia: i })} />
+        {tela === 'vogais' && r.nome && <Vogais nome={r.nome} g={g} onSeguir={() => ir('depoimento')} />}
+        {tela === 'depoimento' && <Depoimento g={g} onSeguir={() => ir('especialista')} />}
+        {tela === 'especialista' && <Especialista onSeguir={() => ir('trava')} />}
+        {tela === 'trava' && r.area && (
+          <Escolha rotulo="Última pergunta" titulo="E quando isso acontece, o que mais te custa?" opcoes={CONSEQUENCIAS[r.area].map((c) => gen(c, g))} onEscolher={(i) => ir('analise', { consequencia: i, civil: 1, intencao: 0 })} />
         )}
-        {tela === 'intencao' && r.area && (
-          <Escolha
-            rotulo="Sua intenção"
-            titulo="O que você gostaria de começar nos próximos sete dias?"
-            opcoes={INTENCOES[r.area].map((x) => x.texto)}
-            onEscolher={(i) => ir('prova', { intencao: i })}
-          />
-        )}
-        {tela === 'prova' && r.area && r.intencao !== undefined && <Prova frase={INTENCOES[r.area][r.intencao].frase} onSeguir={() => ir('analise')} />}
-        {tela === 'analise' && completo(r) && <Analise r={r as Respostas} onFim={() => ir('resultado')} />}
-        {tela === 'resultado' && completo(r) && <Resultado r={r as Respostas} />}
+        {tela === 'analise' && completo(r) && <Analise r={r} onFim={() => ir('resultado')} />}
+        {tela === 'resultado' && completo(r) && <Resultado r={r} />}
       </main>
     </div>
   );
 }
 
 function completo(r: Parcial): r is Respostas {
-  return !!(r.area && r.cena !== undefined && r.genero && r.dia && r.mes && r.ano && r.nome && r.civil && r.consequencia !== undefined && r.intencao !== undefined);
+  return !!(r.area && r.cena !== undefined && r.genero && r.dia && r.mes && r.ano && r.nome && r.consequencia !== undefined && r.civil && r.intencao !== undefined);
 }
 
 function Progresso({ atual, total }: { atual: number; total: number }) {
@@ -152,83 +132,6 @@ function Progresso({ atual, total }: { atual: number; total: number }) {
   );
 }
 
-/* ------------------------------------------------------------------ telas */
-
-function Abertura({ onEscolher }: { onEscolher: (a: Area) => void }) {
-  return (
-    <section className="cascata pt-6 text-center">
-      <Marca />
-      <div className="relative mx-auto mt-7 h-36 w-36">
-        <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(242,221,174,.35),transparent_68%)] animate-pulsa" />
-        <Selo className="relative h-36 w-36 drop-shadow-[0_0_30px_rgba(217,182,120,.55)]" animado />
-      </div>
-      <p className="rotulo mt-6">Código do Seu Nome · leitura gratuita</p>
-      <h1 className="mt-3 font-serif text-[34px] leading-[1.08] text-marfim">
-        Descubra o código numerológico <span className="ouro-texto italic">escondido no seu nome</span>
-      </h1>
-      <p className="texto mt-4">Que força aparece no seu mapa? O que seus números dizem sobre a maneira como você age, se expressa e faz escolhas?</p>
-      <p className="mt-3 text-[15px] text-marfim/65">Veja as letras do seu nome formarem um triângulo e receba sua primeira leitura gratuita.</p>
-      <div className="filete mt-7">
-        <Estrela className="h-3 w-3" />
-      </div>
-      <h2 className="mt-4 font-serif text-[22px] leading-snug text-marfim">Em que área da sua vida você mais gostaria de aplicar essa descoberta?</h2>
-      <div className="mt-5 space-y-3 text-left">
-        {AREA_IDS.map((id) => (
-          <button key={id} type="button" className="opcao group" onClick={() => onEscolher(id)}>
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-ouro/40 bg-ameixa text-ouro transition group-hover:scale-110 group-hover:shadow-brilho">
-              <IconeArea tipo={AREAS[id].icone} className="h-6 w-6" />
-            </span>
-            <span>
-              <span className="block font-serif text-[20px] text-marfim">{AREAS[id].titulo}</span>
-              <span className="block text-[14px] leading-snug text-marfim/65">{AREAS[id].desc}</span>
-            </span>
-          </button>
-        ))}
-      </div>
-      <Guia className="mt-7" />
-      <p className="mt-6 text-[12px] leading-relaxed text-marfim/40">
-        Leitura simbólica para autoconhecimento. A numerologia não substitui orientação financeira, médica ou psicológica.
-      </p>
-      <p className="mt-3 pb-4 text-[12px] text-marfim/40">
-        <a href="/termos" className="underline-offset-2 hover:underline">Termos</a> · <a href="/privacidade" className="underline-offset-2 hover:underline">Privacidade</a>
-      </p>
-    </section>
-  );
-}
-
-function Guia({ className = '' }: { className?: string }) {
-  return (
-    <div className={`flex items-center justify-center gap-3 ${className}`}>
-      <Retrato className="h-11 w-11" />
-      <p className="text-left text-[13px] leading-snug text-marfim/70">
-        Leitura guiada por <b className="text-marfim">{especialista.nome || 'nossa especialista'}</b>,<br />
-        da Casa dos Números
-      </p>
-    </div>
-  );
-}
-
-export function Retrato({ className = '' }: { className?: string }) {
-  return especialista.foto ? (
-    <span className={`relative block overflow-hidden rounded-full ring-2 ring-ouro/70 ${className}`}>
-      <Image src={especialista.foto} alt={especialista.nome || 'Especialista da Casa dos Números'} fill sizes="120px" className="object-cover" />
-    </span>
-  ) : (
-    <Selo className={`rounded-full ring-2 ring-ouro/50 ${className}`} />
-  );
-}
-
-function TelaCena({ area, onEscolher }: { area: Area; onEscolher: (i: number) => void }) {
-  return (
-    <Escolha
-      rotulo={AREAS[area].titulo}
-      titulo="Qual dessas situações mais parece com o que você vive hoje?"
-      opcoes={CENAS[area].map((c) => `“${c.texto}”`)}
-      onEscolher={onEscolher}
-      serif
-    />
-  );
-}
 
 function Escolha({ rotulo, titulo, opcoes, onEscolher, serif = false }: { rotulo: string; titulo: string; opcoes: string[]; onEscolher: (i: number) => void; serif?: boolean }) {
   const [sel, setSel] = useState<number | null>(null);
@@ -259,32 +162,13 @@ function Escolha({ rotulo, titulo, opcoes, onEscolher, serif = false }: { rotulo
   );
 }
 
-function Micro({ area, cena, onSeguir }: { area: Area; cena: number; onSeguir: () => void }) {
-  const c = CENAS[area][cena];
-  const pronto = useDepois(1600);
-  return (
-    <section className="cascata pt-6 text-center">
-      <p className="rotulo">Uma primeira observação</p>
-      <div className="vidro moldura relative mt-5 px-6 py-8">
-        <Estrela className="mx-auto h-5 w-5 text-ouro" />
-        <p className="mt-4 font-serif text-[20px] italic leading-snug text-marfim/90">“{c.texto}”</p>
-        <div className="mx-auto my-5 h-px w-16 bg-ouro/40" />
-        <p className="text-[17px] leading-[1.7] text-marfim/85">{gen(c.micro)}</p>
-      </div>
-      <p className={`mt-8 font-serif text-[19px] text-ouro-claro transition duration-700 ${pronto ? 'opacity-100' : 'opacity-0'}`}>Agora vamos olhar para uma informação que vem da sua data de nascimento.</p>
-      <button type="button" onClick={onSeguir} className={`btn-ouro mt-6 transition duration-700 ${pronto ? 'opacity-100' : 'pointer-events-none opacity-0'}`}>
-        Continuar
-      </button>
-    </section>
-  );
-}
 
 function TelaGenero({ onEscolher }: { onEscolher: (g: Genero) => void }) {
   return (
     <section className="cascata pt-4 text-center">
-      <p className="rotulo">Para a sua leitura</p>
+      <p className="rotulo">Anotado ✦</p>
       <h1 className="titulo mt-3">Como devemos nos referir a você?</h1>
-      <p className="texto mt-2">Isso só ajusta a forma de tratamento no texto da sua leitura.</p>
+      <p className="texto mt-2">Só para ajustar o tratamento no seu diagnóstico.</p>
       <div className="mt-8 grid grid-cols-2 gap-3">
         {(
           [
@@ -301,6 +185,7 @@ function TelaGenero({ onEscolher }: { onEscolher: (g: Genero) => void }) {
     </section>
   );
 }
+
 
 /** Data em quatro toques: mês → dia → década → ano. A data se forma no alto e a idade aparece sozinha. */
 function TelaData({ g, inicial, onPronto }: { g?: Genero; inicial: Parcial; onPronto: (d: Data) => void }) {
@@ -405,7 +290,7 @@ function TelaData({ g, inicial, onPronto }: { g?: Genero; inicial: Parcial; onPr
             <>
               <p className="texto">Confira: está tudo certo? Toque em qualquer parte da data para corrigir.</p>
               <button type="button" className="btn-ouro mt-6" disabled={!valida} onClick={() => valida && onPronto(d as Data)}>
-                <Sparkles size={18} /> Revelar meu primeiro número
+                <Sparkles size={18} /> Revelar meu número
               </button>
             </>
           )}
@@ -416,120 +301,148 @@ function TelaData({ g, inicial, onPronto }: { g?: Genero; inicial: Parcial; onPr
   );
 }
 
-function Caminho({ data, area, g, onSeguir }: { data: Data; area: Area; g?: Genero; onSeguir: () => void }) {
+
+/* ------------------------------------------------------------------ telas */
+
+function Abertura({ onEscolher }: { onEscolher: (a: Area) => void }) {
+  return (
+    <section className="cascata pt-6 text-center">
+      <Marca />
+      <div className="relative mx-auto mt-7 h-32 w-32">
+        <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(242,221,174,.35),transparent_68%)] animate-pulsa" />
+        <Selo className="relative h-32 w-32 drop-shadow-[0_0_30px_rgba(217,182,120,.55)]" animado />
+      </div>
+      <p className="rotulo mt-6">Código do Seu Nome · teste gratuito</p>
+      <h1 className="mt-3 font-serif text-[33px] leading-[1.08] text-marfim">
+        Por que tanto esforço <span className="ouro-texto italic">não vira prosperidade</span> na sua vida?
+      </h1>
+      <p className="texto mt-4">
+        Na numerologia, o seu <b className="text-marfim">nome</b> e a sua <b className="text-marfim">data de nascimento</b> mostram o seu potencial e também <b className="text-alerta">o que está travando</b> ele.
+      </p>
+      <div className="filete mt-7">
+        <Estrela className="h-3 w-3" />
+      </div>
+      <h2 className="mt-4 font-serif text-[22px] leading-snug text-marfim">Onde a sua vida está mais travada hoje?</h2>
+      <div className="mt-5 space-y-3 text-left">
+        {AREA_IDS.map((id) => (
+          <button key={id} type="button" className="opcao group" onClick={() => onEscolher(id)}>
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-ouro/40 bg-ameixa text-ouro transition group-hover:scale-110 group-hover:shadow-brilho">
+              <IconeArea tipo={AREAS[id].icone} className="h-6 w-6" />
+            </span>
+            <span className="flex-1">
+              <span className="block font-serif text-[20px] text-marfim">{AREAS[id].titulo}</span>
+              <span className="block text-[14px] leading-snug text-marfim/65">{AREAS[id].desc}</span>
+            </span>
+            <ArrowRight size={18} className="shrink-0 text-ouro/60" />
+          </button>
+        ))}
+      </div>
+      <div className="mt-7 flex items-center justify-center gap-3">
+        <Retrato className="h-11 w-11" />
+        <p className="text-left text-[13px] leading-snug text-marfim/70">
+          Leitura guiada por <b className="text-marfim">{especialista.nome}</b>,<br />
+          numeróloga da Casa dos Números
+        </p>
+      </div>
+      <p className="mt-6 text-[12px] leading-relaxed text-marfim/40">Leitura simbólica para autoconhecimento. A numerologia não substitui orientação financeira, médica ou psicológica.</p>
+      <p className="mt-3 pb-4 text-[12px] text-marfim/40">
+        <a href="/termos" className="underline-offset-2 hover:underline">Termos</a> · <a href="/privacidade" className="underline-offset-2 hover:underline">Privacidade</a>
+      </p>
+    </section>
+  );
+}
+
+function Caminho({ data, g, onSeguir }: { data: Data; g?: Genero; onSeguir: () => void }) {
   const conta = useMemo(() => caminhoDeVida(data), [data]);
   const [fim, setFim] = useState(false);
   const N = num(conta.numero);
+  const trava = TRAVA[conta.numero];
   return (
     <section className="pt-4 text-center">
-      <p className="rotulo">Sua primeira descoberta</p>
-      <h1 className="titulo mt-3 text-[26px]">Todos os algarismos da sua data, somados</h1>
-      <div className="vidro mt-6 px-4 py-6">
-        <ContaAnimada conta={conta} rotulos={false} ritmo={170} onFim={() => setTimeout(() => setFim(true), 500)} />
+      <p className="rotulo">A sua data</p>
+      <div className="vidro mt-5 px-4 py-6">
+        <ContaAnimada conta={conta} rotulos={false} ritmo={150} onFim={() => setTimeout(() => setFim(true), 450)} />
       </div>
       <div className={`transition duration-1000 ${fim ? 'opacity-100' : 'pointer-events-none translate-y-4 opacity-0'}`}>
-        <p className="mt-7 font-serif text-[26px] text-marfim">
-          Seu Caminho de Vida é <span className="ouro-texto">{conta.numero}</span>.
+        <p className="mt-6 text-[13px] uppercase tracking-[.22em] text-ouro/80">Caminho de Vida {conta.numero} · {N.tema}</p>
+        <p className="mt-2 font-serif text-[32px] leading-tight text-marfim">
+          Você é <span className="ouro-texto">{arquetipo(conta.numero, g)}</span>
         </p>
-        <p className="mt-1 text-[14px] uppercase tracking-[.2em] text-ouro/80">{N.tema}</p>
-        <div className="papel mt-6 px-6 py-6 text-left">
-          <p className="text-[16.5px] leading-[1.7] text-ameixa/85">{gen(N.revelacao, g)}</p>
-          <p className="mt-3 text-[16.5px] leading-[1.7] text-ameixa/85">{gen(N.area[area], g)}</p>
+        <div className="mt-6 space-y-3 text-left">
+          <div className="flex items-start gap-3 rounded-2xl border border-ouro/40 bg-ouro/[.07] px-4 py-3.5">
+            <span className="mt-0.5 text-[18px] text-ouro">☀</span>
+            <p className="text-[15px] leading-snug text-marfim/85">
+              <span className="block text-[11px] font-bold uppercase tracking-[.2em] text-ouro">Seu dom</span>
+              <b className="text-marfim">{DOM[conta.numero]}</b>
+            </p>
+          </div>
+          <div className="flex items-start gap-3 rounded-2xl border border-alerta/40 bg-alerta/[.07] px-4 py-3.5">
+            <span className="mt-0.5 text-[18px] text-alerta">☾</span>
+            <p className="text-[15px] leading-snug text-marfim/85">
+              <span className="block text-[11px] font-bold uppercase tracking-[.2em] text-alerta">Sua sombra</span>
+              <b className="text-marfim">{gen(trava.titulo, g)}</b>
+            </p>
+          </div>
         </div>
+        <p className="mt-7 font-serif text-[22px] leading-snug text-marfim">
+          Se o seu dom é esse, <span className="text-ouro-claro">por que ele ainda não virou resultado?</span>
+        </p>
+        <p className="texto mt-2">A data mostra o seu potencial. O nome mostra o que está travando.</p>
         <button type="button" className="btn-ouro mt-7" onClick={onSeguir}>
-          Continuar
+          Descobrir o que trava <ArrowRight size={18} />
         </button>
       </div>
     </section>
   );
 }
 
-function Anitta({ onSeguir }: { onSeguir: () => void }) {
-  const [com2, setCom2] = useState(false);
-  const [pele, setPele] = useState(false);
-  const nome = com2 ? 'ANITTA' : 'ANITA';
-  const conta = expressao(nome);
+const ORDEM_FAMOSOS = ['bonner', 'anitta', 'pele', 'silvio'];
+
+function Famosos({ onSeguir }: { onSeguir: () => void }) {
+  const lista = ORDEM_FAMOSOS.map((id) => famosos.find((f) => f.id === id)).filter((f): f is (typeof famosos)[number] => !!f);
   return (
-    <section className="cascata pt-4 text-center">
-      <p className="rotulo">Uma demonstração</p>
-      <h1 className="titulo mt-3">
-        O que muda entre <span className="italic">Anita</span> e <span className="ouro-texto italic">Anitta</span>?
-      </h1>
-      <div className="relative mx-auto mt-6 w-56">
-        <div className="relative aspect-[4/5] overflow-hidden rounded-[28px] ring-1 ring-ouro/60 shadow-ouro">
-          <Image src={famosos.anitta.foto} alt="Anitta" fill sizes="224px" className="object-cover" priority />
-          <div className="absolute inset-0 bg-gradient-to-t from-ameixa-fundo/80 via-transparent to-transparent" />
-          <p className="absolute bottom-3 left-0 right-0 font-serif text-[22px] text-marfim">{com2 ? 'Anitta' : 'Anita'}</p>
-        </div>
-        {famosos.anitta.credito && <p className="mt-1 text-[10px] text-marfim/35">Foto: {famosos.anitta.credito}</p>}
+    <section className="pt-4 text-center">
+      <div className="cascata">
+        <p className="rotulo">Antes de ler o seu nome</p>
+        <h1 className="titulo mt-3">
+          Eles ficaram conhecidos <span className="ouro-texto italic">por outro nome</span>
+        </h1>
+        <p className="texto mt-3">Na numerologia, cada nome vibra num número. Veja a vibração do nome de batismo e a do nome que o Brasil inteiro conhece.</p>
       </div>
-      <p className="texto mt-5">
-        Larissa contou que escolheu o nome artístico inspirada na personagem de <i>Presença de Anita</i> e acrescentou o segundo T. Toque nessa letra para ver o que ela muda na conta.
-      </p>
-
-      <div className="vidro mt-6 px-4 py-6">
-        <div className="flex items-end justify-center gap-2">
-          {letrasDe(nome).map((l, i) => {
-            const novo = com2 && i === 4;
-            return (
-              <span key={`${nome}-${i}`} className={`flex flex-col items-center ${novo ? 'animate-pop' : ''}`}>
-                <span className={`font-serif text-[34px] leading-none ${novo ? 'acesa' : 'text-marfim'}`}>{l}</span>
-                <span className={`mt-1.5 flex h-7 w-7 items-center justify-center rounded-full border text-[13px] ${novo ? 'border-ouro bg-ouro text-ameixa' : 'border-ouro/40 text-ouro'}`}>{valor(l)}</span>
-              </span>
-            );
-          })}
-        </div>
-        {!com2 ? (
-          <button type="button" onClick={() => setCom2(true)} className="relative mx-auto mt-6 flex h-16 w-16 items-center justify-center rounded-full border-2 border-ouro bg-ameixa font-serif text-[30px] text-ouro-brilho shadow-brilho animate-pulsa" aria-label="Acrescentar o segundo T">
-            +T
-          </button>
-        ) : null}
-        <div className="mt-5 grid grid-cols-2 gap-3 text-[15px]">
-          <div className={`rounded-2xl border px-3 py-3 transition ${com2 ? 'border-white/10 opacity-50' : 'border-ouro/50'}`}>
-            <p className="font-serif text-[18px]">ANITA</p>
-            <p className="text-marfim/70">1 + 5 + 9 + 2 + 1</p>
-            <p className="mt-1 font-serif text-[20px] text-ouro-claro">18 → 9</p>
-          </div>
-          <div className={`relative rounded-2xl border px-3 py-3 transition duration-700 ${com2 ? 'border-ouro bg-ouro/10 shadow-brilho' : 'border-white/10 opacity-40'}`}>
-            <p className="font-serif text-[18px]">ANITTA</p>
-            <p className="text-marfim/70">1 + 5 + 9 + 2 + 2 + 1</p>
-            <p className="mt-1 font-serif text-[20px] text-ouro-claro">{com2 ? `${conta.total} → ${conta.numero}` : '?'}</p>
-            {com2 && <Faiscas n={14} />}
-          </div>
-        </div>
-      </div>
-
-      {com2 && (
-        <div className="tela-entra">
-          <p className="mt-6 text-[17px] leading-relaxed text-marfim/90">
-            Uma letra a mais e o número muda de <b className="text-ouro-claro">9</b> para <b className="text-ouro-claro">2</b>. Você acabou de ver por que pedimos que o nome seja escrito letra por letra. Agora vamos fazer essa leitura com o seu.
-          </p>
-
-          <button type="button" onClick={() => setPele((v) => !v)} className="vidro mt-6 flex w-full items-center gap-4 px-4 py-4 text-left">
-            <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl ring-1 ring-ouro/50">
-              <Image src={famosos.pele.foto} alt="Pelé" fill sizes="64px" className="object-cover" />
-            </span>
-            <span>
-              <span className="rotulo !tracking-[.18em]">Outro exemplo</span>
-              <span className="mt-1 block font-serif text-[18px] leading-snug text-marfim">E quando o nome famoso nasce de um apelido?</span>
-            </span>
-          </button>
-          {pele && (
-            <div className="papel tela-entra mt-3 px-5 py-5 text-left">
-              <p className="text-[15.5px] leading-[1.7] text-ameixa/85">
-                Edson Arantes do Nascimento ficou conhecido no mundo inteiro como <b>Pelé</b>, um apelido de infância. Na conta, <b>PELÉ</b> soma 7 + 5 + 3 + 5 = <b>20 → 2</b>. O nome de nascimento chega ao <b>6</b> (96 → 15 → 6).
-              </p>
-              <p className="mt-2 text-[15.5px] leading-[1.7] text-ameixa/85">
-                Curiosidade: a data dele, 23/10/1940, também chega ao <b>2</b>. O apelido que o mundo conheceu repete o número do Caminho de Vida. Nome de nascimento e nome de uso contam partes diferentes de uma mesma história.
-              </p>
-              {famosos.pele.credito && <p className="mt-2 text-[10px] text-ameixa/40">Foto: {famosos.pele.credito}</p>}
+      <div className="mt-7 space-y-3.5">
+        {lista.map((f, i) => {
+          const de = expressao(f.nascimento).numero;
+          const para = expressao(f.nome).numero;
+          return (
+            <div key={f.id} className="vidro flex items-stretch gap-3.5 overflow-hidden p-2.5 text-left tela-entra" style={{ animationDelay: `${250 + i * 220}ms` }}>
+              <div className="relative w-[84px] shrink-0 overflow-hidden rounded-[18px] ring-1 ring-ouro/40">
+                <Image src={f.foto} alt={f.nome} fill sizes="84px" className="object-cover object-top" />
+              </div>
+              <div className="min-w-0 flex-1 py-1 pr-1">
+                <div className="flex items-center gap-2">
+                  <p className="truncate text-[12.5px] text-marfim/45 line-through decoration-marfim/30">{f.nascimento}</p>
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-marfim/25 font-serif text-[13px] text-marfim/50">{de}</span>
+                </div>
+                <div className="mt-1 flex items-center gap-2">
+                  <p className="font-serif text-[21px] leading-tight text-marfim">{f.nome}</p>
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-ouro-claro to-ouro font-serif text-[17px] text-ameixa shadow-brilho">{para}</span>
+                </div>
+                <p className="mt-1.5 text-[13px] leading-snug text-marfim/70">{f.nota}</p>
+                <p className="mt-1 text-[9.5px] text-marfim/30">Foto: {f.credito}</p>
+              </div>
             </div>
-          )}
-          <button type="button" className="btn-ouro mt-7" onClick={onSeguir}>
-            Fazer a leitura com o meu nome
-          </button>
-        </div>
-      )}
+          );
+        })}
+      </div>
+      <div className="vidro moldura mt-7 px-5 py-6">
+        <p className="font-serif text-[21px] leading-snug text-marfim">
+          O nome que você carrega <span className="text-ouro-claro">vibra todos os dias.</span>
+        </p>
+        <p className="texto mt-2 text-[15px]">Essa vibração pode abrir caminhos ou criar bloqueios que se repetem. Agora é a vez do seu.</p>
+      </div>
+      <button type="button" className="btn-ouro mt-7" onClick={onSeguir}>
+        <Sparkles size={18} /> Ler o meu nome
+      </button>
     </section>
   );
 }
@@ -542,8 +455,8 @@ function TelaNome({ inicial, onPronto }: { inicial?: string; onPronto: (nome: st
   return (
     <section className="cascata pt-4 text-center">
       <p className="rotulo">O seu nome</p>
-      <h1 className="titulo mt-3">Veja o desenho que as letras do seu nome formam</h1>
-      <p className="texto mt-3">Escreva seu nome completo de nascimento, com os sobrenomes. Você vai descobrir o número das suas vogais e acompanhar o triângulo do seu primeiro nome.</p>
+      <h1 className="titulo mt-3">Escreva o seu nome completo de nascimento</h1>
+      <p className="texto mt-3">Como está na certidão, com os sobrenomes. Cada letra vira um número, e uma letra a mais ou a menos muda a conta.</p>
       <form
         className="mt-7"
         onSubmit={(e) => {
@@ -573,66 +486,60 @@ function TelaNome({ inicial, onPronto }: { inicial?: string; onPronto: (nome: st
               </span>
             ))}
         </div>
-        <p className="mt-1 text-[12.5px] text-marfim/45">Como está na certidão. Sem abreviar. Acentos não mudam a conta.</p>
         <button type="submit" disabled={!ok} className="btn-ouro mt-6">
-          <Sparkles size={18} /> Formar meu triângulo
+          <Sparkles size={18} /> Ler o meu nome
         </button>
+        <p className="mt-3 flex items-center justify-center gap-1.5 text-[12px] text-marfim/40">
+          <Lock size={12} /> Fica só neste aparelho.
+        </p>
       </form>
     </section>
   );
 }
 
+/** As vogais acendem e formam a Motivação; depois o primeiro nome vira triângulo. Pouco texto. */
 function Vogais({ nome, g, onSeguir }: { nome: string; g?: Genero; onSeguir: () => void }) {
   const mot = useMemo(() => motivacao(nome), [nome]);
   const prim = primeiroNome(nome);
   const tri = useMemo(() => triangulo(prim), [prim]);
-  const [fase, setFase] = useState(0); // 0 vogais acendendo, 1 conta, 2 triângulo, 3 fim
-  const primeiro = nome.trim().split(/\s+/)[0];
+  const [fase, setFase] = useState(0);
+  const primeiro = nome.trim().split(/\s+/)[0].replace(/^./, (c) => c.toUpperCase());
   useEffect(() => {
-    const t = setTimeout(() => setFase(1), 400 + mot.partes.length * 260 + 600);
+    const t = setTimeout(() => setFase(1), 400 + mot.partes.length * 260 + 500);
     return () => clearTimeout(t);
   }, [mot.partes.length]);
   const M = num(mot.numero);
   return (
     <section className="pt-4 text-center">
-      <p className="rotulo">Momento 1 · As vogais</p>
+      <p className="rotulo">As vogais do seu nome</p>
       <div className="vidro mt-5 px-4 py-6">
         <NomeVogais nome={nome} ativo />
         {fase >= 1 && (
-          <div className="mt-5">
-            <p className="text-[14px] text-marfim/70">{mot.partes.map((p) => p.rotulo).join(' · ')}</p>
-            <ContaAnimada conta={mot} ritmo={110} tamanho="m" onFim={() => setTimeout(() => setFase(2), 900)} />
+          <div className="mt-4">
+            <ContaAnimada conta={mot} ritmo={100} tamanho="m" onFim={() => setTimeout(() => setFase(2), 700)} />
           </div>
         )}
       </div>
       {fase >= 2 && (
         <div className="tela-entra">
-          <p className="mt-5 text-[16px] leading-relaxed text-marfim/85">
-            Na convenção que usamos, as vogais formam o número de <b className="text-ouro-claro">Motivação</b>, associado ao que move a pessoa interiormente.
+          <p className="mt-5 font-serif text-[22px] leading-snug text-marfim">
+            Motivação <span className="ouro-texto">{mot.numero}</span> · {M.tema}
           </p>
-          <p className="rotulo mt-8">Momento 2 · O triângulo de {primeiro}</p>
-          <p className="mt-2 text-[14px] text-marfim/60">
-            {tri.linhas[0].length > 1 ? (
-              <>
-                Cada casa nasce da soma das duas de cima: {tri.linhas[0][0]} + {tri.linhas[0][1]} = {tri.linhas[0][0] + tri.linhas[0][1]}
-                {tri.linhas[0][0] + tri.linhas[0][1] > 9 ? ` → ${tri.linhas[1][0]}` : ''}. Toque nas casas para conferir.
-              </>
-            ) : (
-              'Toque nas casas para conferir.'
-            )}
-          </p>
+          <p className="mt-1 text-[15px] text-marfim/70">O que move você por dentro: {gen(M.porDentro, g)}.</p>
+          <p className="rotulo mt-8">O triângulo de {primeiro}</p>
+          <p className="mt-2 text-[13.5px] text-marfim/55">Cada casa nasce da soma das duas de cima. Toque para conferir.</p>
           <div className="vidro mt-4 overflow-x-auto px-2 py-6">
-            <Triangulo letras={tri.letras} linhas={tri.linhas} onFim={() => setTimeout(() => setFase(3), 400)} />
+            <Triangulo letras={tri.letras} linhas={tri.linhas} ritmo={300} onFim={() => setTimeout(() => setFase(3), 300)} />
           </div>
         </div>
       )}
       {fase >= 3 && (
         <div className="tela-entra">
-          <div className="papel mt-6 px-6 py-6 text-left">
-            <p className="text-[16.5px] leading-[1.7] text-ameixa/85">
-              <b>{primeiro}</b>, nas suas vogais apareceu o <b>{mot.numero}</b>, ligado à {M.tema.toLowerCase()}. Uma pergunta para observar esse tema: {gen(M.perguntaVogais, g)}
+          <div className="mt-6 rounded-[22px] border border-alerta/35 bg-alerta/[.06] px-5 py-5">
+            <p className="font-serif text-[19px] leading-snug text-marfim">
+              O seu triângulo e o seu nome completo <span className="text-alerta">guardam pontos de bloqueio.</span>
             </p>
-            <p className="mt-3 text-[13.5px] text-ameixa/55">Não precisa responder agora. Só repare.</p>
+            <p className="mt-2 text-[14.5px] leading-snug text-marfim/70">Números que faltam, padrões que se repetem e conflitos entre o que você sente e o que mostra. Eles aparecem no seu diagnóstico.</p>
           </div>
           <button type="button" className="btn-ouro mt-7" onClick={onSeguir}>
             Continuar
@@ -643,35 +550,15 @@ function Vogais({ nome, g, onSeguir }: { nome: string; g?: Genero; onSeguir: () 
   );
 }
 
-function Especialista({ onSeguir }: { onSeguir: () => void }) {
+function Depoimento({ g, onSeguir }: { g?: Genero; onSeguir: () => void }) {
   return (
     <section className="cascata pt-4 text-center">
-      <p className="rotulo">Por que o meu mapa tem vários números?</p>
-      <div className="relative mx-auto mt-6 h-32 w-32">
-        <div className="absolute -inset-4 rounded-full bg-[radial-gradient(circle,rgba(242,221,174,.3),transparent_70%)] animate-pulsa" />
-        <Retrato className="relative h-32 w-32" />
+      <p className="rotulo">Quem já fez o mapa</p>
+      <h1 className="titulo mt-3 text-[27px]">{gen('Você não é a única pessoa que se reconhece nos números', g)}</h1>
+      <div className="mx-auto mt-6 max-w-[330px] -rotate-1">
+        <PrintWhatsApp p={prints[0]} />
       </div>
-      <blockquote className="mt-6">
-        <p className="font-serif text-[27px] leading-tight text-marfim">“O lugar em que o número aparece muda a leitura.”</p>
-        <p className="texto mt-4 text-left">
-          “Uma parte do mapa fala daquilo que move você por dentro. Outra fala da maneira como você pode se apresentar aos outros. É possível, por exemplo, sentir muita vontade de se expressar e, por fora, passar uma impressão reservada. Por isso eu leio o conjunto. É no encontro entre os números que surgem algumas das perguntas mais interessantes.”
-        </p>
-      </blockquote>
-      <p className="mt-5 font-serif text-[18px] text-ouro-claro">{especialista.nome || 'Especialista da Casa dos Números'}</p>
-      <p className="text-[13px] text-marfim/55">{especialista.funcao}</p>
-      <div className="vidro mt-7 grid grid-cols-2 gap-px overflow-hidden text-left">
-        {[
-          ['Caminho de Vida', 'vem da data'],
-          ['Expressão', 'vem de todas as letras'],
-          ['Motivação', 'vem das vogais'],
-          ['Personalidade', 'vem das consoantes'],
-        ].map(([a, b]) => (
-          <div key={a} className="bg-ameixa/40 px-4 py-3">
-            <p className="font-serif text-[16px] text-marfim">{a}</p>
-            <p className="text-[12.5px] text-marfim/55">{b}</p>
-          </div>
-        ))}
-      </div>
+      <p className="texto mt-6">Quando o bloqueio ganha nome, fica claro por que o mesmo problema se repete.</p>
       <button type="button" className="btn-ouro mt-7" onClick={onSeguir}>
         Continuar minha leitura
       </button>
@@ -679,64 +566,35 @@ function Especialista({ onSeguir }: { onSeguir: () => void }) {
   );
 }
 
-function Prova({ frase, onSeguir }: { frase: string; onSeguir: () => void }) {
+function Especialista({ onSeguir }: { onSeguir: () => void }) {
   return (
     <section className="cascata pt-4 text-center">
-      <p className="text-[16px] leading-relaxed text-marfim/85">
-        Você escolheu <b className="text-ouro-claro">{frase}</b>. Guardamos isso para a parte prática da sua leitura.
-      </p>
-      <div className="filete mt-7">
-        <Estrela className="h-3 w-3" />
+      <p className="rotulo">Quem conduz a sua leitura</p>
+      <div className="mt-5">
+        <CartaoEspecialista />
       </div>
-      <h1 className="titulo mt-5">“O trecho do mapa que ficou comigo.”</h1>
-      <Amostra />
-      <button type="button" className="btn-ouro mt-8" onClick={onSeguir}>
-        <Sparkles size={18} /> Abrir minha leitura pessoal
+      <p className="texto mt-6">Antes de fechar o seu diagnóstico, só mais uma pergunta.</p>
+      <button type="button" className="btn-ouro mt-5" onClick={onSeguir}>
+        Responder
       </button>
     </section>
   );
 }
 
-/** Página real de exemplo do mapa (identificada como amostra) enquanto os depoimentos reais são reunidos. */
-export function Amostra() {
-  return (
-    <div className="relative mx-auto mt-7 max-w-[360px] rotate-[-1.2deg]">
-      <span className="absolute -top-3 left-1/2 z-10 -translate-x-1/2 rounded-full bg-ouro px-3 py-1 text-[11px] font-bold uppercase tracking-[.18em] text-ameixa shadow-brilho">Página de amostra</span>
-      <div className="papel overflow-hidden px-6 pb-6 pt-7 text-left">
-        <div className="flex items-center justify-between">
-          <span className="text-[10px] font-bold uppercase tracking-[.2em] text-uva">Leitura integrada</span>
-          <Selo className="h-7 w-7" />
-        </div>
-        <p className="mt-3 font-serif text-[22px] leading-tight text-ameixa">Por dentro e por fora</p>
-        <div className="mt-3 flex gap-2">
-          <span className="rounded-full bg-ameixa px-3 py-1 font-serif text-[14px] text-ouro-claro">3 · Motivação</span>
-          <span className="rounded-full bg-malva px-3 py-1 font-serif text-[14px] text-ameixa">8 · Personalidade</span>
-        </div>
-        <p className="mt-3 text-[13.5px] leading-[1.65] text-ameixa/80">
-          Na Motivação, o 3 traz a vontade de expressar o que sente e pensa. Na Personalidade, o 8 convida a observar a impressão de firmeza. Em certos momentos, os outros podem ver alguém que já está decidida enquanto, por dentro, você ainda está procurando as palavras.
-        </p>
-        <p className="mt-3 rounded-xl bg-malva/70 px-3 py-2 text-[13px] italic text-ameixa/85">Em qual desses lugares você mais se reconhece: numa conversa próxima, numa escolha pessoal ou no trabalho?</p>
-        <p className="mt-3 text-[10.5px] text-uva">Exemplo: Marina Silva, 05/04/1990</p>
-      </div>
-    </div>
-  );
-}
-
-const ETAPAS_ANALISE = ['Somando os algarismos da sua data', 'Separando vogais e consoantes', 'Calculando Expressão e Personalidade', 'Formando o triângulo do seu nome', 'Cruzando os números com as suas respostas', 'Escrevendo a sua leitura'];
-
 function Analise({ r, onFim }: { r: Respostas; onFim: () => void }) {
+  const ls = letrasDe(r.nome);
+  const etapas = ['Somando os algarismos da sua data', `Convertendo as ${ls.length} letras do seu nome`, 'Separando vogais e consoantes', 'Procurando números ausentes', 'Montando o triângulo do nome completo', 'Cruzando os bloqueios com o que você vive'];
   const [i, setI] = useState(0);
   useEffect(() => {
-    if (i >= ETAPAS_ANALISE.length) {
+    if (i >= etapas.length) {
       const t = setTimeout(onFim, 700);
       return () => clearTimeout(t);
     }
-    const t = setTimeout(() => setI((v) => v + 1), 900);
+    const t = setTimeout(() => setI((v) => v + 1), 850);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [i]);
   const primeiro = r.nome.trim().split(/\s+/)[0];
-  const ls = letrasDe(r.nome);
   return (
     <section className="flex min-h-[85dvh] flex-col items-center justify-center text-center">
       <div className="relative h-64 w-64">
@@ -758,9 +616,9 @@ function Analise({ r, onFim }: { r: Respostas; onFim: () => void }) {
           <Selo className="h-24 w-24 drop-shadow-[0_0_24px_rgba(217,182,120,.7)]" />
         </div>
       </div>
-      <p className="rotulo mt-8">Preparando a leitura de {primeiro}</p>
+      <p className="rotulo mt-8">Diagnóstico de {primeiro}</p>
       <ul className="mt-5 space-y-2 text-left">
-        {ETAPAS_ANALISE.map((e, k) => (
+        {etapas.map((e, k) => (
           <li key={e} className={`flex items-center gap-3 text-[15px] transition duration-500 ${k < i ? 'text-marfim/85' : k === i ? 'text-ouro-claro' : 'text-marfim/25'}`}>
             <span className={`flex h-5 w-5 items-center justify-center rounded-full border text-[10px] ${k < i ? 'border-ouro bg-ouro text-ameixa' : 'border-ouro/40'}`}>{k < i ? '✓' : ''}</span>
             {e}
@@ -768,11 +626,6 @@ function Analise({ r, onFim }: { r: Respostas; onFim: () => void }) {
           </li>
         ))}
       </ul>
-      <p className="mt-6 flex items-center gap-2 text-[12px] text-marfim/40">
-        <Lock size={12} /> Seus dados ficam só neste aparelho até a compra.
-      </p>
     </section>
   );
 }
-
-export { NumeroRevelado };

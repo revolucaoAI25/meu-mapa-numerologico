@@ -89,7 +89,7 @@ export function NumeroRevelado({ n, tamanho = 'g' }: { n: number; tamanho?: 'g' 
  * Triângulo do nome: as letras viram a primeira linha e cada casa de baixo nasce da soma das duas de cima.
  * Toque numa casa para ver de onde ela veio. `animar` desenha linha por linha.
  */
-export function Triangulo({ letras, linhas, animar = true, compacto = false, onFim }: { letras: string[]; linhas: number[][]; animar?: boolean; compacto?: boolean; onFim?: () => void }) {
+export function Triangulo({ letras, linhas, animar = true, compacto = false, onFim, marcadas = [], ritmo = 420 }: { letras: string[]; linhas: number[][]; animar?: boolean; compacto?: boolean; onFim?: () => void; marcadas?: { linha: number; inicio: number; tamanho: number }[]; ritmo?: number }) {
   const [vis, setVis] = useState(animar ? 0 : linhas.length);
   const [sel, setSel] = useState<[number, number] | null>(null);
   useEffect(() => {
@@ -97,39 +97,45 @@ export function Triangulo({ letras, linhas, animar = true, compacto = false, onF
       onFim?.();
       return;
     }
-    const t = setTimeout(() => setVis((v) => v + 1), vis === 0 ? 500 : 420);
+    const t = setTimeout(() => setVis((v) => v + 1), vis === 0 ? 500 : ritmo);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [vis, linhas.length]);
 
   const n = linhas[0]?.length ?? 0;
-  const tam = compacto ? Math.max(16, Math.min(34, Math.floor(330 / Math.max(n, 1)) - 4)) : Math.max(22, Math.min(46, Math.floor(340 / Math.max(n, 1)) - 6));
+  const gap = n > 18 ? 2 : n > 12 ? 3 : 6;
+  const tam = compacto ? Math.max(9, Math.min(34, Math.floor((330 - gap * (n - 1)) / Math.max(n, 1)))) : Math.max(22, Math.min(46, Math.floor(340 / Math.max(n, 1)) - 6));
+  const marcada = (l: number, i: number) => marcadas.some((q) => q.linha === l && i >= q.inicio && i < q.inicio + q.tamanho);
+  const todas = vis >= linhas.length;
   const pais = sel && sel[0] > 0 ? [[sel[0] - 1, sel[1]], [sel[0] - 1, sel[1] + 1]] : [];
   const eh = (l: number, i: number, lista: number[][]) => lista.some(([a, b]) => a === l && b === i);
 
   return (
-    <div className="flex flex-col items-center gap-1.5 select-none">
-      <div className="flex gap-1.5">
+    <div className="flex flex-col items-center select-none" style={{ gap }}>
+      <div className="flex" style={{ gap }}>
         {letras.map((l, i) => (
-          <span key={i} style={{ width: tam }} className="text-center font-serif text-[13px] tracking-wide text-ouro/80">
+          <span key={i} style={{ width: tam, fontSize: Math.max(8, Math.min(13, tam * 0.6)) }} className="text-center font-serif tracking-wide text-ouro/80">
             {l}
           </span>
         ))}
       </div>
       {linhas.map((linha, li) => (
-        <div key={li} className={`flex gap-1.5 transition-all duration-500 ${li < vis ? 'opacity-100' : 'translate-y-[-10px] opacity-0'}`}>
+        <div key={li} style={{ gap }} className={`flex transition-all duration-500 ${li < vis ? 'opacity-100' : 'translate-y-[-10px] opacity-0'}`}>
           {linha.map((v, i) => {
             const ativo = sel && sel[0] === li && sel[1] === i;
             const pai = eh(li, i, pais);
             const ponta = li === linhas.length - 1;
+            const mk = todas && marcada(li, i);
             return (
               <button
                 key={i}
                 type="button"
                 onClick={() => setSel(ativo ? null : [li, i])}
-                style={{ width: tam, height: tam, fontSize: Math.max(11, tam * 0.45) }}
-                className={`flex items-center justify-center rounded-full border font-serif transition duration-300 ${
-                  ativo
+                style={{ width: tam, height: tam, fontSize: Math.max(7, tam * (tam < 16 ? 0.62 : 0.45)) }}
+                className={`flex items-center justify-center rounded-full border font-serif transition duration-500 ${
+                  mk
+                    ? 'scale-110 border-[#F3A6B8] bg-[#7A2E4A] text-white shadow-[0_0_14px_rgba(243,166,184,.8)]'
+                    : ativo
                     ? 'scale-110 border-ouro-brilho bg-ouro text-ameixa shadow-brilho'
                     : pai
                       ? 'border-ouro bg-ouro/30 text-ouro-brilho'
