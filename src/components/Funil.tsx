@@ -77,6 +77,7 @@ export function Funil() {
   const voltar = () => {
     let ant = historico.current.pop();
     if (ant === 'analise') ant = historico.current.pop();
+    if (!ant && tela === 'resultado') ant = 'trava';
     if (!ant) return;
     setSaindo(true);
     setTimeout(() => {
@@ -120,7 +121,7 @@ export function Funil() {
           <Escolha rotulo="Última pergunta" titulo={gen(PERGUNTA_FINAL[r.area], g)} opcoes={CONSEQUENCIAS[r.area].map((c) => gen(c, g))} onEscolher={(i) => ir('analise', { consequencia: i, civil: 1, intencao: 0 })} />
         )}
         {tela === 'analise' && completo(r) && <Analise r={r} onFim={() => ir('resultado')} />}
-        {tela === 'resultado' && completo(r) && <Resultado r={r} />}
+        {tela === 'resultado' && completo(r) && <Resultado r={r} onVoltar={voltar} />}
       </main>
     </div>
   );
@@ -197,21 +198,22 @@ function TelaGenero({ onEscolher }: { onEscolher: (g: Genero) => void }) {
 }
 
 
-/** Data em quatro toques: mês → dia → década → ano. A data se forma no alto e a idade aparece sozinha. */
+/** Data em quatro toques: dia → mês → década → ano. A data se forma no alto e a idade aparece sozinha. */
 function TelaData({ g, inicial, onPronto }: { g?: Genero; inicial: Parcial; onPronto: (d: Data) => void }) {
   const [mes, setMes] = useState<number | undefined>(inicial.mes);
   const [dia, setDia] = useState<number | undefined>(inicial.dia);
   const [decada, setDecada] = useState<number | undefined>(inicial.ano ? Math.floor(inicial.ano / 10) * 10 : undefined);
   const [ano, setAno] = useState<number | undefined>(inicial.ano);
-  const etapa = !mes ? 0 : !dia ? 1 : !decada ? 2 : !ano ? 3 : 4;
+  const etapa = !dia ? 0 : !mes ? 1 : !decada ? 2 : !ano ? 3 : 4;
   const hoje = new Date();
   const anoMax = hoje.getFullYear() - 14;
-  const diasNoMes = mes ? new Date(2000, mes, 0).getDate() : 31;
+  /** Meses que comportam o dia escolhido (fevereiro aceita 29; o ano confere depois). */
+  const cabe = (m: number) => !dia || dia <= new Date(2000, m, 0).getDate();
   const d = { dia, mes, ano };
   const valida = dataValida(d);
   const erroBissexto = ano && mes === 2 && dia === 29 && !valida;
 
-  const titulos = ['Em que mês você nasceu?', 'Em que dia?', 'Em que década?', 'E o ano?'];
+  const titulos = ['Em que dia você nasceu?', 'E o mês?', 'Em que década?', 'E o ano?'];
   const casaData = (v: number | undefined, ativo: boolean, onClick: () => void, largo = false) => (
     <button type="button" onClick={onClick} className={`rounded-xl border px-3 py-2 font-serif text-[30px] transition ${largo ? 'min-w-[96px]' : 'min-w-[62px]'} ${ativo ? 'border-ouro text-ouro-brilho shadow-brilho' : v ? 'border-ouro/40 text-marfim' : 'border-white/10 text-marfim/25'}`}>
       {v ? (largo ? v : String(v).padStart(2, '0')) : largo ? 'aaaa' : etapaLabel(onClick)}
@@ -222,12 +224,12 @@ function TelaData({ g, inicial, onPronto }: { g?: Genero; inicial: Parcial; onPr
   }
   const voltarDia = () => {
     setDia(undefined);
-    setDecada(undefined);
-    setAno(undefined);
+    voltarMes();
   };
   const voltarMes = () => {
     setMes(undefined);
-    voltarDia();
+    setDecada(undefined);
+    setAno(undefined);
   };
   const voltarAno = () => {
     setDecada(undefined);
@@ -238,9 +240,9 @@ function TelaData({ g, inicial, onPronto }: { g?: Genero; inicial: Parcial; onPr
     <section className="pt-4 text-center">
       <p className="rotulo">Sua data de nascimento</p>
       <div className="mt-5 flex items-center justify-center gap-2">
-        {casaData(dia, etapa === 1, voltarDia)}
+        {casaData(dia, etapa === 0, voltarDia)}
         <span className="font-serif text-[26px] text-ouro/50">/</span>
-        {casaData(mes, etapa === 0, voltarMes)}
+        {casaData(mes, etapa === 1, voltarMes)}
         <span className="font-serif text-[26px] text-ouro/50">/</span>
         {casaData(ano, etapa >= 2 && etapa < 4, voltarAno, true)}
       </div>
@@ -250,19 +252,19 @@ function TelaData({ g, inicial, onPronto }: { g?: Genero; inicial: Parcial; onPr
         <div key={etapa} className="tela-entra">
           <h1 className="titulo mt-4 text-[26px]">{titulos[etapa]}</h1>
           {etapa === 0 && (
-            <div className="mt-6 grid grid-cols-3 gap-2.5">
-              {MESES.map((m, i) => (
-                <button key={m} type="button" className="opcao justify-center py-3.5 text-[15px] font-medium text-marfim" onClick={() => setMes(i + 1)}>
-                  {m}
+            <div className="mt-6 grid grid-cols-7 gap-2">
+              {Array.from({ length: 31 }, (_, i) => i + 1).map((v) => (
+                <button key={v} type="button" className="opcao aspect-square justify-center p-0 font-serif text-[18px] text-marfim" onClick={() => setDia(v)}>
+                  {v}
                 </button>
               ))}
             </div>
           )}
           {etapa === 1 && (
-            <div className="mt-6 grid grid-cols-7 gap-2">
-              {Array.from({ length: diasNoMes }, (_, i) => i + 1).map((v) => (
-                <button key={v} type="button" className="opcao aspect-square justify-center p-0 font-serif text-[18px] text-marfim" onClick={() => setDia(v)}>
-                  {v}
+            <div className="mt-6 grid grid-cols-3 gap-2.5">
+              {MESES.map((m, i) => (
+                <button key={m} type="button" disabled={!cabe(i + 1)} className="opcao justify-center py-3.5 text-[15px] font-medium text-marfim disabled:opacity-25" onClick={() => setMes(i + 1)}>
+                  {m}
                 </button>
               ))}
             </div>
@@ -426,7 +428,7 @@ function Famosos({ onSeguir }: { onSeguir: () => void }) {
           O seu nome não é só um nome. <span className="ouro-texto italic">É uma vibração.</span>
         </h1>
         <p className="texto mt-3">
-          Toda vez que alguém te chama, que você assina ou se apresenta, essa vibração se repete. Na numerologia, ela mostra os seus talentos e também os bloqueios que voltam sempre.
+          Toda vez que alguém te chama, que você assina ou se apresenta, essa vibração se repete. Na numerologia, ela revela os seus talentos, os bloqueios que voltam sempre e até os traumas que você carrega sem perceber.
         </p>
       </div>
       <div className="mt-6 grid grid-cols-3 gap-2 tela-entra" style={{ animationDelay: '200ms' }}>
@@ -477,7 +479,7 @@ function Famosos({ onSeguir }: { onSeguir: () => void }) {
           Eles não mudaram quem eram. <span className="text-ouro-claro">Mudaram a vibração que carregavam.</span>
         </p>
         <p className="texto mt-2 text-[15px]">
-          Você não precisa trocar de nome para mudar a sua. Mas precisa saber o que ela diz hoje: onde o seu nome te favorece e onde ele te trava. É isso que vamos ler agora.
+          Você não precisa trocar de nome para mudar a sua. Mas precisa saber o que ela diz hoje: onde o seu nome te favorece, onde ele te trava e quais traumas ele ajuda a explicar. É isso que vamos ler agora.
         </p>
       </div>
       <button type="button" className="btn-ouro mt-7" onClick={onSeguir}>

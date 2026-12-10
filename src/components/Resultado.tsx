@@ -2,7 +2,8 @@
 
 import Image from 'next/image';
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ArrowRight, BookOpen, Check, ChevronDown, Download, KeyRound, Lock, ShieldCheck, Smartphone, Sparkles } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { ArrowRight, BookOpen, Check, ChevronDown, ChevronLeft, Download, KeyRound, Lock, ShieldCheck, Smartphone, Sparkles, X } from 'lucide-react';
 import { mapaCompleto } from '@/lib/leitura';
 import { codificar, gen, AREAS, type Respostas } from '@/lib/quiz';
 import { brl, marca, preco } from '@/config/oferta';
@@ -206,11 +207,105 @@ function Pergunta({ q, a }: { q: string; a: string }) {
   );
 }
 
+/* ----------------------------- pop-up de saída ----------------------------- */
+
+let saidaArmada = false;
+
+/** Mostra a oferta de novo quando a pessoa tenta sair: mouse para fora (computador), botão voltar ou volta de outro app (celular). Uma vez por sessão. */
+function PopupSaida({ r, nBloqueios, href, onComprar }: { r: Respostas; nBloqueios: number; href: string; onComprar: (e: React.MouseEvent<HTMLAnchorElement>) => void }) {
+  const [aberto, setAberto] = useState(false);
+  const primeiro = (r.nome.trim().split(/\s+/)[0] || '').replace(/^./, (c) => c.toUpperCase());
+  useEffect(() => {
+    let pronto = false;
+    let saiuEm = 0;
+    const jaMostrou = () => {
+      try {
+        return sessionStorage.getItem('cdn_saida') === '1';
+      } catch {
+        return false;
+      }
+    };
+    const abrir = () => {
+      if (!pronto || jaMostrou()) return false;
+      try {
+        sessionStorage.setItem('cdn_saida', '1');
+      } catch {
+        /* modo privado */
+      }
+      setAberto(true);
+      track('PopupSaida', {});
+      return true;
+    };
+    const t = setTimeout(() => {
+      pronto = true;
+      if (!saidaArmada && !jaMostrou()) {
+        saidaArmada = true;
+        history.pushState({ cdnSaida: 1 }, '');
+      }
+    }, 6000);
+    const mouse = (e: MouseEvent) => {
+      if (e.clientY <= 0 && !e.relatedTarget) abrir();
+    };
+    const vis = () => {
+      if (document.hidden) saiuEm = Date.now();
+      else if (saiuEm && Date.now() - saiuEm > 1500) abrir();
+    };
+    const pop = () => {
+      if (abrir()) history.pushState({ cdnSaida: 2 }, '');
+    };
+    document.addEventListener('mouseout', mouse);
+    document.addEventListener('visibilitychange', vis);
+    window.addEventListener('popstate', pop);
+    return () => {
+      clearTimeout(t);
+      document.removeEventListener('mouseout', mouse);
+      document.removeEventListener('visibilitychange', vis);
+      window.removeEventListener('popstate', pop);
+    };
+  }, []);
+  if (!aberto) return null;
+  return createPortal(
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-5 backdrop-blur-sm tela-entra" role="dialog" aria-modal="true" onClick={() => setAberto(false)}>
+      <div className="moldura relative w-full max-w-[400px] overflow-hidden rounded-[28px] border border-ouro/60 bg-gradient-to-b from-[#3A2C48] to-ameixa-noite px-6 pb-6 pt-8 text-center shadow-brilho" onClick={(e) => e.stopPropagation()}>
+        <button type="button" aria-label="Fechar" onClick={() => setAberto(false)} className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full text-marfim/50 hover:bg-white/5">
+          <X size={18} />
+        </button>
+        <Mandala className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 opacity-20" />
+        <Selo className="mx-auto h-16 w-16" animado />
+        <p className="mt-4 font-serif text-[26px] leading-tight text-marfim">Espera{primeiro ? `, ${primeiro}` : ''}!</p>
+        <p className="mt-2 text-[15px] leading-snug text-marfim/80">
+          Os seus <b className="text-alerta">{nBloqueios} bloqueios</b> já foram encontrados. Não saia sem as chaves para destravar cada um.
+        </p>
+        <div className="mt-5 rounded-2xl bg-white/[.05] px-4 py-3">
+          <p className="text-[12px] text-marfim/50 line-through">de {brl(preco.de)}</p>
+          <p className="font-serif text-[36px] leading-none text-ouro-claro">{brl(preco.principal)}</p>
+          <p className="mt-1 text-[12px] text-marfim/55">mapa completo + 3 bônus · pagamento único</p>
+        </div>
+        <a href={href} onClick={onComprar} className="btn-ouro mt-5 w-full">
+          <KeyRound size={18} /> Destravar o meu mapa
+        </a>
+        <button type="button" onClick={() => setAberto(false)} className="mt-4 text-[13px] text-ouro/80 underline-offset-4 hover:underline">
+          Continuar vendo o meu diagnóstico
+        </button>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
 /* ----------------------------- principal ----------------------------- */
 
-function Etapas({ etapa, onIr }: { etapa: 1 | 2; onIr: (e: 1 | 2) => void }) {
+function Etapas({ etapa, onIr, onVoltar }: { etapa: 1 | 2; onIr: (e: 1 | 2) => void; onVoltar?: () => void }) {
   return (
-    <div className="mx-auto mb-6 flex max-w-[340px] items-center gap-2 text-[12px]">
+    <div className="mx-auto mb-6 flex max-w-[400px] items-center gap-2 text-[12px]">
+      <button
+        type="button"
+        aria-label="Voltar"
+        onClick={() => (etapa === 2 ? onIr(1) : onVoltar?.())}
+        className="-ml-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ouro/80 transition hover:bg-white/5 hover:text-ouro"
+      >
+        <ChevronLeft size={22} />
+      </button>
       {(['Diagnóstico', 'Como destravar'] as const).map((t, k) => {
         const n = (k + 1) as 1 | 2;
         const on = etapa === n;
@@ -227,7 +322,7 @@ function Etapas({ etapa, onIr }: { etapa: 1 | 2; onIr: (e: 1 | 2) => void }) {
   );
 }
 
-export function Resultado({ r }: { r: Respostas }) {
+export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void }) {
   const d = useMemo(() => diagnosticar(r), [r]);
   const mc = useMemo(() => mapaCompleto(r), [r]);
   const [etapa, setEtapa] = useState<1 | 2>(1);
@@ -252,11 +347,27 @@ export function Resultado({ r }: { r: Respostas }) {
     return () => window.removeEventListener('scroll', onScroll);
   }, [etapa]);
 
+  const [rolarPreco, setRolarPreco] = useState(false);
   const ir = (e: 1 | 2) => {
     setEtapa(e);
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     if (e === 2) track('ViewSolucao', {});
   };
+  /** Cadeado: leva direto ao preço (abre a etapa 2 se preciso). */
+  const irParaPreco = () => {
+    if (etapa === 1) {
+      ir(2);
+      setRolarPreco(true);
+    } else precoRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  useEffect(() => {
+    if (!rolarPreco || etapa !== 2) return;
+    const t = setTimeout(() => {
+      precoRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setRolarPreco(false);
+    }, 120);
+    return () => clearTimeout(t);
+  }, [rolarPreco, etapa]);
 
   const comprar = (e: React.MouseEvent<HTMLAnchorElement>) => {
     track('InitiateCheckout', { content_name: marca.produto, value: preco.principal, currency: 'BRL' });
@@ -275,8 +386,9 @@ export function Resultado({ r }: { r: Respostas }) {
   if (etapa === 1)
     return (
       <div className="pb-16">
-        <Etapas etapa={1} onIr={ir} />
-        <Diagnostico r={r} onSeguir={() => ir(2)} />
+        <Etapas etapa={1} onIr={ir} onVoltar={onVoltar} />
+        <Diagnostico r={r} onSeguir={() => ir(2)} onDestravar={irParaPreco} />
+        <PopupSaida r={r} nBloqueios={d.bloqueios.length} href={href} onComprar={comprar} />
       </div>
     );
 
@@ -323,7 +435,7 @@ export function Resultado({ r }: { r: Respostas }) {
 
   return (
     <div className="pb-28">
-      <Etapas etapa={2} onIr={ir} />
+      <Etapas etapa={2} onIr={ir} onVoltar={onVoltar} />
 
       <section className="cascata text-center">
         <p className="rotulo">Etapa 2 · Como destravar</p>
@@ -342,11 +454,11 @@ export function Resultado({ r }: { r: Respostas }) {
           {d.bloqueios.map((b) => (
             <div key={b.titulo} className="flex items-center gap-2.5">
               <span className="flex h-11 min-w-[44px] items-center justify-center rounded-xl border border-alerta-vivo/60 bg-alerta-escuro px-1.5 font-serif text-[15px] text-white">{b.marca}</span>
-              <p className="min-w-0 flex-1 text-[13.5px] leading-tight text-marfim/80">{b.titulo}</p>
-              <ArrowRight size={16} className="shrink-0 text-ouro/70" />
-              <span className="flex min-w-[108px] items-center gap-1.5 rounded-xl border border-ouro/50 bg-ouro/10 px-2.5 py-2 text-[12.5px] font-bold text-ouro-claro">
+              <p className="min-w-0 flex-1 break-words text-[13.5px] leading-tight text-marfim/80 [hyphens:auto]" lang="pt-BR">{b.titulo}</p>
+              <ArrowRight size={16} className="hidden shrink-0 text-ouro/70 min-[370px]:block" />
+              <button type="button" onClick={irParaPreco} className="flex min-w-0 max-w-[50%] shrink-0 items-center gap-1.5 min-[370px]:min-w-[108px] rounded-xl border border-ouro/50 bg-ouro/10 px-2.5 py-2 text-left text-[12.5px] font-bold text-ouro-claro transition hover:bg-ouro/20">
                 <KeyRound size={13} /> {b.chave.nome}
-              </span>
+              </button>
             </div>
           ))}
         </div>
@@ -390,11 +502,11 @@ export function Resultado({ r }: { r: Respostas }) {
                   <KeyRound size={12} /> A chave · {b1.chave.nome}
                 </p>
                 <p className="mt-2 select-none text-[13px] leading-snug text-marfim/85 blur-[4px]">{b1.chave.pratica}</p>
-                <div className="absolute inset-0 flex items-end justify-center pb-3">
-                  <span className="flex items-center gap-1.5 rounded-full bg-ouro px-3 py-1 text-[11px] font-bold text-ameixa shadow-brilho">
-                    <Lock size={12} /> Liberada no mapa completo
+                <button type="button" onClick={irParaPreco} aria-label="Ver como liberar a chave" className="absolute inset-0 flex items-end justify-center pb-3">
+                  <span className="flex items-center gap-1.5 rounded-full bg-ouro px-3 py-1 text-[11px] font-bold text-ameixa shadow-brilho animate-pulsa">
+                    <Lock size={12} /> Liberar no mapa completo
                   </span>
-                </div>
+                </button>
               </div>
             </div>
           </div>
@@ -519,6 +631,8 @@ export function Resultado({ r }: { r: Respostas }) {
           A numerologia é apresentada aqui como ferramenta simbólica de autoconhecimento. Ela não substitui orientação profissional financeira, médica ou psicológica.
         </p>
       </Revela>
+
+      <PopupSaida r={r} nBloqueios={d.bloqueios.length} href={href} onComprar={comprar} />
 
       {/* CTA fixo */}
       <div className={`fixed inset-x-0 bottom-0 z-40 transition duration-500 ${sticky ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-full opacity-0'}`}>

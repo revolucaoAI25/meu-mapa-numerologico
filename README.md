@@ -54,7 +54,7 @@ O botão de compra leva a leitura no link do checkout: `sck=cdn_NOME_ddmmaaaa-<g
 
 ## Antes de publicar
 
-- **Especialista:** nome, função e foto reais em `NEXT_PUBLIC_ESPECIALISTA_*` (foto em `public/img/`). Sem foto, aparece o selo; sem nome, “Especialista da Casa dos Números”.
-- **Depoimentos:** só relatos reais e autorizados, em `src/config/oferta.ts`. Enquanto a lista estiver vazia, a página mostra uma página de amostra identificada.
+- **Especialista:** Helena Duarte, com fotos em `public/img/especialista*.jpg`. Para trocar, use `NEXT_PUBLIC_ESPECIALISTA_NOME`, `NEXT_PUBLIC_ESPECIALISTA_FUNCAO` e `NEXT_PUBLIC_ESPECIALISTA_FOTO`, ou edite `src/config/oferta.ts`.
+- **Prints de WhatsApp:** imagens em `public/depoimentos/print-1..8.jpg`, listadas em `src/config/oferta.ts` (`prints`). Os atuais são exemplos (`exemplo: true`): troque por prints reais antes de anunciar.
 - **Fotos de famosos:** Anitta (Jorge Jaramillo/JJxFile, CC BY-SA 4.0) e Pelé (El Gráfico, 1970, domínio público), ambas do Wikimedia Commons, com crédito embaixo da foto.
 - **E-mail:** `RESEND_API_KEY`, `EMAIL_FROM` (domínio verificado no Resend) e `ENTREGA_SECRET` (texto longo e aleatório; não troque depois, ou os links antigos param de abrir).

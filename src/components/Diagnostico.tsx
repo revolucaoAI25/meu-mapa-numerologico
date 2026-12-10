@@ -87,7 +87,7 @@ function Medidor({ n }: { n: number }) {
   );
 }
 
-function CartaoBloqueio({ b, i, contagem, area }: { b: Bloqueio; i: number; contagem: number[]; area: string }) {
+function CartaoBloqueio({ b, i, contagem, area, onDestravar }: { b: Bloqueio; i: number; contagem: number[]; area: string; onDestravar?: () => void }) {
   return (
     <Revela atraso={i * 80}>
       <article className="relative overflow-hidden rounded-[24px] border border-alerta-vivo/45 bg-gradient-to-b from-alerta-fundo via-[#221019] to-ameixa-noite shadow-[0_0_40px_-18px_rgba(255,77,99,.7)]">
@@ -117,12 +117,13 @@ function CartaoBloqueio({ b, i, contagem, area }: { b: Bloqueio; i: number; cont
             <p className="text-[10px] font-bold uppercase tracking-[.18em] text-alerta">Como aparece em {area}</p>
             <p className="mt-1 text-[15px] font-medium leading-snug text-marfim">{b.sintoma}</p>
           </div>
-          <div className="mt-3 flex items-center gap-3 rounded-2xl border border-ouro/25 bg-ouro/[.05] px-4 py-2.5">
+          <button type="button" onClick={onDestravar} className="mt-3 flex w-full items-center gap-3 rounded-2xl border border-ouro/25 bg-ouro/[.05] px-4 py-2.5 text-left transition hover:bg-ouro/10">
             <Lock size={15} className="shrink-0 text-ouro" />
-            <p className="text-[13px] leading-snug text-marfim/70">
+            <p className="flex-1 text-[13px] leading-snug text-marfim/70">
               Chave para destravar: <b className="text-ouro-claro">{b.chave.nome}</b> <span className="text-marfim/40">· no seu mapa</span>
             </p>
-          </div>
+            <ArrowRight size={15} className="shrink-0 text-ouro/70" />
+          </button>
         </div>
       </article>
     </Revela>
@@ -185,7 +186,7 @@ function MomentoVida({ mo }: { mo: Momento }) {
   );
 }
 
-export function Diagnostico({ r, onSeguir }: { r: Respostas; onSeguir: () => void }) {
+export function Diagnostico({ r, onSeguir, onDestravar }: { r: Respostas; onSeguir: () => void; onDestravar?: () => void }) {
   const d = useMemo(() => diagnosticar(r), [r]);
   const g = r.genero;
   const m = d.mapa;
@@ -244,7 +245,7 @@ export function Diagnostico({ r, onSeguir }: { r: Respostas; onSeguir: () => voi
 
       <div className="mt-7 space-y-4">
         {d.bloqueios.map((b, i) => (
-          <CartaoBloqueio key={`${b.tipo}-${b.n}-${i}`} b={b} i={i} contagem={d.contagem} area={area} />
+          <CartaoBloqueio key={`${b.tipo}-${b.n}-${i}`} b={b} i={i} contagem={d.contagem} area={area} onDestravar={onDestravar} />
         ))}
       </div>
 

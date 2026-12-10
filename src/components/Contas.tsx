@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { casa, type Conta } from '@/lib/numerologia';
 import { Faiscas, Mandala } from './Simbolos';
 
@@ -102,16 +102,30 @@ export function Triangulo({ letras, linhas, animar = true, compacto = false, onF
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [vis, linhas.length]);
 
+  // Ajusta o tamanho das casas à largura real disponível (telas de 320 px inclusive).
+  const caixa = useRef<HTMLDivElement>(null);
+  const [largura, setLargura] = useState(340);
+  useEffect(() => {
+    const el = caixa.current;
+    if (!el) return;
+    const medir = () => setLargura(Math.max(200, el.clientWidth));
+    medir();
+    const ro = new ResizeObserver(medir);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const n = linhas[0]?.length ?? 0;
   const gap = n > 18 ? 2 : n > 12 ? 3 : 6;
-  const tam = compacto ? Math.max(9, Math.min(34, Math.floor((330 - gap * (n - 1)) / Math.max(n, 1)))) : Math.max(22, Math.min(46, Math.floor(340 / Math.max(n, 1)) - 6));
+  const util = Math.min(compacto ? 330 : 340, largura - 4);
+  const cabe = Math.floor((util - gap * (n - 1)) / Math.max(n, 1));
+  const tam = compacto ? Math.max(9, Math.min(34, cabe)) : Math.max(14, Math.min(46, cabe));
   const marcada = (l: number, i: number) => marcadas.some((q) => q.linha === l && i >= q.inicio && i < q.inicio + q.tamanho);
   const todas = vis >= linhas.length;
   const pais = sel && sel[0] > 0 ? [[sel[0] - 1, sel[1]], [sel[0] - 1, sel[1] + 1]] : [];
   const eh = (l: number, i: number, lista: number[][]) => lista.some(([a, b]) => a === l && b === i);
 
   return (
-    <div className="flex flex-col items-center select-none" style={{ gap }}>
+    <div ref={caixa} className="flex w-full flex-col items-center select-none" style={{ gap }}>
       <div className="flex" style={{ gap }}>
         {letras.map((l, i) => (
           <span key={i} style={{ width: tam, fontSize: Math.max(8, Math.min(13, tam * 0.6)) }} className="text-center font-serif tracking-wide text-ouro/80">
