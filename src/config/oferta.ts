@@ -33,7 +33,7 @@ export const preco = {
   de: 97,
   bumps: [
     { id: 'nome-de-uso', nome: 'Meu Nome de Uso', preco: 9.9, desc: 'Compare o nome de nascimento com uma segunda grafia: nome profissional, apelido ou nome adotado depois do casamento.' },
-    { id: 'calendario', nome: 'Meu Calendário Numerológico', preco: 7.9, desc: 'Leitura simbólica dos próximos 12 meses, com o tema de cada mês e espaço para uma intenção.' },
+    { id: 'calendario', nome: 'Meu Calendário Numerológico', preco: 7.9, desc: 'O seu 2027 mês a mês: o número de cada mês, o tema, uma pergunta e espaço para a sua intenção.' },
   ],
 };
 

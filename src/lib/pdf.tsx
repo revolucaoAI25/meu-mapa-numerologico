@@ -259,6 +259,15 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = []): Promise<Buf
         {mc.bussola.texto.map((t, i) => (
           <Text key={i} style={s.p}>{t}</Text>
         ))}
+        {mc.bussola.foco ? <Text style={s.p}>{mc.bussola.foco.replace(/\*\*/g, '')}</Text> : null}
+        <Text style={s.h2}>Seus 3 meses de virada em {mc.bussola.ano}</Text>
+        {mc.bussola.viradas.map((v) => (
+          <Text key={v.titulo} style={{ marginTop: 4 }}>
+            <Text style={{ fontWeight: 700 }}>{v.mes} · {v.titulo}.</Text> {v.texto}
+          </Text>
+        ))}
+        <Text style={s.h2}>O que pode travar o seu {mc.bussola.ano}</Text>
+        <Text style={{ marginTop: 2 }}>{mc.bussola.armadilha}</Text>
         <Text style={[s.h2]}>Três perguntas para os próximos 30 dias</Text>
         {mc.bussola.perguntas.map((p, i) => (
           <Text key={p} style={{ marginTop: 4 }}>{i + 1}. {p}</Text>
@@ -284,7 +293,7 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = []): Promise<Buf
       {bumps.includes('calendario') && (
         <Page size="A4" style={s.pagina}>
           <Text style={s.rotulo}>Complemento</Text>
-          <Text style={s.h1}>Meu Calendário Numerológico</Text>
+          <Text style={s.h1}>Meu Calendário Numerológico {mc.anoRef}</Text>
           <Text style={s.p}>Mês Pessoal = Ano Pessoal + número do mês, reduzido a um algarismo. Use cada mês como tema de reflexão e escreva uma intenção.</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginTop: 10 }}>
             {mc.calendario.map((m) => (

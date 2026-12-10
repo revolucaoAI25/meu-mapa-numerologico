@@ -1,6 +1,6 @@
 // Diagnóstico visual da prévia: arquétipo, dom, travas, números ausentes (lições) e planos de expressão.
 // Mesma convenção de src/lib/numerologia.ts. Textos curtos, para ler em segundos.
-import { anoPessoal, calcularMapa, letras, sequencias, triangulo, valor, type Mapa } from './numerologia';
+import { anoPessoal, calcularMapa, letras, sequencias, triangulo, valor, type Mapa , ANO_REF } from './numerologia';
 import { num, ANOS, type Area } from './numeros';
 import { CENAS, CONSEQUENCIA_FRASE, TEMPO_FRASE, gen, type Genero, type Respostas } from './quiz';
 
@@ -241,7 +241,7 @@ export type Bloqueio = {
   chave: { nome: string; pratica: string };
 };
 
-export function diagnosticar(r: Respostas, anoRef = new Date().getFullYear()): Diagnostico {
+export function diagnosticar(r: Respostas, anoRef = ANO_REF): Diagnostico {
   const g = r.genero;
   const m = calcularMapa(r.nome, { dia: r.dia, mes: r.mes, ano: r.ano }, anoRef);
   const C = num(m.caminho.numero);

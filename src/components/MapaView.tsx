@@ -348,6 +348,22 @@ export function MapaView({ r, bumps = [], token, avisoBumps = false }: { r: Resp
               <p key={i} className="texto text-[15px]">{t}</p>
             ))}
           </div>
+          {mc.bussola.foco && (
+            <p className="mt-5 rounded-2xl border border-ouro/25 bg-ouro/[.06] px-4 py-3 text-[15px] leading-relaxed text-marfim/90" dangerouslySetInnerHTML={{ __html: mc.bussola.foco.replace(/\*\*(.+?)\*\*/g, '<strong class="text-ouro-claro">$1</strong>') }} />
+          )}
+          <p className="rotulo mt-5">Seus 3 meses de virada em {mc.bussola.ano}</p>
+          <div className="mt-2 space-y-2">
+            {mc.bussola.viradas.map((v) => (
+              <div key={v.titulo} className="flex gap-3 rounded-2xl bg-white/[.03] px-3 py-3">
+                <span className="w-[86px] shrink-0 font-serif text-[16px] text-ouro-claro">{v.mes}</span>
+                <span className="text-[14px] text-marfim/85"><strong className="text-marfim">{v.titulo}.</strong> {v.texto}</span>
+              </div>
+            ))}
+          </div>
+          <div className="mt-4 rounded-2xl border border-alerta/30 bg-alerta-fundo/60 px-4 py-3">
+            <p className="text-[11px] font-semibold uppercase tracking-[.18em] text-alerta">O que pode travar o seu {mc.bussola.ano}</p>
+            <p className="mt-1 text-[15px] text-marfim/90">{mc.bussola.armadilha}</p>
+          </div>
           <p className="rotulo mt-5">Três perguntas para os próximos 30 dias</p>
           <ol className="mt-2 space-y-2">
             {mc.bussola.perguntas.map((p, i) => (
@@ -417,7 +433,7 @@ export function MapaView({ r, bumps = [], token, avisoBumps = false }: { r: Resp
       )}
       {temCalendario && (
         <>
-          <Titulo rotulo="Complemento" id="calendario">Meu Calendário Numerológico</Titulo>
+          <Titulo rotulo="Complemento" id="calendario">Meu Calendário Numerológico {mc.anoRef}</Titulo>
           <p className="texto mt-3 text-center text-[14.5px]">Mês Pessoal = Ano Pessoal + mês, reduzido a um algarismo.</p>
           <div className="mt-6 grid grid-cols-2 gap-3">
             {mc.calendario.map((m) => (

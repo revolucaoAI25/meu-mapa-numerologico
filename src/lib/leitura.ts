@@ -4,7 +4,7 @@
  * - Área, cena, consequência e intenção definem a aplicação, os exemplos e a primeira chave.
  * - Gênero só ajusta a concordância. Estado civil só entra quando a pessoa escolheu uma cena de convivência.
  */
-import { calcularMapa, idade, mesPessoal, motivacao as contaMotivacao, personalidade as contaPersonalidade, expressao as contaExpressao, primeiroNome, nomeBonito, type Conta, type Data, type Mapa } from './numerologia';
+import { ANO_REF, calcularMapa, idade, mesPessoal, motivacao as contaMotivacao, personalidade as contaPersonalidade, expressao as contaExpressao, primeiroNome, nomeBonito, type Conta, type Data, type Mapa } from './numerologia';
 import { diagnosticar, type Bloqueio } from './diagnostico';
 import { ANOS, NUMEROS, num, type Area } from './numeros';
 import { AREAS, CENAS, CONSEQUENCIA_FRASE, INTENCOES, MESES, gen, type Respostas } from './quiz';
@@ -111,7 +111,7 @@ function manchete(m: Mapa, primeiro: string, g: Respostas['genero']): string {
   return gen(`${primeiro}, seu mapa reúne ${minus(num(c).tema)}, ${minus(num(mo).tema)} e ${PRESENCA[p]}.`, g);
 }
 
-export function previa(r: Respostas, anoRef = new Date().getFullYear()): Previa {
+export function previa(r: Respostas, anoRef = ANO_REF): Previa {
   const g = r.genero;
   const m = calcularMapa(r.nome, dataDe(r), anoRef);
   const primeiro = primeiroBonito(r.nome);
@@ -197,11 +197,31 @@ export type MapaCompleto = {
   resumo: { rotulo: string; numero: number; tema: string; fonte: string }[];
   capitulos: Capitulo[];
   chaves: { dia: number; titulo: string; texto: string; pergunta: string }[];
-  bussola: { ano: number; tema: string; texto: string[]; perguntas: string[] };
+  bussola: { ano: number; tema: string; texto: string[]; perguntas: string[]; armadilha: string; foco: string; viradas: { mes: string; titulo: string; texto: string }[] };
   carta: { nome: string; numero: number; posicao: string; potencial: string; pergunta: string };
   calendario: { mes: string; ano: number; numero: number; tema: string; pergunta: string }[];
   bloqueios: Bloqueio[];
 };
+
+/** O que pode travar cada Ano Pessoal. */
+const ARMADILHA: Record<number, string> = {
+  1: 'Esperar a hora certa e deixar o ano de plantar passar sem plantar nada.',
+  2: 'Atropelar parcerias e conversas por pressa de ver resultado.',
+  3: 'Espalhar energia em mil ideias e não terminar nenhuma.',
+  4: 'Largar a rotina na primeira semana difícil e recomeçar do zero de novo.',
+  5: 'Mudar tudo por impulso e gastar o que levou tempo para juntar.',
+  6: 'Cuidar de todo mundo e deixar as suas próprias contas para depois.',
+  7: 'Se isolar e pensar demais, sem agir no que já ficou claro.',
+  8: 'Recuar na hora de cobrar, negociar ou pedir o que é seu.',
+  9: 'Segurar o que já terminou e levar o peso do ciclo velho para o próximo.',
+};
+
+/** Os três meses de virada do ano: começar, colher e soltar. */
+const VIRADAS = [
+  { n: 1, titulo: 'Mês de começar', texto: 'O melhor mês do seu ano para iniciar o que vem adiando: decisão tomada aqui ganha força nos meses seguintes.' },
+  { n: 8, titulo: 'Mês de colher e negociar', texto: 'O mês mais favorável para dinheiro: cobrar, pedir aumento, fechar um acordo ou ajustar o seu preço.' },
+  { n: 9, titulo: 'Mês de soltar', texto: 'O mês de encerrar o que já não funciona: uma dívida, um hábito, um compromisso que só pesa.' },
+];
 
 const PERGUNTA_MES: Record<number, string> = {
   1: 'O que eu começo este mês?',
@@ -215,7 +235,7 @@ const PERGUNTA_MES: Record<number, string> = {
   9: 'O que eu concluo e solto este mês?',
 };
 
-export function mapaCompleto(r: Respostas, anoRef = new Date().getFullYear(), hoje = new Date()): MapaCompleto {
+export function mapaCompleto(r: Respostas, anoRef = ANO_REF, hoje = new Date()): MapaCompleto {
   const g = r.genero;
   const m = calcularMapa(r.nome, dataDe(r), anoRef);
   const C = num(m.caminho.numero);
@@ -228,6 +248,8 @@ export function mapaCompleto(r: Respostas, anoRef = new Date().getFullYear(), ho
   const intencao = INTENCOES[area][r.intencao];
   const anos = idade(dataDe(r), hoje);
   const G = (s: string) => gen(s, g);
+  const bloqueios = diagnosticar(r, anoRef).bloqueios;
+  const b1 = bloqueios[0];
 
   const mestre = (x: { n: number; base?: number }) => (x.base ? ` (número mestre; a base é o ${x.base})` : '');
 
@@ -313,10 +335,9 @@ export function mapaCompleto(r: Respostas, anoRef = new Date().getFullYear(), ho
     { dia: 7, titulo: `De volta à sua história · ${intencao.chave.nome}`, texto: `Releia a situação que você escolheu no começo. ${intencao.chave.pratica} Escreva o que percebeu nesses sete dias.`, pergunta: 'O que mudou no jeito como eu vejo esta situação?' },
   ].map((c) => ({ ...c, texto: G(c.texto), pergunta: G(c.pergunta) }));
 
-  const hojeMes = hoje.getMonth() + 1;
   const calendario = Array.from({ length: 12 }, (_, i) => {
-    const mes = ((hojeMes - 1 + i) % 12) + 1;
-    const ano = hoje.getFullYear() + Math.floor((hojeMes - 1 + i) / 12);
+    const mes = i + 1;
+    const ano = anoRef;
     const n = mesPessoal(dataDe(r), ano, mes).numero;
     return { mes: MESES[mes - 1], ano, numero: n, tema: ANOS[n].mes, pergunta: G(PERGUNTA_MES[n]) };
   });
@@ -338,10 +359,24 @@ export function mapaCompleto(r: Respostas, anoRef = new Date().getFullYear(), ho
     ],
     capitulos,
     chaves,
-    bussola: { ano: anoRef, tema: A.tema, texto: A.texto.map(G), perguntas: A.perguntas.map(G) },
+    bussola: {
+      ano: anoRef,
+      tema: A.tema,
+      texto: A.texto.map(G),
+      perguntas: A.perguntas.map(G),
+      armadilha: G(ARMADILHA[m.ano.numero]),
+      foco: b1 ? G(`O seu ano pede ${minus(A.tema)}. O bloqueio que mais pode atrapalhar isso é **${minus(b1.titulo)}**: comece por ele, com a chave ${b1.chave.nome}, ainda em janeiro.`) : '',
+      viradas: VIRADAS.map((v) => {
+        const i = calendario.findIndex((c) => c.numero === v.n);
+        return { i, mes: i >= 0 ? calendario[i].mes : '', titulo: v.titulo, texto: G(v.texto) };
+      })
+        .filter((v) => v.i >= 0)
+        .sort((a, b) => a.i - b.i)
+        .map(({ mes, titulo, texto }) => ({ mes, titulo, texto })),
+    },
     carta: { nome: pv.primeiro, numero: M.n, posicao: 'Motivação', potencial: G(M.porDentro), pergunta: G(M.pergunta) },
     calendario,
-    bloqueios: diagnosticar(r, anoRef).bloqueios,
+    bloqueios,
   };
 }
 

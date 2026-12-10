@@ -287,14 +287,38 @@ export function Resultado({ r }: { r: Respostas }) {
     { t: 'Aplicar em 7 dias', x: 'O Ritual das 7 Chaves: 5 minutos por dia, um passo de cada vez.' },
     { t: 'Usar o seu ciclo a favor', x: `O que o seu Ano Pessoal ${mc.anoRef} pede e onde colocar energia agora.` },
   ];
-  const recebe = [
-    `Os seus ${d.bloqueios.length} bloqueios explicados, com a chave de cada um`,
-    'Os 5 números do seu mapa, com as contas do seu nome e da sua data',
-    'O triângulo do seu nome completo',
-    `Um plano para ${area}, a área que você escolheu`,
-    'Ritual das 7 Chaves (bônus)',
-    `Bússola do Ano Pessoal ${mc.anoRef} (bônus)`,
-    'Carta do Meu Nome para o celular (bônus)',
+  const viradas = mc.bussola.viradas;
+  const recebe: { titulo: string; tag?: string; itens: string[] }[] = [
+    {
+      titulo: 'O seu mapa completo',
+      itens: [
+        `Os seus ${d.bloqueios.length} bloqueios explicados: de onde vem cada um, como aparece em ${area} e a chave para destravar`,
+        'Os 5 números do seu mapa (Caminho, Expressão, Motivação, Personalidade e Ano Pessoal), com a conta de cada um',
+        'O triângulo do seu nome completo, linha por linha, com as sequências que se repetem',
+        'A leitura integrada: o que os seus números dizem juntos sobre dinheiro, trabalho, projetos e convivência',
+        `Um plano para ${area}, a área que você escolheu, com a sua primeira chave`,
+      ],
+    },
+    {
+      titulo: 'Ritual das 7 Chaves',
+      tag: 'Bônus 1',
+      itens: ['7 práticas de 5 minutos, uma por dia, cada uma ligada a um número do seu mapa', 'No 7º dia, você volta à situação que marcou no quiz e registra o que mudou'],
+    },
+    {
+      titulo: `Bússola ${mc.anoRef}`,
+      tag: 'Bônus 2',
+      itens: [
+        `O seu Ano Pessoal ${mc.anoRef} (${d.ano.n} · ${d.ano.tema}) e o que ele pede de você`,
+        ...(viradas.length ? [`Os seus 3 meses de virada: ${viradas.map((v) => `${v.mes} (${v.titulo.replace('Mês de ', '')})`).join(', ')}`] : []),
+        `O que pode travar o seu ${mc.anoRef} e por qual bloqueio começar em janeiro`,
+        '3 perguntas para os primeiros 30 dias e espaço para a sua prioridade do ano',
+      ],
+    },
+    {
+      titulo: 'Carta do Meu Nome',
+      tag: 'Bônus 3',
+      itens: ['O seu número, o seu potencial e a sua pergunta pessoal num cartão para salvar no celular'],
+    },
   ];
 
   return (
@@ -303,6 +327,9 @@ export function Resultado({ r }: { r: Respostas }) {
 
       <section className="cascata text-center">
         <p className="rotulo">Etapa 2 · Como destravar</p>
+        <p className="mx-auto mt-3 inline-flex items-center gap-1.5 rounded-full border border-ouro/40 bg-ouro/10 px-3 py-1 text-[12px] font-semibold text-ouro-claro">
+          <Sparkles size={13} /> Edição {mc.anoRef} · seu novo ciclo começa em janeiro
+        </p>
         <h1 className="titulo mt-4 text-[28px]">
           {d.primeiro}, cada bloqueio do seu mapa <span className="ouro-texto">tem uma chave.</span>
         </h1>
@@ -381,21 +408,31 @@ export function Resultado({ r }: { r: Respostas }) {
         <Revela>
           <p className="rotulo">O que você recebe</p>
           <h2 className="titulo mt-3 text-[27px]">{marca.produto}</h2>
-          <p className="texto mt-2">Um mapa pessoal, feito com o seu nome completo e a sua data, para ler no celular e baixar em PDF.</p>
+          <p className="texto mt-2">Edição {mc.anoRef}. Um mapa pessoal, feito com o seu nome completo e a sua data, para ler no celular e baixar em PDF.</p>
         </Revela>
         <Revela className="relative mt-8">
           <div className="pointer-events-none absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ouro/20 blur-3xl" />
           <Livro nome={mc.nome} numero={d.mapa.caminho.numero} className="w-[190px]" />
         </Revela>
         <Revela className="mt-8">
-          <ul className="vidro space-y-2.5 px-5 py-5 text-left text-[14.5px] text-marfim/85">
-            {recebe.map((t) => (
-              <li key={t} className="flex gap-2.5">
-                <Check size={17} className="mt-0.5 shrink-0 text-ouro" />
-                {t}
-              </li>
+          <div className="space-y-3 text-left">
+            {recebe.map((g, gi) => (
+              <div key={g.titulo} className={`vidro px-5 py-4 ${gi === 0 ? 'border-ouro/40' : ''}`}>
+                <div className="flex items-center justify-between gap-3">
+                  <p className="font-serif text-[18px] text-marfim">{g.titulo}</p>
+                  {g.tag ? <span className="shrink-0 rounded-full bg-ouro/15 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[.14em] text-ouro-claro">{g.tag}</span> : <span className="shrink-0 rounded-full bg-ouro px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[.14em] text-ameixa-noite">Principal</span>}
+                </div>
+                <ul className="mt-3 space-y-2 text-[14px] leading-snug text-marfim/85">
+                  {g.itens.map((t) => (
+                    <li key={t} className="flex gap-2.5">
+                      <Check size={16} className="mt-0.5 shrink-0 text-ouro" />
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
-          </ul>
+          </div>
         </Revela>
         <Revela className="mt-6">
           <Carta {...mc.carta} />

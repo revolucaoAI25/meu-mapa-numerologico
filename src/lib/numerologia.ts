@@ -106,6 +106,9 @@ export const expressao = (nome: string) => contaLetras(nome, () => true);
 export const motivacao = (nome: string) => contaLetras(nome, (l) => VOGAIS.has(l));
 export const personalidade = (nome: string) => contaLetras(nome, (l) => !VOGAIS.has(l));
 
+/** Ano de referência do Ano Pessoal, da Bússola e do Calendário (edição da oferta). */
+export const ANO_REF = 2027;
+
 /** Ano Pessoal: dia + mês de nascimento + ano de referência, reduzido a 1–9. */
 export function anoPessoal(d: Data, anoRef: number): Conta {
   const partes = [
@@ -177,7 +180,7 @@ export type Mapa = {
   ano: Conta;
 };
 
-export function calcularMapa(nome: string, data: Data, anoRef = new Date().getFullYear()): Mapa {
+export function calcularMapa(nome: string, data: Data, anoRef = ANO_REF): Mapa {
   return {
     nome,
     data,
