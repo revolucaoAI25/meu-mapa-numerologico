@@ -21,7 +21,15 @@ import { Estrela, IconeArea, Marca, Selo } from './Simbolos';
 import { CarrosselPrints } from './Prints';
 import { CartaoEspecialista, Retrato } from './Especialista';
 export { Retrato };
-import { Resultado } from './Resultado';
+import dynamic from 'next/dynamic';
+
+// O resultado (diagnóstico + oferta + leitura completa) só aparece no fim: carrega sob demanda
+// para a primeira tela abrir mais rápido. O pré-carregamento começa assim que o quiz inicia.
+const carregarResultado = () => import('./Resultado');
+const Resultado = dynamic(() => carregarResultado().then((m) => m.Resultado), {
+  ssr: false,
+  loading: () => <div className="flex min-h-[60vh] items-center justify-center"><span className="h-8 w-8 animate-spin rounded-full border-2 border-ouro/30 border-t-ouro" /></div>,
+});
 
 type Tela = 'abertura' | 'cena' | 'tempo' | 'genero' | 'data' | 'caminho' | 'famosos' | 'nome' | 'vogais' | 'depoimento' | 'especialista' | 'trava' | 'analise' | 'resultado';
 
@@ -36,6 +44,11 @@ export function Funil() {
   const [saindo, setSaindo] = useState(false);
   const [r, setR] = useState<Parcial>({});
   const historico = useRef<Tela[]>([]);
+
+  // pré-carrega o resultado em segundo plano assim que a pessoa começa o quiz
+  useEffect(() => {
+    if (tela !== 'abertura') carregarResultado();
+  }, [tela]);
 
   // Retoma o resultado no mesmo aparelho (ex.: voltou do checkout)
   useEffect(() => {

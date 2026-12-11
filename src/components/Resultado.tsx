@@ -243,21 +243,32 @@ function PopupSaida({ r, nBloqueios, href, onComprar }: { r: Respostas; nBloquei
         history.pushState({ cdnSaida: 1 }, '');
       }
     }, 6000);
+    // toques/cliques dentro da página nunca contam como saída
+    let ultimoToque = 0;
+    const toque = () => {
+      ultimoToque = Date.now();
+    };
+    const recente = () => Date.now() - ultimoToque < 2500;
+    const mouseFino = window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
     const mouse = (e: MouseEvent) => {
-      if (e.clientY <= 0 && !e.relatedTarget) abrir();
+      if (mouseFino && e.clientY <= 0 && !e.relatedTarget && !recente()) abrir();
     };
     const vis = () => {
-      if (document.hidden) saiuEm = Date.now();
+      if (document.hidden) saiuEm = recente() ? 0 : Date.now();
       else if (saiuEm && Date.now() - saiuEm > 1500) abrir();
     };
     const pop = () => {
+      // pular para uma âncora (#preco) também dispara popstate: só vale o "voltar" de verdade
+      if (location.hash || recente()) return;
       if (abrir()) history.pushState({ cdnSaida: 2 }, '');
     };
+    document.addEventListener('pointerdown', toque, true);
     document.addEventListener('mouseout', mouse);
     document.addEventListener('visibilitychange', vis);
     window.addEventListener('popstate', pop);
     return () => {
       clearTimeout(t);
+      document.removeEventListener('pointerdown', toque, true);
       document.removeEventListener('mouseout', mouse);
       document.removeEventListener('visibilitychange', vis);
       window.removeEventListener('popstate', pop);
@@ -281,7 +292,14 @@ function PopupSaida({ r, nBloqueios, href, onComprar }: { r: Respostas; nBloquei
           <p className="font-serif text-[36px] leading-none text-ouro-claro">{brl(preco.principal)}</p>
           <p className="mt-1 text-[12px] text-marfim/55">mapa completo + 3 bônus · pagamento único</p>
         </div>
-        <a href={href} onClick={onComprar} className="btn-ouro mt-5 w-full">
+        <a
+          href={href}
+          onClick={(e) => {
+            setAberto(false);
+            onComprar(e);
+          }}
+          className="btn-ouro mt-5 w-full"
+        >
           <KeyRound size={18} /> Destravar o meu mapa
         </a>
         <button type="button" onClick={() => setAberto(false)} className="mt-4 text-[13px] text-ouro/80 underline-offset-4 hover:underline">
@@ -296,28 +314,43 @@ function PopupSaida({ r, nBloqueios, href, onComprar }: { r: Respostas; nBloquei
 /* ----------------------------- principal ----------------------------- */
 
 function Etapas({ etapa, onIr, onVoltar }: { etapa: 1 | 2; onIr: (e: 1 | 2) => void; onVoltar?: () => void }) {
+  const itens = [
+    { n: 1 as const, t: 'Diagnóstico', c: 'Diagnóstico' },
+    { n: 2 as const, t: 'Como destravar', c: 'Destravar' },
+  ];
   return (
-    <div className="mx-auto mb-6 flex max-w-[400px] items-center gap-2 text-[12px]">
+    <div className="mx-auto mb-7 flex w-full max-w-[420px] items-center gap-2">
       <button
         type="button"
         aria-label="Voltar"
         onClick={() => (etapa === 2 ? onIr(1) : onVoltar?.())}
-        className="-ml-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ouro/80 transition hover:bg-white/5 hover:text-ouro"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[.04] text-ouro/90 transition hover:bg-white/10"
       >
-        <ChevronLeft size={22} />
+        <ChevronLeft size={20} />
       </button>
-      {(['Diagnóstico', 'Como destravar'] as const).map((t, k) => {
-        const n = (k + 1) as 1 | 2;
-        const on = etapa === n;
-        const feito = etapa > n;
-        return (
-          <button key={t} type="button" onClick={() => onIr(n)} className="flex flex-1 items-center gap-2">
-            {k > 0 && <span className={`h-px flex-1 ${etapa === 2 ? 'bg-ouro' : 'bg-white/15'}`} />}
-            <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border font-bold ${on ? 'border-ouro bg-ouro text-ameixa' : feito ? 'border-ouro text-ouro' : 'border-white/20 text-marfim/40'}`}>{feito ? '✓' : n}</span>
-            <span className={`whitespace-nowrap ${on ? 'text-marfim' : 'text-marfim/45'}`}>{t}</span>
-          </button>
-        );
-      })}
+      <div className="relative grid min-w-0 flex-1 grid-cols-2 rounded-full border border-white/10 bg-white/[.04] p-1">
+        <span
+          aria-hidden
+          className={`absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-full bg-ouro shadow-brilho transition-transform duration-500 ease-out ${etapa === 2 ? 'translate-x-full' : ''}`}
+        />
+        {itens.map(({ n, t, c }) => {
+          const on = etapa === n;
+          const feito = etapa > n;
+          return (
+            <button
+              key={n}
+              type="button"
+              aria-current={on ? 'step' : undefined}
+              onClick={() => onIr(n)}
+              className={`relative z-10 flex h-8 min-w-0 items-center justify-center gap-1.5 rounded-full px-2 text-[12.5px] font-semibold transition-colors ${on ? 'text-ameixa' : feito ? 'text-ouro' : 'text-marfim/55'}`}
+            >
+              <span className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full text-[10.5px] font-bold ${on ? 'bg-ameixa/15' : feito ? 'border border-ouro/60' : 'border border-white/25'}`}>{feito ? '✓' : n}</span>
+              <span className="truncate min-[370px]:hidden">{c}</span>
+              <span className="hidden truncate min-[370px]:inline">{t}</span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -370,9 +403,12 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
   }, [rolarPreco, etapa]);
 
   const comprar = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    track('InitiateCheckout', { content_name: marca.produto, value: preco.principal, currency: 'BRL' });
-    if (!base) return;
     e.preventDefault();
+    if (!base) {
+      irParaPreco();
+      return;
+    }
+    track('InitiateCheckout', { content_name: marca.produto, value: preco.principal, currency: 'BRL' });
     window.location.href = comLeitura(destinoCheckout(base, e.currentTarget.href), codificar(r));
   };
   const href = base ? comLeitura(base, codificar(r)) : '#preco';
