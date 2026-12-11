@@ -6,6 +6,7 @@ import { mapaCompleto, nomeDeUso, primeiroBonito } from '@/lib/leitura';
 import { AREAS, AREA_IDS, CENAS, INTENCOES, codificar, type Genero, type Respostas } from '@/lib/quiz';
 import { dataValida, sequencias, triangulo } from '@/lib/numerologia';
 import { marca, preco } from '@/config/oferta';
+import { calendarioDetalhado, DIA_PESSOAL, diasDoAno, resumoDias, type CategoriaDia } from '@/lib/calendario';
 import { Triangulo } from './Contas';
 import { Carta, ContaLinha, DiagramaMapa, Livro, Md, Revela } from './Resultado';
 import { Estrela, Selo } from './Simbolos';
@@ -23,6 +24,18 @@ const gravar = (k: string, v: unknown) => {
   } catch {
     /* sem armazenamento */
   }
+};
+
+const COR_DIA: Record<CategoriaDia, string> = {
+  ouro: 'bg-ouro text-ameixa',
+  inicio: 'bg-[#cbb7e0] text-ameixa',
+  base: 'bg-[#e4d6bc] text-ameixa',
+  soltar: 'bg-[#f1c9d1] text-[#8E1F35]',
+  pausa: 'bg-white/[.12] text-marfim/70',
+  mostrar: 'bg-white/[.04] text-marfim/80',
+  parceria: 'bg-white/[.04] text-marfim/80',
+  movimento: 'bg-white/[.04] text-marfim/80',
+  cuidado: 'bg-white/[.04] text-marfim/80',
 };
 
 function Titulo({ rotulo, children, id }: { rotulo: string; children: React.ReactNode; id?: string }) {
@@ -144,6 +157,11 @@ export function MapaView({ r, bumps = [], token, avisoBumps = false }: { r: Resp
   const [C, E, M, P, A] = mc.resumo;
   const temNomeUso = bumps.includes('nome-de-uso');
   const temCalendario = bumps.includes('calendario');
+  const temDias = bumps.includes('dias-de-ouro');
+  const calDet = useMemo(() => calendarioDetalhado(mc.data, mc.anoRef), [mc]);
+  const dias = useMemo(() => (temDias ? diasDoAno(mc.data, mc.anoRef) : []), [mc, temDias]);
+  const rd = useMemo(() => (temDias ? resumoDias(dias) : null), [dias, temDias]);
+  const [mesDias, setMesDias] = useState(0);
 
   return (
     <div className="pb-24">
@@ -561,6 +579,11 @@ export function MapaView({ r, bumps = [], token, avisoBumps = false }: { r: Resp
                   ))}
                 </div>
               )}
+              {linhasUso && (
+                <a href={`/api/pdf?${q}&uso=${encodeURIComponent(uso)}`} className="btn-vidro mt-5">
+                  <Download size={18} /> Baixar meu mapa com esta comparação
+                </a>
+              )}
             </div>
           </Revela>
         </>
@@ -578,7 +601,10 @@ export function MapaView({ r, bumps = [], token, avisoBumps = false }: { r: Resp
                     <p className="text-[11px] text-marfim/45">{m.ano}</p>
                   </div>
                   <p className="numero-grande mt-1 text-[34px] text-ouro-claro">{m.numero}</p>
-                  <p className="mt-1 text-[13px] leading-snug text-marfim/75">{m.tema}</p>
+                  <p className="mt-1 text-[11px] font-bold uppercase tracking-[.14em] text-ouro">{calDet.find((c) => c.nome === m.mes)?.tema.nome}</p>
+                  <p className="mt-1 text-[13px] leading-snug text-marfim/75">{calDet.find((c) => c.nome === m.mes)?.tema.foco || m.tema}</p>
+                  <p className="mt-2 text-[12px] leading-snug text-[#9fd0b4]">Faça: {calDet.find((c) => c.nome === m.mes)?.tema.fazer[0]}</p>
+                  <p className="mt-1 text-[12px] leading-snug text-[#f0a9b6]">Evite: {calDet.find((c) => c.nome === m.mes)?.tema.evitar}</p>
                   <p className="mt-2 text-[12.5px] italic leading-snug text-malva">{m.pergunta}</p>
                 </div>
               </Revela>
@@ -586,9 +612,68 @@ export function MapaView({ r, bumps = [], token, avisoBumps = false }: { r: Resp
           </div>
         </>
       )}
+      {temDias && rd && (
+        <>
+          <Titulo rotulo="Complemento" id="dias-de-ouro">Meus Dias de Ouro {mc.anoRef}</Titulo>
+          <p className="texto mt-3 text-center text-[14.5px]">Dia Pessoal = Mês Pessoal + dia, reduzido a um algarismo. Use os dias como bússola.</p>
+          <div className="mt-5 grid grid-cols-4 gap-2 text-center">
+            {([['Dias de Ouro', rd.ouro], ['começar', rd.inicio], ['organizar', rd.base], ['soltar', rd.soltar]] as [string, number][]).map(([t, n]) => (
+              <div key={t} className="rounded-2xl bg-white/[.04] py-3">
+                <p className="numero-grande text-[26px] text-ouro-claro">{n}</p>
+                <p className="text-[11px] text-marfim/55">{t}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-4 space-y-2">
+            {([8, 1, 4, 9, 7] as const).map((n) => (
+              <div key={n} className="flex items-center gap-3 rounded-2xl bg-white/[.03] px-3 py-2.5">
+                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg font-serif text-[17px] ${COR_DIA[DIA_PESSOAL[n].cat]}`}>{n}</span>
+                <p className="text-[13px] leading-snug text-marfim/80"><b className="text-marfim">{DIA_PESSOAL[n].nome}.</b> {DIA_PESSOAL[n].uso}</p>
+              </div>
+            ))}
+          </div>
+          {rd.duplos.length > 0 && (
+            <div className="mt-4 rounded-2xl border border-ouro/40 bg-ouro/10 px-4 py-4">
+              <p className="rotulo">Seus Dias de Ouro duplos</p>
+              <p className="mt-1 text-[13px] text-marfim/70">Dia de Ouro dentro de um mês 8 ou 1: os dias mais fortes do seu ano para dinheiro.</p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {rd.duplos.map((d) => (
+                  <span key={`${d.mes}-${d.dia}`} className="rounded-lg bg-ouro px-2 py-1 text-[12.5px] font-bold text-ameixa">{String(d.dia).padStart(2, '0')}/{String(d.mes).padStart(2, '0')}</span>
+                ))}
+              </div>
+            </div>
+          )}
+          <div className="mt-5 flex gap-1.5 overflow-x-auto pb-1">
+            {dias.map((m, i) => (
+              <button key={m.mes} onClick={() => setMesDias(i)} className={`shrink-0 rounded-full px-3 py-1.5 text-[12.5px] ${i === mesDias ? 'bg-ouro text-ameixa' : 'bg-white/[.05] text-marfim/70'}`}>{m.nome.slice(0, 3)}</button>
+            ))}
+          </div>
+          {dias[mesDias] && (
+            <div className="mt-3 rounded-[22px] border border-ouro/20 bg-white/[.03] p-3">
+              <div className="flex items-baseline justify-between px-1">
+                <p className="font-serif text-[18px] text-marfim">{dias[mesDias].nome}</p>
+                <p className="text-[11px] uppercase tracking-[.12em] text-ouro">Mês {dias[mesDias].numeroMes}</p>
+              </div>
+              <div className="mt-2 grid grid-cols-7 gap-1 text-center">
+                {['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((d, k) => (
+                  <p key={k} className="text-[10.5px] font-bold text-marfim/40">{d}</p>
+                ))}
+                {Array.from({ length: dias[mesDias].inicioSemana }, (_, k) => <span key={`v${k}`} />)}
+                {dias[mesDias].dias.map((d) => (
+                  <div key={d.dia} className={`rounded-lg py-1 ${COR_DIA[d.cat]} ${d.duplo ? 'ring-2 ring-marfim' : ''}`}>
+                    <p className="text-[13px] font-bold leading-none">{d.dia}</p>
+                    <p className="mt-0.5 text-[9.5px] leading-none opacity-70">{d.numero}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          <a href={`/api/pdf?${q}#dias`} className="btn-vidro mt-5"><Download size={18} /> Baixar os 12 meses em PDF</a>
+        </>
+      )}
       {avisoBumps && (
         <p className="mt-14 rounded-2xl border border-ouro/20 bg-white/[.03] px-5 py-4 text-center text-[14px] leading-relaxed text-marfim/70">
-          Comprou <b className="text-marfim">{preco.bumps[0].nome}</b> ou <b className="text-marfim">{preco.bumps[1].nome}</b>? Os complementos chegam no seu e-mail, com um link próprio.
+          Comprou {preco.bumps.map((b, i) => (<span key={b.id}>{i ? (i === preco.bumps.length - 1 ? ' ou ' : ', ') : ''}<b className="text-marfim">{b.nome}</b></span>))}? Os complementos chegam no seu e-mail, com um link próprio.
         </p>
       )}
 

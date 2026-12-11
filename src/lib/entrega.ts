@@ -15,6 +15,7 @@ export const BUMP_IDS = preco.bumps.map((b) => b.id);
 export function bumpDoProduto(nomeProduto: string) {
   const n = nomeProduto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   if (/nome de uso/.test(n)) return preco.bumps.find((b) => b.id === 'nome-de-uso');
+  if (/dias de ouro/.test(n)) return preco.bumps.find((b) => b.id === 'dias-de-ouro');
   if (/calendario/.test(n)) return preco.bumps.find((b) => b.id === 'calendario');
   return undefined;
 }
@@ -119,7 +120,7 @@ export async function enviarBump(a: Acesso, bumpId: string, chave?: string) {
   if (!bump) return { ok: false, erro: 'complemento desconhecido' };
   const t = criarToken({ ...a, b: [bumpId] });
   const p = primeiro(a);
-  const ancora = bumpId === 'nome-de-uso' ? '#nome-de-uso' : '#calendario';
+  const ancora = `#${bumpId}`;
   return enviar(
     a.e,
     `Seu complemento chegou: ${bump.nome} ✦`,

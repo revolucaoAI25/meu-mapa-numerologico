@@ -48,7 +48,7 @@ O botão de compra leva a leitura no link do checkout: `sck=cdn_NOME_ddmmaaaa-<g
 ## Configurar a Kiwify
 
 1. Produto principal com o preço de R$ 19,90. Coloque o link do checkout em `NEXT_PUBLIC_CHECKOUT`.
-2. Order bumps com estes nomes (o webhook reconhece pelo nome): **Meu Nome de Uso** (R$ 9,90) e **Meu Calendário Numerológico** (R$ 7,90).
+2. Order bumps com estes nomes (o webhook reconhece pelo nome): **Meu Nome de Uso** (R$ 9,90), **Meu Calendário Numerológico 2027** (R$ 7,90) e **Meus Dias de Ouro 2027** (R$ 9,90). O nome precisa conter "Nome de Uso", "Calendário" ou "Dias de Ouro".
 3. Página de obrigado: `https://SEU-DOMINIO/mapa-liberado-r7k2`.
 4. Webhook (Apps → Webhooks, todos os produtos, eventos compra aprovada, reembolso e chargeback): `https://SEU-DOMINIO/api/kiwify`. Copie o token para `KIWIFY_WEBHOOK_TOKEN`.
 
