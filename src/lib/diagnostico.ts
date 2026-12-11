@@ -236,13 +236,15 @@ export type Momento = {
   fase: string;
   pede: string;
   desafio: { n: number; texto: string };
+  /** Desafio de cada um dos 4 períodos (mesma divisão dos Pináculos). */
+  desafios: { n: number; texto: string }[];
   liga: { texto: string; forte: boolean };
   tempoLinha: string;
   proximo: string;
 };
 
 /** O que cada Pináculo pede (fase da vida regida por um número). */
-const PINACULO: Record<number, string> = {
+export const PINACULO: Record<number, string> = {
   1: 'independência: assumir as próprias decisões e o próprio dinheiro',
   2: 'parceria: crescer junto, sem se apagar para agradar',
   3: 'expressão: mostrar o que você sabe fazer e ser vist{o|a} por isso',
@@ -274,7 +276,7 @@ const FASE = [
   { nome: 'fase de colheita', texto: 'O mapa diz que este é o tempo de colher o que é seu, e não de continuar carregando o que é dos outros.' },
 ];
 
-function momento(r: Respostas, ausentes: number[], b1: { titulo: string; n: number } | undefined, caminho: number, hoje = new Date()): Momento {
+export function momento(r: Respostas, ausentes: number[], b1: { titulo: string; n: number } | undefined, caminho: number, hoje = new Date()): Momento {
   const g = r.genero;
   const anos = idade({ dia: r.dia, mes: r.mes, ano: r.ano }, hoje);
   const b = (n: number) => reduzir(n, false);
@@ -316,6 +318,7 @@ function momento(r: Respostas, ausentes: number[], b1: { titulo: string; n: numb
     fase: gen(`${FASE[atual].nome}|${FASE[atual].texto}`, g),
     pede: gen(PINACULO[b(P.n)], g),
     desafio: { n: dn, texto: gen(DESAFIO[dn], g) },
+    desafios: des.map((n) => ({ n, texto: gen(DESAFIO[n], g) })),
     liga: { texto: gen(liga.texto, g), forte: liga.forte },
     tempoLinha: gen(tempoLinha, g),
     proximo,

@@ -182,6 +182,20 @@ export function MapaView({ r, bumps = [], token, avisoBumps = false }: { r: Resp
           </div>
         ))}
       </div>
+      <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+        {[
+          { r: 'Maturidade', x: mc.extras.maturidade },
+          { r: 'Dia de nascimento', x: mc.extras.dia },
+        ].map(({ r: rot, x }) => (
+          <div key={rot} className="vidro flex items-center gap-3 !rounded-2xl px-3 py-2.5">
+            <span className="numero-grande text-[26px] text-ouro-claro">{x.numero}</span>
+            <span className="min-w-0">
+              <span className="block text-[9px] font-bold uppercase tracking-[.08em] text-ouro">{rot}</span>
+              <span className="block truncate text-[12.5px] text-marfim/70">{x.titulo}</span>
+            </span>
+          </div>
+        ))}
+      </div>
       <Revela className="mt-6">
         <div className="vidro space-y-3 px-5 py-6">
           {mc.capitulos[0].paragrafos.map((p, i) => (
@@ -223,10 +237,64 @@ export function MapaView({ r, bumps = [], token, avisoBumps = false }: { r: Resp
         </div>
       </section>
 
+      {/* O que falta no nome */}
+      <Titulo rotulo="Capítulo 2" id="grade">O que falta no seu nome</Titulo>
+      <Revela className="mt-6">
+        <div className="vidro px-5 py-6">
+          <p className="texto text-[15px]">Cada letra do seu nome vale um número de 1 a 9. O que aparece muito é força natural. O que <b className="text-alerta">não aparece</b> é uma lição: uma energia que não veio pronta.</p>
+          <div className="mx-auto mt-5 grid max-w-[280px] grid-cols-3 gap-2">
+            {[3, 6, 9, 2, 5, 8, 1, 4, 7].map((n) => {
+              const q = mc.grade.contagem[n];
+              return (
+                <div key={n} className={`flex aspect-square flex-col items-center justify-center rounded-2xl border ${q ? 'border-ouro/40 bg-white/[.04]' : 'border-alerta-vivo/60 bg-alerta-fundo'}`}>
+                  <span className={`numero-grande text-[26px] leading-none ${q ? 'text-ouro-claro' : 'text-alerta'}`}>{q ? String(n).repeat(Math.min(q, 4)) : n}</span>
+                  <span className={`mt-1 text-[10px] font-bold uppercase tracking-[.1em] ${q ? 'text-marfim/45' : 'text-alerta'}`}>{q ? `${q}×` : 'falta'}</span>
+                </div>
+              );
+            })}
+          </div>
+          <div className="mt-6 space-y-2.5">
+            {mc.grade.planos.map((pl) => {
+              const fraco = pl.nome === mc.grade.planoFraco;
+              return (
+                <div key={pl.nome}>
+                  <div className="flex justify-between text-[13px]">
+                    <span className="font-semibold text-marfim">{pl.nome}</span>
+                    <span className={fraco ? 'font-bold text-alerta' : 'text-marfim/55'}>{pl.pct}%</span>
+                  </div>
+                  <div className="mt-1 h-2 rounded-full bg-white/10">
+                    <div className={`h-2 rounded-full ${fraco ? 'bg-alerta-vivo' : 'bg-ouro'}`} style={{ width: `${Math.max(3, pl.pct)}%` }} />
+                  </div>
+                </div>
+              );
+            })}
+            <p className="pt-1 text-[13.5px] leading-snug text-marfim/70">
+              Mais forte: <b className="text-ouro-claro">{mc.grade.planoForte}</b>. Mais fraco: <b className="text-alerta">{mc.grade.planoFraco}</b> (dificuldade para {mc.grade.planos.find((x) => x.nome === mc.grade.planoFraco)?.fraco}).
+            </p>
+          </div>
+        </div>
+      </Revela>
+      <div className="mt-4 space-y-3">
+        {mc.grade.licoes.map((l) => (
+          <Revela key={l.n}>
+            <div className="rounded-[22px] border border-alerta-vivo/40 bg-gradient-to-b from-alerta-fundo to-ameixa-noite px-5 py-4">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-alerta-escuro font-serif text-[20px] text-white">{l.n}</span>
+                <h3 className="font-serif text-[19px] leading-tight text-marfim">Falta o {l.n} · {l.titulo}</h3>
+              </div>
+              <p className="texto mt-3 text-[15px]">{l.texto} {l.sintoma}</p>
+              <p className="mt-2 text-[14px] leading-snug text-ouro-claro/90">
+                <b>Para desenvolver ({l.chave.nome}):</b> <span className="text-marfim/75">{l.chave.pratica}</span>
+              </p>
+            </div>
+          </Revela>
+        ))}
+      </div>
+
       {/* Capítulos numéricos */}
       {mc.capitulos.slice(1, 6).map((c, i) => (
         <section key={c.id}>
-          <Titulo rotulo={`Capítulo ${i + 2}`} id={c.id}>
+          <Titulo rotulo={`Capítulo ${i + 3}`} id={c.id}>
             {c.titulo}
           </Titulo>
           <Revela className="mt-6">
@@ -262,8 +330,74 @@ export function MapaView({ r, bumps = [], token, avisoBumps = false }: { r: Resp
         </section>
       ))}
 
+      {/* Maturidade e dia */}
+      <Titulo rotulo="Capítulo 8" id="maturidade">Maturidade e Dia de nascimento</Titulo>
+      <div className="mt-6 space-y-3">
+        {[
+          { r: 'Número de Maturidade', x: mc.extras.maturidade },
+          { r: 'Dia de nascimento', x: mc.extras.dia },
+        ].map(({ r: rot, x }) => (
+          <Revela key={rot}>
+            <div className="vidro flex gap-4 px-5 py-5">
+              <span className="halo flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-ouro/60 bg-ameixa">
+                <span className="numero-grande text-[34px] text-ouro-claro">{x.numero}</span>
+              </span>
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-[.16em] text-ouro/80">{rot}</p>
+                <p className="text-[11.5px] text-marfim/45">{x.conta}</p>
+                <h3 className="mt-1 font-serif text-[20px] leading-tight text-marfim">{x.titulo}</h3>
+                <p className="texto mt-1.5 text-[15px]">{x.texto}</p>
+              </div>
+            </div>
+          </Revela>
+        ))}
+      </div>
+
+      {/* Ciclos de vida */}
+      <Titulo rotulo="Capítulo 9" id="ciclos">Seus ciclos de vida</Titulo>
+      <Revela className="mt-6">
+        <div className="vidro px-4 py-6">
+          <p className="texto px-1 text-[15px]">A vida tem quatro grandes períodos, calculados pela sua data. Cada um tem um <b className="text-ouro-claro">Pináculo</b> (o que a vida pede) e um <b className="text-ouro-claro">Desafio</b> (o que testa você).</p>
+          <div className="mt-5 grid grid-cols-4 gap-1.5">
+            {mc.ciclos.periodos.map((p, i) => (
+              <div key={i} className={`rounded-2xl border px-1 py-3 text-center ${p.atual ? 'border-ouro bg-ouro/15 shadow-brilho' : p.ausente ? 'border-alerta-vivo/50 bg-alerta-fundo' : 'border-white/10 bg-white/[.03]'}`}>
+                <p className={`text-[8.5px] font-bold uppercase tracking-[.06em] ${p.atual ? 'text-ouro' : 'text-marfim/45'}`}>{p.atual ? 'Você aqui' : `${i + 1}º`}</p>
+                <p className={`numero-grande mt-1 text-[30px] leading-none ${p.ausente ? 'text-alerta' : 'text-ouro-claro'}`}>{p.n}</p>
+                <p className="mt-1.5 text-[10.5px] leading-tight text-marfim/60">{p.ate === null ? `${p.de}+ anos` : `${p.de}–${p.ate} anos`}</p>
+                <p className="text-[9.5px] text-marfim/40">{p.anoAte === null ? `desde ${p.anoDe}` : `${p.anoDe}–${String(p.anoAte).slice(2)}`}</p>
+                <p className="mt-1 text-[9.5px] text-marfim/55">Desafio {p.desafio.n}</p>
+              </div>
+            ))}
+          </div>
+          {(() => {
+            const at = mc.ciclos.periodos.find((p) => p.atual)!;
+            return (
+              <div className="mt-5 space-y-3 px-1">
+                <p className="font-serif text-[20px] leading-tight text-marfim">Você está na {mc.ciclos.fase.nome}</p>
+                <p className="texto text-[15px]">{mc.ciclos.fase.texto}</p>
+                <div className="rounded-2xl bg-white/[.04] px-4 py-3">
+                  <p className="text-[10px] font-bold uppercase tracking-[.16em] text-ouro/80">O que este período pede · Pináculo {at.n}</p>
+                  <p className="mt-1 text-[15px] leading-snug text-marfim/85">{at.pede.replace(/^./, (c) => c.toUpperCase())}.</p>
+                </div>
+                <div className="rounded-2xl bg-white/[.04] px-4 py-3">
+                  <p className="text-[10px] font-bold uppercase tracking-[.16em] text-ouro/80">O seu desafio agora · Desafio {at.desafio.n}</p>
+                  <p className="mt-1 text-[15px] leading-snug text-marfim/85">{at.desafio.texto.replace(/^./, (c) => c.toUpperCase())}.</p>
+                </div>
+                {mc.ciclos.liga.texto && (
+                  <div className={`rounded-2xl border px-4 py-3 ${mc.ciclos.liga.forte ? 'border-alerta-vivo/60 bg-alerta-fundo' : 'border-white/10 bg-white/[.03]'}`}>
+                    <p className={`text-[10px] font-bold uppercase tracking-[.16em] ${mc.ciclos.liga.forte ? 'text-alerta' : 'text-ouro/80'}`}>{mc.ciclos.liga.forte ? 'Atenção' : 'Ligação com o seu bloqueio'}</p>
+                    <p className="mt-1 text-[15px] leading-snug text-marfim/85">{mc.ciclos.liga.texto}</p>
+                  </div>
+                )}
+                {mc.ciclos.proximo && <p className="font-serif text-[15.5px] italic text-malva">{mc.ciclos.proximo}</p>}
+              </div>
+            );
+          })()}
+        </div>
+      </Revela>
+
       {/* Triângulo */}
-      <Titulo rotulo="Capítulo 7" id="triangulo">Triângulo do nome completo</Titulo>
+      <Titulo rotulo="Capítulo 10" id="triangulo">Triângulo do nome completo</Titulo>
       <Revela className="mt-6">
         <div className="vidro px-3 pb-6 pt-6">
           <p className="texto px-2 text-center text-[14.5px]">
@@ -286,7 +420,7 @@ export function MapaView({ r, bumps = [], token, avisoBumps = false }: { r: Resp
       </Revela>
 
       {/* Leitura integrada */}
-      <Titulo rotulo="Capítulo 8" id="integrada">Leitura integrada</Titulo>
+      <Titulo rotulo="Capítulo 11" id="integrada">Leitura integrada</Titulo>
       <Revela className="mt-6">
         <div className="vidro space-y-3.5 px-5 py-6">
           {mc.capitulos[6].paragrafos.map((p, k) => (

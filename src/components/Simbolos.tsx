@@ -27,8 +27,8 @@ export function Selo({ className = '', fundo = true, animado = false }: { classN
       <g className={animado ? 'origin-center animate-giraLento' : ''} style={{ transformOrigin: '100px 100px' }}>
         {Array.from({ length: 8 }, (_, i) => {
           const a = (i * Math.PI) / 4;
-          const x = 100 + Math.sin(a) * 80;
-          const y = 100 - Math.cos(a) * 80;
+          const x = Math.round((100 + Math.sin(a) * 80) * 100) / 100;
+          const y = Math.round((100 - Math.cos(a) * 80) * 100) / 100;
           return (
             <g key={i} transform={`translate(${x} ${y}) rotate(${(i * 360) / 8})`}>
               {[-3, 0, 3].map((d) => (
@@ -79,6 +79,9 @@ export function Estrela({ className = '' }: { className?: string }) {
 }
 
 /** Mandala de geometria sagrada que gira devagar atrás de números revelados. */
+/** Arredonda coordenadas para o HTML do servidor e do navegador baterem. */
+const r2 = (n: number) => Math.round(n * 100) / 100;
+
 export function Mandala({ className = '' }: { className?: string }) {
   return (
     <svg viewBox="0 0 400 400" className={className} aria-hidden>
@@ -88,7 +91,7 @@ export function Mandala({ className = '' }: { className?: string }) {
           <circle cx="200" cy="200" r="182" strokeWidth=".4" strokeDasharray="2 6" />
           {Array.from({ length: 12 }, (_, i) => {
             const a = (i * Math.PI) / 6;
-            return <circle key={i} cx={200 + Math.cos(a) * 95} cy={200 + Math.sin(a) * 95} r="95" strokeWidth=".45" />;
+            return <circle key={i} cx={r2(200 + Math.cos(a) * 95)} cy={r2(200 + Math.sin(a) * 95)} r="95" strokeWidth=".45" />;
           })}
         </g>
         <g className="animate-giraInv" style={{ transformOrigin: '200px 200px' }} opacity=".7">
@@ -97,7 +100,7 @@ export function Mandala({ className = '' }: { className?: string }) {
           <circle cx="200" cy="200" r="138" strokeWidth=".6" />
           {Array.from({ length: 36 }, (_, i) => {
             const a = (i * Math.PI) / 18;
-            return <line key={i} x1={200 + Math.cos(a) * 150} y1={200 + Math.sin(a) * 150} x2={200 + Math.cos(a) * (i % 3 ? 156 : 164)} y2={200 + Math.sin(a) * (i % 3 ? 156 : 164)} strokeWidth=".8" />;
+            return <line key={i} x1={r2(200 + Math.cos(a) * 150)} y1={r2(200 + Math.sin(a) * 150)} x2={r2(200 + Math.cos(a) * (i % 3 ? 156 : 164))} y2={r2(200 + Math.sin(a) * (i % 3 ? 156 : 164))} strokeWidth=".8" />;
           })}
         </g>
       </g>

@@ -4,8 +4,8 @@
  * - Área, cena, consequência e intenção definem a aplicação, os exemplos e a primeira chave.
  * - Gênero só ajusta a concordância. Estado civil só entra quando a pessoa escolheu uma cena de convivência.
  */
-import { ANO_REF, calcularMapa, idade, mesPessoal, motivacao as contaMotivacao, personalidade as contaPersonalidade, expressao as contaExpressao, primeiroNome, nomeBonito, type Conta, type Data, type Mapa } from './numerologia';
-import { diagnosticar, type Bloqueio } from './diagnostico';
+import { ANO_REF, calcularMapa, idade, mesPessoal, reducao, reduzir, motivacao as contaMotivacao, personalidade as contaPersonalidade, expressao as contaExpressao, primeiroNome, nomeBonito, type Conta, type Data, type Mapa } from './numerologia';
+import { CHAVE_NUM, diagnosticar, PINACULO, SINTOMA, type Bloqueio } from './diagnostico';
 import { ANOS, NUMEROS, num, type Area } from './numeros';
 import { AREAS, CENAS, CONSEQUENCIA_FRASE, INTENCOES, MESES, gen, type Respostas } from './quiz';
 
@@ -201,6 +201,48 @@ export type MapaCompleto = {
   carta: { nome: string; numero: number; posicao: string; potencial: string; pergunta: string };
   calendario: { mes: string; ano: number; numero: number; tema: string; pergunta: string }[];
   bloqueios: Bloqueio[];
+  /** Ciclos de vida: 4 Pináculos e 4 Desafios, com idades e anos. */
+  ciclos: {
+    periodos: { n: number; de: number; ate: number | null; anoDe: number; anoAte: number | null; pede: string; desafio: { n: number; texto: string }; atual: boolean; ausente: boolean }[];
+    fase: { nome: string; texto: string };
+    liga: { texto: string; forte: boolean };
+    proximo: string;
+  };
+  /** Grade 1–9 das letras do nome, números que faltam e planos de expressão. */
+  grade: { contagem: number[]; ausentes: number[]; licoes: { n: number; titulo: string; texto: string; sintoma: string; chave: { nome: string; pratica: string } }[]; dominante: number; planos: { nome: string; pct: number; forte: string; fraco: string }[]; planoForte: string; planoFraco: string };
+  /** Números complementares. */
+  extras: { maturidade: { numero: number; conta: string; titulo: string; texto: string }; dia: { numero: number; conta: string; titulo: string; texto: string } };
+};
+
+/** Número de Maturidade (Caminho + Expressão): o que amadurece a partir da metade da vida. */
+const MATURIDADE: Record<number, [string, string]> = {
+  1: ['Autonomia', 'Com o tempo, a vida empurra você para decidir por conta própria. A prosperidade da segunda metade vem de assumir a frente do que é seu, sem esperar permissão.'],
+  2: ['Parceria', 'A maturidade traz o valor das alianças certas. O que você não conseguiu sozinh{o|a} tende a vir por sociedade, acordo ou parceria bem escolhida.'],
+  3: ['Expressão', 'Com os anos, a sua voz ganha peso. Ensinar, comunicar e mostrar o que sabe passa a ser fonte de reconhecimento e de renda.'],
+  4: ['Solidez', 'A maturidade pede base: patrimônio, método e rotina. O que você construir com constância a partir de agora é o que fica.'],
+  5: ['Liberdade', 'A segunda metade pede movimento. Mudanças que você adiou por medo tendem a ser justamente as que abrem caminho.'],
+  6: ['Responsabilidade', 'Com o tempo você vira referência para os outros. A virada é cuidar sem carregar: incluir você na conta de quem merece cuidado.'],
+  7: ['Sabedoria', 'A maturidade traz profundidade. Estudar, especializar-se e confiar no que você já sabe vale mais do que correr atrás de tudo.'],
+  8: ['Poder pessoal', 'A segunda metade da vida é de colheita material. Cobrar o justo, negociar e administrar bem o dinheiro é o tema que amadurece em você.'],
+  9: ['Legado', 'A maturidade pede generosidade com limite. Encerrar o que pesa e servir a algo maior, sem se esvaziar, é o que traz plenitude.'],
+  11: ['Inspiração (mestre)', 'Com o tempo, a sua intuição vira bússola para os outros. O desafio é não se apagar: a sua sensibilidade é ferramenta, não fraqueza.'],
+  22: ['Construção (mestre)', 'A maturidade traz a capacidade de transformar visão em obra concreta, com impacto além da sua casa. Pede paciência e grandes passos bem planejados.'],
+  33: ['Serviço (mestre)', 'Com os anos, você se torna apoio e guia para muita gente. A virada é servir sem sacrificar a própria vida e o próprio dinheiro.'],
+};
+
+/** Número do Dia de Nascimento: um talento natural, de uso imediato. */
+const DIA: Record<number, [string, string]> = {
+  1: ['Iniciativa', 'Você nasceu com facilidade para começar. Use isso no primeiro passo que anda adiando: é ali que o seu talento rende mais.'],
+  2: ['Diplomacia', 'Seu talento é aproximar pessoas e perceber o que não é dito. Em negociações, isso vale dinheiro.'],
+  3: ['Comunicação', 'Você tem facilidade natural para se expressar e encantar. Falar do seu trabalho é parte do seu trabalho.'],
+  4: ['Organização', 'Seu talento é pôr ordem no caos. Planilhas, rotinas e processos são aliados naturais da sua prosperidade.'],
+  5: ['Versatilidade', 'Você se adapta rápido e aprende fazendo. Variedade de fontes de renda combina com você, desde que com critério.'],
+  6: ['Cuidado', 'Seu talento é cuidar e harmonizar. Ele vira renda quando você cobra por aquilo que faz de graça para todo mundo.'],
+  7: ['Análise', 'Você enxerga o que os outros não veem. Pesquisar antes de decidir protege o seu dinheiro.'],
+  8: ['Gestão', 'Você tem faro para recursos e resultados. Administrar, negociar e liderar são talentos que pedem para ser usados.'],
+  9: ['Visão ampla', 'Seu talento é enxergar o todo e acolher. Ele rende quando você escolhe a quem servir, em vez de servir a todos.'],
+  11: ['Intuição (mestre)', 'Você nasceu num dia mestre. A primeira impressão que você tem sobre pessoas e oportunidades costuma estar certa: confie nela.'],
+  22: ['Realização (mestre)', 'Você nasceu num dia mestre. Tem talento para projetos grandes e duradouros, desde que comece pelo primeiro tijolo.'],
 };
 
 /** O que pode travar cada Ano Pessoal. */
@@ -248,7 +290,8 @@ export function mapaCompleto(r: Respostas, anoRef = ANO_REF, hoje = new Date()):
   const intencao = INTENCOES[area][r.intencao];
   const anos = idade(dataDe(r), hoje);
   const G = (s: string) => gen(s, g);
-  const bloqueios = diagnosticar(r, anoRef).bloqueios;
+  const dg = diagnosticar(r, anoRef);
+  const bloqueios = dg.bloqueios;
   const b1 = bloqueios[0];
 
   const mestre = (x: { n: number; base?: number }) => (x.base ? ` (número mestre; a base é o ${x.base})` : '');
@@ -342,7 +385,38 @@ export function mapaCompleto(r: Respostas, anoRef = ANO_REF, hoje = new Date()):
     return { mes: MESES[mes - 1], ano, numero: n, tema: ANOS[n].mes, pergunta: G(PERGUNTA_MES[n]) };
   });
 
+  const mo = dg.momento;
+  const [faseNome, faseTexto] = mo.fase.split('|');
+  const ciclos = {
+    periodos: mo.pinaculos.map((p, i) => ({
+      n: p.n,
+      de: p.de,
+      ate: p.ate,
+      anoDe: r.ano + p.de,
+      anoAte: p.ate === null ? null : r.ano + p.ate,
+      pede: G(PINACULO[reduzir(p.n, false)]),
+      desafio: mo.desafios[i],
+      atual: i === mo.atual,
+      ausente: p.ausente,
+    })),
+    fase: { nome: faseNome, texto: faseTexto },
+    liga: mo.liga,
+    proximo: mo.proximo,
+  };
+  const bc = (n: number) => reduzir(n, false);
+  const matN = reduzir(m.caminho.numero + m.expressao.numero);
+  const diaN = reduzir(r.dia);
+  const mat = MATURIDADE[matN] ?? MATURIDADE[bc(matN)];
+  const dia = DIA[diaN] ?? DIA[bc(diaN)];
+  const extras = {
+    maturidade: { numero: matN, conta: `Caminho ${m.caminho.numero} + Expressão ${m.expressao.numero} = ${m.caminho.numero + m.expressao.numero}${m.caminho.numero + m.expressao.numero !== matN ? ` → ${reducao(m.caminho.numero + m.expressao.numero).slice(1).join(' → ')}` : ''}`, titulo: mat[0], texto: G(mat[1]) },
+    dia: { numero: diaN, conta: r.dia > 9 ? `Dia ${r.dia} → ${reducao(r.dia).slice(1).join(' → ')}` : `Dia ${r.dia}`, titulo: dia[0], texto: G(dia[1]) },
+  };
+
   return {
+    ciclos,
+    grade: { contagem: dg.contagem, ausentes: dg.ausentes, licoes: dg.licoes.map((l) => ({ ...l, sintoma: G(SINTOMA[area][l.n]), chave: { nome: CHAVE_NUM[l.n].nome, pratica: G(CHAVE_NUM[l.n].pratica) } })), dominante: dg.dominante, planos: dg.planos, planoForte: dg.planoForte, planoFraco: dg.planoFraco },
+    extras,
     nome: nomeBonito(r.nome),
     primeiro: pv.primeiro,
     data: dataDe(r),

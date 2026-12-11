@@ -657,7 +657,7 @@ function Analise({ r, onFim }: { r: Respostas; onFim: () => void }) {
           {ls.slice(0, 24).map((l, k, arr) => {
             const a = (k / arr.length) * Math.PI * 2;
             return (
-              <text key={k} x={100 + Math.cos(a) * 88} y={100 + Math.sin(a) * 88 + 4} textAnchor="middle" fontSize="11" fill="#D9B678" opacity=".8" fontFamily="var(--font-serif)">
+              <text key={k} x={Math.round((100 + Math.cos(a) * 88) * 100) / 100} y={Math.round((104 + Math.sin(a) * 88) * 100) / 100} textAnchor="middle" fontSize="11" fill="#D9B678" opacity=".8" fontFamily="var(--font-serif)">
                 {l}
               </text>
             );

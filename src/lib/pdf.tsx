@@ -18,10 +18,10 @@ Font.register({
 });
 Font.registerHyphenationCallback((w) => [w]);
 
-const K = { ameixa: '#30243B', noite: '#1B1323', ouro: '#D9B678', ouroEsc: '#B48F4E', marfim: '#F8F2E6', malva: '#E7DEEA', uva: '#66586A' };
+const K = { ameixa: '#30243B', noite: '#1B1323', ouro: '#D9B678', ouroEsc: '#B48F4E', marfim: '#F8F2E6', malva: '#E7DEEA', uva: '#66586A', alerta: '#8E1F35', alertaFundo: '#FBEFF1', alertaBorda: '#D9A3AE' };
 
 const s = StyleSheet.create({
-  pagina: { backgroundColor: K.marfim, color: K.ameixa, fontFamily: 'Sans', fontSize: 10.5, lineHeight: 1.6, paddingTop: 48, paddingBottom: 56, paddingHorizontal: 46 },
+  pagina: { backgroundColor: K.marfim, color: K.ameixa, fontFamily: 'Sans', fontSize: 10, lineHeight: 1.55, paddingTop: 46, paddingBottom: 56, paddingHorizontal: 46 },
   capa: { backgroundColor: K.ameixa, color: K.marfim, fontFamily: 'Sans', padding: 0 },
   rotulo: { fontSize: 7.5, fontWeight: 700, letterSpacing: 2.2, color: K.ouroEsc, textTransform: 'uppercase' },
   h1: { fontFamily: 'Serif', fontSize: 26, lineHeight: 1.15, color: K.ameixa, marginTop: 4 },
@@ -87,7 +87,7 @@ function Rodape({ nome }: { nome: string }) {
 function Numero({ n, size = 46 }: { n: number; size?: number }) {
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: K.ameixa, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ fontFamily: 'Serif', fontSize: size * 0.5, color: '#F2DDAE', marginTop: -size * 0.02 }}>{n}</Text>
+      <Text style={{ fontFamily: 'Serif', fontSize: size * 0.5, lineHeight: 1, color: '#F2DDAE' }}>{n}</Text>
     </View>
   );
 }
@@ -131,9 +131,39 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = []): Promise<Buf
             </View>
           ))}
         </View>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 }}>
+          {[
+            { r: 'Maturidade', x: mc.extras.maturidade },
+            { r: 'Dia de nascimento', x: mc.extras.dia },
+          ].map(({ r: rot, x }) => (
+            <View key={rot} style={{ width: '49%', flexDirection: 'row', alignItems: 'center', backgroundColor: '#F1E9DA', borderRadius: 10, padding: 8 }}>
+              <Numero n={x.numero} size={30} />
+              <View style={{ marginLeft: 8, flex: 1 }}>
+                <Text style={{ fontSize: 7, fontWeight: 700, letterSpacing: 1, textTransform: 'uppercase' }}>{rot}</Text>
+                <Text style={{ fontSize: 8, color: K.uva }}>{x.titulo}</Text>
+              </View>
+            </View>
+          ))}
+        </View>
         {mc.capitulos[0].paragrafos.map((p, i) => (
           <Rico key={i} t={p} style={i === 0 ? { fontFamily: 'Serif', fontSize: 16, lineHeight: 1.35, marginTop: 18 } : {}} />
         ))}
+        <View style={[s.caixa, { marginTop: 16 }]}>
+          <Text style={s.rotulo}>Neste mapa</Text>
+          {[
+            'Seus bloqueios e as chaves',
+            'O que falta no seu nome (grade 1 a 9)',
+            'Caminho de Vida, Expressão, Motivação, Personalidade e Ano Pessoal',
+            'Maturidade e Dia de nascimento',
+            'Seus ciclos de vida: Pináculos e Desafios',
+            'Triângulo do nome completo e Leitura integrada',
+            'Bônus: Ritual das 7 Chaves, Bússola do Ano Pessoal e Carta do Meu Nome',
+          ].map((t, i) => (
+            <Text key={t} style={{ marginTop: 3, fontSize: 9.5 }}>
+              <Text style={{ color: K.ouroEsc, fontWeight: 700 }}>{i + 1}.</Text> {t}
+            </Text>
+          ))}
+        </View>
         <Rodape nome={mc.primeiro} />
       </Page>
 
@@ -141,20 +171,21 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = []): Promise<Buf
       <Page size="A4" style={s.pagina}>
         <Text style={s.rotulo}>Seus bloqueios</Text>
         <Text style={s.h1}>Os seus {mc.bloqueios.length} bloqueios e as chaves</Text>
+        <Text style={[s.p, { color: K.uva }]}>Cada bloqueio vem de um ponto calculado do seu mapa. Ao lado de cada um está a chave: a prática que trabalha aquele ponto.</Text>
         {mc.bloqueios.map((b, i) => (
-          <View key={b.titulo} wrap={false} style={{ marginTop: 14, borderRadius: 10, borderWidth: 1, borderColor: '#D9A3AE', overflow: 'hidden' }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', padding: 10, backgroundColor: '#FBEFF1' }}>
+          <View key={b.titulo} wrap={false} style={{ marginTop: 10, borderRadius: 10, borderWidth: 1, borderColor: '#D9A3AE', overflow: 'hidden' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', padding: 8, backgroundColor: '#FBEFF1' }}>
               <View style={{ minWidth: 40, height: 34, borderRadius: 8, backgroundColor: '#8E1F35', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 }}>
-                <Text style={{ fontFamily: 'Serif', fontSize: 15, color: '#FFFFFF' }}>{b.marca}</Text>
+                <Text style={{ fontFamily: 'Serif', fontSize: 15, lineHeight: 1, color: '#FFFFFF' }}>{b.marca}</Text>
               </View>
               <View style={{ marginLeft: 10, flex: 1 }}>
                 <Text style={{ fontSize: 7, fontWeight: 700, letterSpacing: 1.6, color: '#8E1F35', textTransform: 'uppercase' }}>Bloqueio {i + 1} · {b.origem}</Text>
                 <Text style={{ fontFamily: 'Serif', fontSize: 14, color: K.ameixa, marginTop: 2 }}>{b.titulo}</Text>
               </View>
             </View>
-            <View style={{ paddingHorizontal: 10, paddingVertical: 8 }}>
+            <View style={{ paddingHorizontal: 10, paddingVertical: 6, fontSize: 9.4, lineHeight: 1.45 }}>
               <Text>{b.texto} {b.sintoma}</Text>
-              <View style={{ marginTop: 8, backgroundColor: '#EFE7F1', borderRadius: 8, padding: 8 }}>
+              <View style={{ marginTop: 6, backgroundColor: '#EFE7F1', borderRadius: 8, padding: 7 }}>
                 <Text style={{ fontSize: 7, fontWeight: 700, letterSpacing: 1.6, color: K.ouroEsc, textTransform: 'uppercase' }}>A chave · {b.chave.nome}</Text>
                 <Text style={{ marginTop: 3 }}>{b.chave.pratica}</Text>
               </View>
@@ -164,33 +195,171 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = []): Promise<Buf
         <Rodape nome={mc.primeiro} />
       </Page>
 
-      {/* Capítulos numéricos */}
-      {mc.capitulos.slice(1, 6).map((c, i) => (
-        <Page key={c.id} size="A4" style={s.pagina}>
-          <Text style={s.rotulo}>Capítulo {i + 2}</Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6 }}>
-            {c.numero !== undefined && <Numero n={c.numero} size={56} />}
-            <View style={{ marginLeft: 14, flex: 1 }}>
-              <Text style={s.h1}>{c.titulo}</Text>
-              <Text style={{ fontSize: 9.5, color: K.uva }}>{c.subtitulo}</Text>
-            </View>
+      {/* O que falta no nome */}
+      <Page size="A4" style={s.pagina}>
+        <Text style={s.rotulo}>Capítulo 2</Text>
+        <Text style={s.h1}>O que falta no seu nome</Text>
+        <Text style={s.p}>Cada letra do seu nome completo vale um número de 1 a 9. A grade abaixo mostra quantas vezes cada número aparece. O que aparece muito é força natural. O que não aparece é uma lição: uma energia que você precisa aprender a usar, porque ela não veio pronta.</Text>
+        <View style={{ flexDirection: 'row', marginTop: 14 }}>
+          <View style={{ width: 168 }}>
+            {[[3, 6, 9], [2, 5, 8], [1, 4, 7]].map((linha) => (
+              <View key={linha.join()} style={{ flexDirection: 'row' }}>
+                {linha.map((n) => {
+                  const q = mc.grade.contagem[n];
+                  return (
+                    <View key={n} style={{ width: 52, height: 52, margin: 2, borderRadius: 10, borderWidth: 1, borderColor: q ? K.ouro : K.alertaBorda, backgroundColor: q ? '#FBF7EF' : K.alertaFundo, alignItems: 'center', justifyContent: 'center' }}>
+                      <Text style={{ fontFamily: 'Serif', fontSize: 20, lineHeight: 1, color: q ? K.ameixa : K.alerta }}>{q ? String(n).repeat(Math.min(q, 4)) : n}</Text>
+                      <Text style={{ fontSize: 7, lineHeight: 1, marginTop: 5, color: q ? K.uva : K.alerta, fontWeight: 700 }}>{q ? `${q}×` : 'FALTA'}</Text>
+                    </View>
+                  );
+                })}
+              </View>
+            ))}
           </View>
-          {c.conta && <ContaPdf c={c.conta} />}
-          {c.paragrafos.map((p, k) => (
-            <Rico key={k} t={p} />
-          ))}
-          {c.lista?.map((p) => (
-            <View key={p} style={s.caixa}>
-              <Text style={{ fontFamily: 'Serif', fontStyle: 'italic', fontSize: 11 }}>{p}</Text>
+          <View style={{ flex: 1, marginLeft: 16 }}>
+            <Text style={s.rotulo}>Planos de expressão</Text>
+            {mc.grade.planos.map((pl) => (
+              <View key={pl.nome} style={{ marginTop: 8 }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                  <Text style={{ fontWeight: 700, fontSize: 9.5 }}>{pl.nome}</Text>
+                  <Text style={{ fontSize: 9, color: pl.nome === mc.grade.planoFraco ? K.alerta : K.uva }}>{pl.pct}%</Text>
+                </View>
+                <View style={{ height: 6, borderRadius: 3, backgroundColor: '#E8DFD0', marginTop: 2 }}>
+                  <View style={{ height: 6, borderRadius: 3, width: `${Math.max(3, pl.pct)}%`, backgroundColor: pl.nome === mc.grade.planoFraco ? K.alerta : K.ouro }} />
+                </View>
+              </View>
+            ))}
+            <Text style={{ marginTop: 10, fontSize: 9 }}>
+              <Text style={{ fontWeight: 700 }}>Mais forte: {mc.grade.planoForte}</Text> ({mc.grade.planos.find((x) => x.nome === mc.grade.planoForte)?.forte}). <Text style={{ fontWeight: 700, color: K.alerta }}>Mais fraco: {mc.grade.planoFraco}</Text> (dificuldade para {mc.grade.planos.find((x) => x.nome === mc.grade.planoFraco)?.fraco}).
+            </Text>
+          </View>
+        </View>
+        <Text style={s.h2}>{mc.grade.ausentes.length ? `Suas ${mc.grade.ausentes.length === 1 ? 'lição' : `${mc.grade.ausentes.length} lições`} de nome` : 'Seu nome tem todos os números'}</Text>
+        {mc.grade.ausentes.length ? (
+          mc.grade.licoes.map((l) => (
+            <View key={l.n} wrap={false} style={{ flexDirection: 'row', alignItems: 'flex-start', marginTop: 5, borderRadius: 10, borderWidth: 1, borderColor: K.alertaBorda, backgroundColor: K.alertaFundo, padding: 7, fontSize: 9.2, lineHeight: 1.4 }}>
+              <View style={{ width: 28, height: 28, borderRadius: 7, backgroundColor: K.alerta, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ fontFamily: 'Serif', fontSize: 15, lineHeight: 1, color: '#FFFFFF' }}>{l.n}</Text>
+              </View>
+              <View style={{ marginLeft: 9, flex: 1 }}>
+                <Text style={{ fontFamily: 'Serif', fontSize: 12 }}>Falta o {l.n} · {l.titulo}</Text>
+                <Text style={{ marginTop: 1 }}>{l.texto}</Text>
+                <Text style={{ marginTop: 2, color: K.uva }}>
+                  <Text style={{ fontWeight: 700, color: K.ameixa }}>Na sua vida: </Text>
+                  {l.sintoma}
+                </Text>
+                <Text style={{ marginTop: 2 }}>
+                  <Text style={{ fontWeight: 700, color: K.ouroEsc }}>Para desenvolver ({l.chave.nome}): </Text>
+                  {l.chave.pratica}
+                </Text>
+              </View>
+            </View>
+          ))
+        ) : (
+          <Text style={s.p}>Nenhum número falta no seu nome. A atenção vai para o excesso: o {mc.grade.dominante} aparece {mc.grade.contagem[mc.grade.dominante]} vezes e tende a dominar as suas escolhas.</Text>
+        )}
+        <Rodape nome={mc.primeiro} />
+      </Page>
+
+      {/* Capítulos numéricos, em fluxo contínuo */}
+      <Page size="A4" style={s.pagina}>
+        {mc.capitulos.slice(1, 6).map((c, i) => (
+          <View key={c.id} style={{ marginBottom: 22 }}>
+            <View wrap={false} minPresenceAhead={140}>
+              <Text style={s.rotulo}>Capítulo {i + 3}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6 }}>
+                {c.numero !== undefined && <Numero n={c.numero} size={52} />}
+                <View style={{ marginLeft: 14, flex: 1 }}>
+                  <Text style={s.h1}>{c.titulo}</Text>
+                  <Text style={{ fontSize: 9, color: K.uva }}>{c.subtitulo}</Text>
+                </View>
+              </View>
+              {c.conta && <ContaPdf c={c.conta} />}
+            </View>
+            {c.paragrafos.map((p, k) => (
+              <Rico key={k} t={p} />
+            ))}
+            {c.lista?.map((p) => (
+              <View key={p} style={s.caixa} wrap={false}>
+                <Text style={{ fontFamily: 'Serif', fontStyle: 'italic', fontSize: 11 }}>{p}</Text>
+              </View>
+            ))}
+          </View>
+        ))}
+
+        <View wrap={false}>
+          <Text style={s.rotulo}>Capítulo 8</Text>
+          <Text style={s.h1}>Maturidade e Dia de nascimento</Text>
+          <Text style={s.p}>Dois números que completam o seu retrato: um mostra o que amadurece em você com o tempo, o outro um talento que você já pode usar hoje.</Text>
+          {[
+            { r: 'Número de Maturidade', x: mc.extras.maturidade },
+            { r: 'Dia de nascimento', x: mc.extras.dia },
+          ].map(({ r: rot, x }) => (
+            <View key={rot} style={{ flexDirection: 'row', marginTop: 10, backgroundColor: '#F1E9DA', borderRadius: 12, padding: 12 }}>
+              <Numero n={x.numero} size={46} />
+              <View style={{ marginLeft: 12, flex: 1 }}>
+                <Text style={s.rotulo}>{rot} · {x.conta}</Text>
+                <Text style={{ fontFamily: 'Serif', fontSize: 14, marginTop: 2 }}>{x.titulo}</Text>
+                <Text style={{ marginTop: 3 }}>{x.texto}</Text>
+              </View>
             </View>
           ))}
-          <Rodape nome={mc.primeiro} />
-        </Page>
-      ))}
+        </View>
+        <Rodape nome={mc.primeiro} />
+      </Page>
+
+      {/* Ciclos de vida */}
+      <Page size="A4" style={s.pagina}>
+        <Text style={s.rotulo}>Capítulo 9</Text>
+        <Text style={s.h1}>Seus ciclos de vida</Text>
+        <Text style={s.p}>A numerologia divide a vida em quatro grandes períodos, calculados pela sua data. Cada um é regido por um Pináculo (o que a vida pede) e por um Desafio (o que testa você). Saber em qual você está explica por que certos temas pesam mais agora.</Text>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 14 }}>
+          {mc.ciclos.periodos.map((p, i) => (
+            <View key={i} style={{ width: '24%', borderRadius: 10, borderWidth: p.atual ? 1.6 : 0.8, borderColor: p.atual ? K.ouroEsc : p.ausente ? K.alertaBorda : '#E0D4BF', backgroundColor: p.atual ? '#F6ECD7' : p.ausente ? K.alertaFundo : '#FBF7EF', padding: 8, alignItems: 'center' }}>
+              <Text style={{ fontSize: 6.5, fontWeight: 700, letterSpacing: 1.2, color: p.atual ? K.ouroEsc : K.uva }}>{p.atual ? 'VOCÊ ESTÁ AQUI' : `${i + 1}º PERÍODO`}</Text>
+              <Text style={{ fontFamily: 'Serif', fontSize: 26, lineHeight: 1, color: p.ausente ? K.alerta : K.ameixa, marginTop: 6, marginBottom: 5 }}>{p.n}</Text>
+              <Text style={{ fontSize: 7.5, color: K.uva }}>{p.ate === null ? `${p.de}+ anos` : `${p.de} a ${p.ate} anos`}</Text>
+              <Text style={{ fontSize: 7.5, color: K.uva }}>{p.anoAte === null ? `desde ${p.anoDe}` : `${p.anoDe}–${p.anoAte}`}</Text>
+              <Text style={{ fontSize: 7, marginTop: 4, color: K.ameixa }}>Desafio {p.desafio.n}</Text>
+            </View>
+          ))}
+        </View>
+        {(() => {
+          const at = mc.ciclos.periodos.find((p) => p.atual)!;
+          return (
+            <>
+              <Text style={s.h2}>Você está na {mc.ciclos.fase.nome}</Text>
+              <Text>{mc.ciclos.fase.texto}</Text>
+              <View style={s.caixa}>
+                <Text style={s.rotulo}>O que este período pede · Pináculo {at.n}</Text>
+                <Text style={{ marginTop: 3 }}>{at.pede.replace(/^./, (c) => c.toUpperCase())}.</Text>
+              </View>
+              <View style={[s.caixa, { backgroundColor: '#F1E9DA' }]}>
+                <Text style={s.rotulo}>O seu desafio agora · Desafio {at.desafio.n}</Text>
+                <Text style={{ marginTop: 3 }}>{at.desafio.texto.replace(/^./, (c) => c.toUpperCase())}.</Text>
+              </View>
+              {mc.ciclos.liga.texto ? (
+                <View style={{ marginTop: 10, borderRadius: 10, borderWidth: 1, borderColor: mc.ciclos.liga.forte ? K.alertaBorda : '#E0D4BF', backgroundColor: mc.ciclos.liga.forte ? K.alertaFundo : '#FBF7EF', padding: 11 }}>
+                  <Text style={{ fontSize: 7, fontWeight: 700, letterSpacing: 1.6, color: mc.ciclos.liga.forte ? K.alerta : K.ouroEsc }}>{mc.ciclos.liga.forte ? 'ATENÇÃO' : 'LIGAÇÃO COM O SEU BLOQUEIO'}</Text>
+                  <Text style={{ marginTop: 3 }}>{mc.ciclos.liga.texto}</Text>
+                </View>
+              ) : null}
+              <Text style={s.h2}>Os quatro períodos da sua vida</Text>
+              {mc.ciclos.periodos.map((p, i) => (
+                <Text key={i} style={{ marginTop: 4 }}>
+                  <Text style={{ fontWeight: 700 }}>{i + 1}º · {p.ate === null ? `a partir dos ${p.de} anos` : `dos ${p.de} aos ${p.ate} anos`} · Pináculo {p.n}:</Text> {p.pede}. <Text style={{ color: K.uva }}>Desafio {p.desafio.n}: {p.desafio.texto}.</Text>
+                </Text>
+              ))}
+              {mc.ciclos.proximo ? <Text style={[s.p, { fontFamily: 'Serif', fontStyle: 'italic', fontSize: 11 }]}>{mc.ciclos.proximo}</Text> : null}
+            </>
+          );
+        })()}
+        <Rodape nome={mc.primeiro} />
+      </Page>
 
       {/* Triângulo */}
       <Page size="A4" style={s.pagina}>
-        <Text style={s.rotulo}>Capítulo 7</Text>
+        <Text style={s.rotulo}>Capítulo 10</Text>
         <Text style={s.h1}>Triângulo do nome completo</Text>
         <Text style={s.p}>Cada letra recebe o seu valor na tabela pitagórica (A=1 … I=9, J=1 …). Cada casa da linha de baixo é a soma das duas casas de cima, reduzida a um algarismo (por exemplo, 9 + 5 = 14 › 5).</Text>
         <View style={{ alignItems: 'center', marginTop: 16 }}>
@@ -222,7 +391,7 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = []): Promise<Buf
 
       {/* Leitura integrada */}
       <Page size="A4" style={s.pagina}>
-        <Text style={s.rotulo}>Capítulo 8</Text>
+        <Text style={s.rotulo}>Capítulo 11</Text>
         <Text style={s.h1}>Leitura integrada</Text>
         {mc.capitulos[6].paragrafos.map((p, k) => (
           <Rico key={k} t={p} />
@@ -236,7 +405,7 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = []): Promise<Buf
         <Text style={s.h1}>Ritual das 7 Chaves do Meu Mapa</Text>
         <Text style={s.p}>Uma prática de cerca de cinco minutos por dia. Marque o quadrado quando fizer.</Text>
         {mc.chaves.map((c) => (
-          <View key={c.dia} wrap={false} style={{ flexDirection: 'row', marginTop: 10, borderBottomWidth: 0.5, borderBottomColor: '#E0D4BF', paddingBottom: 8 }}>
+          <View key={c.dia} wrap={false} style={{ flexDirection: 'row', marginTop: 8, borderBottomWidth: 0.5, borderBottomColor: '#E0D4BF', paddingBottom: 6 }}>
             <View style={{ width: 12, height: 12, borderWidth: 1, borderColor: K.ouroEsc, borderRadius: 2, marginTop: 3, marginRight: 10 }} />
             <View style={{ flex: 1 }}>
               <Text style={{ fontFamily: 'Serif', fontSize: 12.5 }}>Dia {c.dia} · {c.titulo}</Text>
@@ -277,12 +446,17 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = []): Promise<Buf
           <View key={k} style={{ borderBottomWidth: 0.6, borderBottomColor: K.uva, height: 22 }} />
         ))}
 
-        <Text style={[s.rotulo, { marginTop: 26 }]}>Bônus 3</Text>
-        <Text style={s.h2}>Carta do Meu Nome</Text>
-        <View style={{ alignSelf: 'center', width: 210, marginTop: 6, backgroundColor: K.ameixa, borderRadius: 16, borderWidth: 1, borderColor: K.ouro, padding: 16, alignItems: 'center' }}>
+        <Rodape nome={mc.primeiro} />
+      </Page>
+
+      <Page size="A4" style={s.pagina}>
+        <Text style={s.rotulo}>Bônus 3</Text>
+        <Text style={s.h1}>Carta do Meu Nome</Text>
+        <Text style={s.p}>O número das suas vogais (Motivação) mostra o que move você por dentro. Guarde esta carta onde você vê todos os dias e leia a pergunta antes de uma decisão importante. A versão para o celular está no seu mapa online.</Text>
+        <View style={{ alignSelf: 'center', width: 260, marginTop: 30, backgroundColor: K.ameixa, borderRadius: 16, borderWidth: 1, borderColor: K.ouro, padding: 16, alignItems: 'center' }}>
           <Text style={{ fontSize: 7, letterSpacing: 2.5, color: K.ouro, fontWeight: 700 }}>CARTA DO MEU NOME</Text>
           <Text style={{ fontFamily: 'Serif', fontSize: 16, color: K.marfim, marginTop: 6 }}>{mc.carta.nome}</Text>
-          <Text style={{ fontFamily: 'Serif', fontSize: 50, color: '#F2DDAE', lineHeight: 1.1 }}>{mc.carta.numero}</Text>
+          <Text style={{ fontFamily: 'Serif', fontSize: 80, color: '#F2DDAE', lineHeight: 1, marginVertical: 6 }}>{mc.carta.numero}</Text>
           <Text style={{ fontSize: 7, letterSpacing: 2, color: K.malva, fontWeight: 700 }}>{mc.carta.posicao.toUpperCase()}</Text>
           <Text style={{ fontSize: 9, color: K.marfim, textAlign: 'center', marginTop: 8 }}>{mc.carta.potencial[0].toUpperCase() + mc.carta.potencial.slice(1)}.</Text>
           <Text style={{ fontFamily: 'Serif', fontStyle: 'italic', fontSize: 10, color: '#F2DDAE', textAlign: 'center', marginTop: 8 }}>{mc.carta.pergunta}</Text>
