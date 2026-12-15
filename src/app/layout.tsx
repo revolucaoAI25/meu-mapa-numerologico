@@ -14,7 +14,7 @@ const pixelId = utmifyPixel ? '' : (process.env.NEXT_PUBLIC_META_PIXEL_ID || '')
 export const metadata: Metadata = {
   metadataBase: new URL(site),
   title: 'Código do Seu Nome · Casa dos Números',
-  description: 'Descubra o código numerológico escondido no seu nome: veja as letras formarem um triângulo e receba sua primeira leitura gratuita.',
+  description: 'Descubra a numerologia do seu nome e da sua data de nascimento, e os bloqueios que eles podem estar criando na sua prosperidade. Primeira leitura gratuita.',
   openGraph: {
     title: 'Código do Seu Nome · Casa dos Números',
     description: 'Veja as letras do seu nome formarem um triângulo e receba sua primeira leitura numerológica gratuita.',

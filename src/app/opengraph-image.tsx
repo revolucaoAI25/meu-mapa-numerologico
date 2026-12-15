@@ -17,7 +17,7 @@ export default async function Og() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`data:image/png;base64,${selo.toString('base64')}`} width={110} height={110} alt="" />
           <div style={{ fontSize: 26, letterSpacing: 8, color: '#D9B678', marginTop: 30 }}>CÓDIGO DO SEU NOME</div>
-          <div style={{ fontSize: 68, lineHeight: 1.1, marginTop: 16 }}>Descubra o código numerológico escondido no seu nome</div>
+          <div style={{ fontSize: 68, lineHeight: 1.1, marginTop: 16 }}>Descubra a numerologia do seu nome e da sua data de nascimento</div>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginLeft: 50 }}>
           {[0, 1, 2, 3, 4, 5].map((l) => (

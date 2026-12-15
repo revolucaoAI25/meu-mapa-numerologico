@@ -339,10 +339,11 @@ function Abertura({ onEscolher }: { onEscolher: (a: Area) => void }) {
       </div>
       <p className="rotulo mt-6">Código do Seu Nome · teste gratuito</p>
       <h1 className="mt-3 font-serif text-[34px] leading-[1.06] text-marfim">
-        Descubra a <span className="ouro-texto italic">numerologia do seu nome</span>
+        Descubra a <span className="ouro-texto italic">numerologia do seu nome</span> e da sua{' '}
+        <span className="ouro-texto italic whitespace-nowrap">data de nascimento</span>
       </h1>
       <p className="mt-3 font-serif text-[20px] leading-snug text-marfim/90">
-        e os <span className="text-alerta">bloqueios</span> que ele pode estar criando na sua prosperidade.
+        e os <span className="text-alerta">bloqueios</span> que eles podem estar criando na sua prosperidade.
       </p>
       <div className="mx-auto mt-5 flex max-w-[340px] items-center justify-center gap-2 text-[12.5px] text-marfim/70">
         {['Seu nome', 'Sua data', 'Seus bloqueios'].map((t, i) => (
