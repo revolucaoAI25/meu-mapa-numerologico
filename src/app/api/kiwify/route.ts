@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from 'crypto';
 import { bumpDoProduto, enviarBump, enviarMapa, leituraDoPedido } from '@/lib/entrega';
 import { sendUtmifyOrder } from '@/lib/utmify';
+import { salvarPedido } from '@/lib/server/db';
 
 export const runtime = 'nodejs';
 
@@ -88,7 +89,29 @@ export async function POST(req: Request) {
       utms,
     });
   }
+  // Registro para o painel (/painel). Nunca bloqueia a entrega.
+  const tipo = bump ? bump.id : 'principal';
+  const utmsPedido: Obj = {};
+  for (const [k, v] of Object.entries(obj(o, 'TrackingParameters', 'tracking_parameters'))) if (v) utmsPedido[k] = v;
+  const valorCent = (() => {
+    const n = Number(str(comissoes, 'charge_amount', 'product_base_price'));
+    if (!Number.isFinite(n) || !n) return null;
+    return Number.isInteger(n) && n >= 100 ? n : Math.round(n * 100);
+  })();
+  const registro = {
+    pedido: pedido || `sem-id-${Date.now()}`,
+    tipo,
+    email,
+    nome: nome || null,
+    produto: nomeProduto || null,
+    valor_centavos: valorCent,
+    leitura: leituraDoPedido(utmsPedido) ?? null,
+    metodo: str(o, 'payment_method') || null,
+    utms: Object.keys(utmsPedido).length ? utmsPedido : null,
+  };
+
   if (estorno) {
+    await salvarPedido({ ...registro, status: status.includes('charge') || evento.includes('charge') ? 'chargeback' : 'reembolsado' }).catch(() => {});
     log(`estorno · Utmify: ${utmify === true ? 'enviado' : utmify}`);
     return Response.json({ ok: true, estorno: true });
   }
@@ -96,6 +119,7 @@ export async function POST(req: Request) {
   if (bump) {
     const r = await enviarBump({ e: email, n: nome, o: pedido, r: leituraDoPedido(obj(o, 'TrackingParameters', 'tracking_parameters')) }, bump.id, pedido ? `kiwify-bump-${pedido}` : undefined);
     log(`bump ${bump.id} · e-mail: ${r.ok ? 'enviado' : r.erro} · Utmify: ${utmify === true ? 'enviado' : utmify}`);
+    await salvarPedido({ ...registro, status: 'pago', email_ok: r.ok, email_erro: r.ok ? null : r.erro ?? null }).catch(() => {});
     // Material ainda não cadastrado não é motivo para a Kiwify reenviar o aviso: responde 200 e fica no log.
     return Response.json({ ok: r.ok, erro: r.erro, utmify: utmify === true });
   }
@@ -103,6 +127,7 @@ export async function POST(req: Request) {
   const leitura = leituraDoPedido(obj(o, 'TrackingParameters', 'tracking_parameters'));
   const r = await enviarMapa({ e: email, n: nome, o: pedido, r: leitura }, pedido ? `kiwify-${pedido}` : undefined);
   log(r.ok ? `mapa ${leitura ? 'com leitura' : 'sem leitura (pede nome e data no link)'} · e-mail enviado` : `mapa · ${r.erro}`);
+  await salvarPedido({ ...registro, status: 'pago', email_ok: r.ok, email_erro: r.ok ? null : r.erro ?? null }).catch(() => {});
   // 500 faz a Kiwify tentar de novo mais tarde se o envio falhar.
   return Response.json({ ok: r.ok, erro: r.erro }, { status: r.ok ? 200 : 500 });
 }

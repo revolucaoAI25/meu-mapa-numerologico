@@ -9,6 +9,7 @@ import { codificar, gen, AREAS, type Respostas } from '@/lib/quiz';
 import { brl, marca, preco } from '@/config/oferta';
 import { diagnosticar } from '@/lib/diagnostico';
 import { comLeitura, destinoCheckout, track } from '@/lib/tracking';
+import { etapa as etapaFunil } from '@/lib/funil';
 import type { Conta } from '@/lib/numerologia';
 import { Estrela, Faiscas, Mandala, Selo } from './Simbolos';
 import { CartaoEspecialista } from './Especialista';
@@ -374,6 +375,7 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
     const onScroll = () => {
       const pz = precoRef.current?.getBoundingClientRect();
       const vendoPreco = !!pz && pz.top < window.innerHeight && pz.bottom > 0;
+      if (vendoPreco) etapaFunil('preco');
       setSticky(window.scrollY > 500 && !vendoPreco);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -384,7 +386,10 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
   const ir = (e: 1 | 2) => {
     setEtapa(e);
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-    if (e === 2) track('ViewSolucao', {});
+    if (e === 2) {
+      track('ViewSolucao', {});
+      etapaFunil('solucao');
+    }
   };
   /** Cadeado: leva direto ao preço (abre a etapa 2 se preciso). */
   const irParaPreco = () => {
@@ -409,6 +414,7 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
       return;
     }
     track('InitiateCheckout', { content_name: marca.produto, value: preco.principal, currency: 'BRL' });
+    etapaFunil('checkout');
     window.location.href = comLeitura(destinoCheckout(base, e.currentTarget.href), codificar(r));
   };
   const href = base ? comLeitura(base, codificar(r)) : '#preco';

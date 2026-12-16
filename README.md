@@ -52,6 +52,14 @@ O botão de compra leva a leitura no link do checkout: `sck=cdn_NOME_ddmmaaaa-<g
 3. Página de obrigado: `https://SEU-DOMINIO/mapa-liberado-r7k2`.
 4. Webhook (Apps → Webhooks, todos os produtos, eventos compra aprovada, reembolso e chargeback): `https://SEU-DOMINIO/api/kiwify`. Copie o token para `KIWIFY_WEBHOOK_TOKEN`.
 
+## Painel (/painel)
+
+Senha em `ADMIN_PASSWORD`. Precisa do Supabase (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`) com `supabase/schema.sql` rodado uma vez no SQL Editor. Pode ser o mesmo projeto do ID Pet: as tabelas têm prefixo `cdn_`.
+
+- **Pedidos:** busca por e-mail ou nome, mostra todos os pedidos (principal e complementos), copia o link do mapa (já com os complementos pagos), reenvia o e-mail ou troca o e-mail e reenvia. Os pedidos são gravados pelo webhook da Kiwify a partir do momento em que o Supabase está ligado.
+- **Funil:** quantas pessoas chegaram a cada etapa do quiz, quantas saíram em cada uma, vendas, receita e taxa de cada complemento; filtra por período e por anúncio (utm_content). Cada aparelho conta uma vez por etapa.
+- **Gerar link:** link manual para quem comprou antes do painel existir.
+
 ## Antes de publicar
 
 - **Especialista:** Helena Duarte, com fotos em `public/img/especialista*.jpg`. Para trocar, use `NEXT_PUBLIC_ESPECIALISTA_NOME`, `NEXT_PUBLIC_ESPECIALISTA_FUNCAO` e `NEXT_PUBLIC_ESPECIALISTA_FOTO`, ou edite `src/config/oferta.ts`.

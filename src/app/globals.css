@@ -55,6 +55,7 @@
 
   /* Cartões */
   .vidro { @apply rounded-[26px] border border-ouro/20 bg-gradient-to-b from-white/[.07] to-white/[.025] backdrop-blur-md; box-shadow: 0 24px 60px -30px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .07); }
+  .cartao { @apply rounded-2xl border border-ouro/20 bg-ameixa/60 p-4; box-shadow: 0 18px 50px -20px rgba(10, 5, 15, .8); }
   .papel { @apply rounded-[26px] bg-marfim text-ameixa; box-shadow: 0 30px 70px -30px rgba(0, 0, 0, .85), 0 0 0 1px rgba(217, 182, 120, .5); }
   .papel .texto { @apply text-ameixa/80; }
 

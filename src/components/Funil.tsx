@@ -15,6 +15,7 @@ const PERGUNTA_FINAL: Record<Area, string> = {
 };
 import { arquetipo, DOM, TRAVA } from '@/lib/diagnostico';
 import { trackCustom } from '@/lib/tracking';
+import { etapa as etapaFunil, ETAPAS_FUNIL } from '@/lib/funil';
 import { especialista, famosos, prints } from '@/config/oferta';
 import { ContaAnimada, NomeVogais, Triangulo } from './Contas';
 import { Estrela, IconeArea, Marca, Selo } from './Simbolos';
@@ -52,6 +53,7 @@ export function Funil() {
 
   // Retoma o resultado no mesmo aparelho (ex.: voltou do checkout)
   useEffect(() => {
+    etapaFunil('abertura');
     try {
       const salvo = JSON.parse(localStorage.getItem(CHAVE) || 'null');
       if (salvo?.r && salvo?.tela === 'resultado' && completo(salvo.r)) {
@@ -82,6 +84,7 @@ export function Funil() {
         setSaindo(false);
         window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
         trackCustom('QuizEtapa', { etapa: ORDEM.indexOf(prox), tela: prox });
+        if (ETAPAS_FUNIL.some(([k]) => k === prox)) etapaFunil(prox as never);
       }, 330);
     },
     [tela],
