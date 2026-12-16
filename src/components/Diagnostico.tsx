@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { AlertTriangle, ArrowRight, Lock } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Clock, Eye, Lock, Repeat, Share2, Weight } from 'lucide-react';
 import { AREAS, CENAS, gen, type Respostas } from '@/lib/quiz';
 import { diagnosticar, diasParaAno, type Bloqueio, type Momento } from '@/lib/diagnostico';
 import { ANOS } from '@/lib/numeros';
@@ -187,6 +187,17 @@ function MomentoVida({ mo }: { mo: Momento }) {
   );
 }
 
+/** Destaca a primeira ideia da frase (até ":" ou o primeiro ponto) e deixa o resto mais leve. */
+function Destaque({ t, claro }: { t: string; claro?: boolean }) {
+  const m = /^(.+?[:.])\s+(.+)$/.exec(t);
+  if (!m) return <span className={claro ? 'text-marfim' : 'text-ameixa'}>{t}</span>;
+  return (
+    <>
+      <b className="font-semibold text-marfim">{m[1]}</b> <span className="text-marfim/70">{m[2]}</span>
+    </>
+  );
+}
+
 export function Diagnostico({ r, onSeguir, onDestravar }: { r: Respostas; onSeguir: () => void; onDestravar?: () => void }) {
   const d = useMemo(() => diagnosticar(r), [r]);
   const g = r.genero;
@@ -280,40 +291,45 @@ export function Diagnostico({ r, onSeguir, onDestravar }: { r: Respostas; onSegu
         </div>
       </Revela>
 
-      {/* Custo */}
+      {/* Custo: efeito dominó */}
       <Revela className="mt-6">
         <div className="relative overflow-hidden rounded-[26px] border border-alerta-vivo/40 bg-alerta-fundo px-5 py-6">
           <p className="text-[10px] font-bold uppercase tracking-[.22em] text-alerta">O que isso já está custando</p>
-          <p className="mt-3 font-serif text-[19px] italic leading-snug text-marfim/90">“{gen(cena.texto, g)}”</p>
-          <div className="mt-4 border-l-[3px] border-alerta-vivo pl-4">
-            <p className="text-[10px] font-bold uppercase tracking-[.18em] text-alerta">O que está por trás disso</p>
-            <p className="mt-1 text-[15.5px] leading-snug text-marfim">{d.fundo}</p>
-          </div>
-          <div className="mt-4 grid grid-cols-2 gap-2.5">
+          <p className="mt-3 font-serif text-[21px] italic leading-snug text-marfim">“{gen(cena.texto, g)}”</p>
+          <div className="mt-3 flex flex-wrap gap-2">
             {d.tempo && (
-              <div className="rounded-2xl bg-white/[.05] px-3 py-3">
-                <p className="text-[9.5px] font-bold uppercase tracking-[.16em] text-alerta">Há quanto tempo</p>
-                <p className="mt-1 font-serif text-[16px] leading-tight text-marfim">{d.tempo}</p>
-              </div>
+              <span className="flex items-center gap-1.5 rounded-full border border-alerta-vivo/40 bg-black/20 px-3 py-1.5 text-[13px] text-marfim">
+                <Clock size={14} className="text-alerta" /> {d.tempo}
+              </span>
             )}
-            <div className={`rounded-2xl bg-white/[.05] px-3 py-3 ${d.tempo ? '' : 'col-span-2'}`}>
-              <p className="text-[9.5px] font-bold uppercase tracking-[.16em] text-alerta">O que mais pesa</p>
-              <p className="mt-1 font-serif text-[16px] leading-tight text-marfim">{d.pesa}</p>
-            </div>
+            <span className="flex items-center gap-1.5 rounded-full border border-alerta-vivo/40 bg-black/20 px-3 py-1.5 text-[13px] text-marfim">
+              <Weight size={14} className="text-alerta" /> {d.pesa}
+            </span>
           </div>
-          <div className="mt-4 rounded-2xl bg-white/[.05] px-4 py-3">
-            <p className="text-[10px] font-bold uppercase tracking-[.18em] text-alerta">E não fica só em {area}</p>
-            <p className="mt-1 text-[15px] leading-snug text-marfim">{d.efeito}</p>
-          </div>
-          <p className="mt-4 text-[15px] leading-snug text-marfim/80">
-            Não é falta de esforço. Na numerologia, bloqueio que não é trabalhado <b className="text-marfim">volta em forma de padrão</b>, em {area} e no resto da vida.
-          </p>
-          <div className="mt-4 rounded-2xl border border-alerta-vivo/40 bg-black/20 px-4 py-4">
-            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-alerta">Se nada mudar</p>
-            <ul className="mt-2.5 space-y-2">
+          <ol className="relative mt-6 space-y-5 pl-11">
+            <span className="absolute bottom-3 left-[15px] top-3 w-[2px] bg-gradient-to-b from-alerta-vivo/80 via-alerta-vivo/50 to-alerta-vivo" />
+            {[
+              { ic: Eye, rot: 'O que está por trás', t: d.fundo },
+              { ic: Share2, rot: `E não fica só em ${area}`, t: d.efeito },
+              { ic: Repeat, rot: 'Por que não passa sozinho', t: `Não é falta de esforço: na numerologia, bloqueio que não é trabalhado volta em forma de padrão.` },
+            ].map(({ ic: Ic, rot, t }) => (
+              <li key={rot} className="relative">
+                <span className="absolute -left-11 flex h-8 w-8 items-center justify-center rounded-full border border-alerta-vivo/70 bg-alerta-escuro text-white shadow-[0_0_12px_rgba(255,77,99,.45)]">
+                  <Ic size={15} />
+                </span>
+                <p className="text-[10.5px] font-bold uppercase tracking-[.18em] text-alerta">{rot}</p>
+                <p className="mt-1 text-[15.5px] leading-snug"><Destaque t={t} claro /></p>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-6 rounded-2xl border border-alerta-vivo/50 bg-black/25 px-4 py-4">
+            <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[.2em] text-alerta">
+              <AlertTriangle size={13} /> Se nada mudar
+            </p>
+            <ul className="mt-3 space-y-2.5">
               {d.futuro.map((t) => (
-                <li key={t} className="flex gap-2.5 text-[15px] leading-snug text-marfim">
-                  <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-alerta-vivo shadow-[0_0_8px_rgba(255,77,99,.9)]" />
+                <li key={t} className="flex gap-2.5 text-[15.5px] leading-snug text-marfim">
+                  <span className="mt-[7px] h-2 w-2 shrink-0 rounded-full bg-alerta-vivo shadow-[0_0_8px_rgba(255,77,99,.9)]" />
                   {t}
                 </li>
               ))}
@@ -364,7 +380,8 @@ export function Diagnostico({ r, onSeguir, onDestravar }: { r: Respostas; onSegu
           <p className="mt-3 font-serif text-[20px] leading-snug text-ameixa">
             {d.primeiro}, você tem o dom de <b>{d.dom.charAt(0).toLowerCase() + d.dom.slice(1)}</b>. O que trava a sua prosperidade não é falta de esforço: é <span className="text-alerta-escuro">{lista}</span>.
           </p>
-          <p className="mt-3 text-[15px] leading-snug text-ameixa/75">{d.persona.dor} Enquanto esses pontos não forem trabalhados, o padrão continua: mais esforço, o mesmo resultado.</p>
+          <p className="mt-3 text-[15px] leading-snug text-ameixa/75">{d.persona.dor}</p>
+          <p className="mt-3 border-t border-ameixa/15 pt-3 text-[15px] font-bold text-alerta-escuro">Sem destravar, o padrão continua: mais esforço, o mesmo resultado.</p>
         </div>
       </Revela>
 

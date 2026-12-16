@@ -4,6 +4,11 @@ import Image from 'next/image';
 import { especialista, marca } from '@/config/oferta';
 import { Selo } from './Simbolos';
 
+/** **negrito** simples na bio. */
+const Md = ({ t }: { t: string }) => (
+  <>{t.split(/(\*\*[^*]+\*\*)/g).map((p, i) => (p.startsWith('**') ? <b key={i} className="font-semibold text-marfim">{p.slice(2, -2)}</b> : p))}</>
+);
+
 export function Retrato({ className = '' }: { className?: string }) {
   return especialista.foto ? (
     <span className={`relative block overflow-hidden rounded-full ring-2 ring-ouro/70 ${className}`}>
@@ -33,7 +38,7 @@ export function CartaoEspecialista({ compacto = false }: { compacto?: boolean })
           <div className="mt-5 space-y-3 text-left">
             {especialista.bio.map((t, i) => (
               <div key={i}>
-                <p className="text-[15px] leading-[1.6] text-marfim/80">{t}</p>
+                <p className="text-[15px] leading-[1.6] text-marfim/75"><Md t={t} /></p>
                 {i === 1 && (
                   <figure className="mt-4 overflow-hidden rounded-2xl ring-1 ring-ouro/25">
                     <Image src={especialista.trabalhando} alt={`${especialista.nome} montando um mapa numerológico`} width={1200} height={896} sizes="(max-width: 480px) 90vw, 400px" className="h-auto w-full" />

@@ -449,33 +449,33 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
     {
       titulo: 'O seu mapa completo',
       itens: [
-        `Os seus ${d.bloqueios.length} bloqueios explicados: de onde vem cada um, como aparece em ${area} e a chave para destravar`,
-        'Os 5 números do seu mapa (Caminho, Expressão, Motivação, Personalidade e Ano Pessoal), com a conta de cada um',
-        'O triângulo do seu nome completo, linha por linha, com as sequências que se repetem',
-        'A leitura integrada: o que os seus números dizem juntos sobre dinheiro, trabalho, projetos e convivência',
-        `O seu Nome Ideal: a forma do seu próprio nome que vibra no ${ni.alvo} (${ni.alvoTema.toLowerCase()}), os ajustes de grafia e onde usar`,
-        `Um plano para ${area}, a área que você escolheu, com a sua primeira chave`,
+        `**Os seus ${d.bloqueios.length} bloqueios explicados:** de onde vem cada um, como aparece em ${area} e a chave para destravar`,
+        '**Os 5 números do seu mapa**, com a conta de cada um: Caminho, Expressão, Motivação, Personalidade e Ano Pessoal',
+        '**O triângulo do seu nome completo**, linha por linha, com as sequências que se repetem',
+        '**A leitura integrada:** o que os seus números dizem juntos sobre dinheiro, trabalho e convivência',
+        `**O seu Nome Ideal:** a forma do seu próprio nome que vibra no ${ni.alvo}, os ajustes de grafia e onde usar`,
+        `**Um plano para ${area}**, a área que você escolheu, com a sua primeira chave`,
       ],
     },
     {
       titulo: 'Ritual das 7 Chaves',
       tag: 'Bônus 1',
-      itens: ['7 práticas de 5 minutos, uma por dia, cada uma ligada a um número do seu mapa', 'No 7º dia, você volta à situação que marcou no quiz e registra o que mudou'],
+      itens: ['**7 práticas de 5 minutos**, uma por dia, cada uma ligada a um número do seu mapa', '**No 7º dia**, você volta à situação que marcou no quiz e registra o que mudou'],
     },
     {
       titulo: `Bússola ${mc.anoRef}`,
       tag: 'Bônus 2',
       itens: [
-        `O seu Ano Pessoal ${mc.anoRef} (${d.ano.n} · ${d.ano.tema}) e o que ele pede de você`,
-        ...(viradas.length ? [`Os seus 3 meses de virada: ${viradas.map((v) => `${v.mes} (${v.titulo.replace('Mês de ', '')})`).join(', ')}`] : []),
-        `O que pode travar o seu ${mc.anoRef} e por qual bloqueio começar em janeiro`,
-        '3 perguntas para os primeiros 30 dias e espaço para a sua prioridade do ano',
+        `**O seu Ano Pessoal ${mc.anoRef}** (${d.ano.n} · ${d.ano.tema}) e o que ele pede de você`,
+        ...(viradas.length ? [`**Os seus 3 meses de virada:** ${viradas.map((v) => `${v.mes} (${v.titulo.replace('Mês de ', '')})`).join(', ')}`] : []),
+        `**O que pode travar o seu ${mc.anoRef}** e por qual bloqueio começar em janeiro`,
+        '**3 perguntas para os primeiros 30 dias** e espaço para a sua prioridade do ano',
       ],
     },
     {
       titulo: 'Carta do Meu Nome',
       tag: 'Bônus 3',
-      itens: ['O seu número, o seu potencial e a sua pergunta pessoal num cartão para salvar no celular'],
+      itens: ['**O seu número, o seu potencial e a sua pergunta pessoal** num cartão para salvar no celular'],
     },
   ];
 
@@ -527,9 +527,8 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
                 </Fragment>
               ))}
             </div>
-            <p className="mt-5 text-[15.5px] leading-snug text-marfim/85">
-              <Md t={`Tudo o que você tentou mexe na primeira linha. O ${marca.produto} vai direto na última: mostra a origem de cada um dos seus ${d.bloqueios.length} bloqueios e a chave certa para ela. **É por isso que ele resolve onde o resto não resolveu.**`} />
-            </p>
+            <p className="mt-5 text-[15px] leading-snug text-marfim/75">O que você tentou mexe na primeira linha. O mapa vai direto na última: <b className="text-marfim">a origem de cada um dos seus {d.bloqueios.length} bloqueios, com a chave de cada um.</b></p>
+              <p className="mt-3 text-center font-serif text-[20px] leading-snug text-ouro-claro">Por isso ele resolve onde o resto não resolveu.</p>
           </div>
         </Revela>
       )}
@@ -636,7 +635,8 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
           <h3 className="mt-3 font-serif text-[24px] leading-tight text-marfim">
             {d.primeiro}, o número ideal para o seu nome é o <span className="ouro-texto">{ni.alvo}</span>.
           </h3>
-          <p className="mt-2 text-[14.5px] leading-snug text-marfim/75">{ni.alvoTema}. {ni.porque.split('. ')[0]}.</p>
+          <span className="mt-3 inline-block rounded-full border border-ouro/50 bg-ouro/10 px-3 py-1 text-[12px] font-bold uppercase tracking-[.16em] text-ouro-claro">{ni.alvoTema}</span>
+          <p className="mt-2 text-[14.5px] leading-snug text-marfim/75">{ni.porque.split('. ')[0]}.</p>
           <div className={`mt-5 flex items-center gap-3 rounded-2xl border px-4 py-3 text-left ${ni.atual.base === ni.alvo ? 'border-ouro/40 bg-ouro/10' : 'border-alerta-vivo/45 bg-alerta-fundo'}`}>
             <div className="min-w-0 flex-1">
               <p className={`text-[10.5px] font-bold uppercase tracking-[.18em] ${ni.atual.base === ni.alvo ? 'text-ouro' : 'text-alerta-vivo'}`}>Como você se apresenta hoje</p>
@@ -686,9 +686,9 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
                 </div>
                 <ul className="mt-3 space-y-2 text-[14px] leading-snug text-marfim/85">
                   {g.itens.map((t) => (
-                    <li key={t} className="flex gap-2.5">
+                    <li key={t} className="flex gap-2.5 text-marfim/70 [&_b]:font-semibold [&_b]:text-marfim">
                       <Check size={16} className="mt-0.5 shrink-0 text-ouro" />
-                      {t}
+                      <span><Md t={t} /></span>
                     </li>
                   ))}
                 </ul>

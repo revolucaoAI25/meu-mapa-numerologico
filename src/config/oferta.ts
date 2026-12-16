@@ -24,9 +24,9 @@ export const especialista = {
   trabalhando: '/img/especialista-trabalhando.jpg',
   chamada: 'Bloqueio de nome não é sentença. É um padrão. E padrão se trabalha.',
   bio: [
-    'Helena chegou à numerologia procurando entender por que tanto esforço não virava resultado na própria vida: trabalhava muito, ganhava pouco e via tudo escapar.',
-    'No próprio nome encontrou a resposta. Faltavam números, e um padrão se repetia no triângulo. Quando entendeu o que cada bloqueio pedia, começou a trabalhar um por um.',
-    'Hoje ela conduz as leituras da Casa dos Números para mostrar a cada pessoa o que trava o próprio nome e o caminho para destravar.',
+    'Helena chegou à numerologia procurando entender **por que tanto esforço não virava resultado** na própria vida: trabalhava muito, ganhava pouco e via tudo escapar.',
+    '**No próprio nome encontrou a resposta.** Faltavam números, e um padrão se repetia no triângulo. Quando entendeu o que cada bloqueio pedia, começou a trabalhar um por um.',
+    'Hoje ela conduz as leituras da Casa dos Números para mostrar a cada pessoa **o que trava o próprio nome e o caminho para destravar.**',
   ],
   selos: ['Numerologia pitagórica', 'Leitura de nome e data', 'Criadora do Ritual das 7 Chaves'],
 };
