@@ -9,7 +9,9 @@ export async function rest<T = unknown>(path: string, init: RequestInit & { pref
   const url = (process.env.SUPABASE_URL || '').replace(/\/$/, '');
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
   if (!url || !key) return { ok: false, data: null, erro: 'Supabase não configurado' };
-  const headers: Record<string, string> = { apikey: key, authorization: `Bearer ${key}`, 'content-type': 'application/json' };
+  // Aceita a chave nova (sb_secret_…, vai só no apikey) e a antiga service_role (JWT, vai também no Authorization).
+  const headers: Record<string, string> = { apikey: key, 'content-type': 'application/json' };
+  if (key.startsWith('eyJ')) headers.authorization = `Bearer ${key}`;
   if (init.prefer) headers.prefer = init.prefer;
   try {
     const r = await fetch(`${url}/rest/v1/${path}`, { ...init, headers: { ...headers, ...(init.headers as Record<string, string>) }, cache: 'no-store' });
