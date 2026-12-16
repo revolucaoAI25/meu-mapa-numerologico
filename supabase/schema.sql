@@ -2,7 +2,7 @@
 -- Pedidos vindos do webhook da Kiwify (principal e complementos).
 create table if not exists cdn_pedidos (
   pedido text not null,
-  tipo text not null,                 -- 'principal' | 'nome-de-uso' | 'calendario' | 'dias-de-ouro'
+  tipo text not null,                 -- 'principal' | 'compatibilidade' | 'calendario' | 'dias-de-ouro'
   email text not null,
   nome text,
   produto text,
