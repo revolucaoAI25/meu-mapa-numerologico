@@ -6,8 +6,8 @@ export const runtime = 'nodejs';
 export async function GET(req: Request) {
   const { r, bumps } = respostasDaUrl(new URL(req.url));
   if (!r) return new Response('Leitura não encontrada. Abra o mapa pelo link do e-mail.', { status: 404 });
-  const uso = (new URL(req.url).searchParams.get('uso') || '').slice(0, 80);
-  const pdf = await pdfDoMapa(r, bumps, { uso });
+  const par = (new URL(req.url).searchParams.get('par') || '').slice(0, 120);
+  const pdf = await pdfDoMapa(r, bumps, { par });
   return new Response(new Uint8Array(pdf), {
     headers: {
       'content-type': 'application/pdf',

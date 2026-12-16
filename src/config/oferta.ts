@@ -35,7 +35,7 @@ export const preco = {
   principal: 19.9,
   de: 97,
   bumps: [
-    { id: 'nome-de-uso', nome: 'Meu Nome de Uso', preco: 9.9, desc: 'Teste qualquer nome antes de usar (apelido, nome profissional, de casada ou do seu negócio) e veja o ajuste na escrita que leva ao seu número ideal.' },
+    { id: 'compatibilidade', nome: 'Meu Mapa de Compatibilidade', preco: 9.9, desc: 'Coloque o nome e a data de quem importa (amor, família, sócio ou amizade) e veja a sintonia de vocês, onde se completam, o bloqueio que travam juntos e o que fazer.' },
     { id: 'calendario', nome: 'Meu Calendário Numerológico 2027', preco: 7.9, desc: 'O seu 2027 mês a mês: o Mês Pessoal de cada mês, o foco, o que fazer, o que evitar e o que fazer com o dinheiro.' },
     { id: 'dias-de-ouro', nome: 'Meus Dias de Ouro 2027', preco: 9.9, desc: 'Os 365 dias de 2027 calculados pela sua data: os dias certos para cobrar, negociar e vender, para começar, para organizar as contas e para quitar dívidas.' },
   ],

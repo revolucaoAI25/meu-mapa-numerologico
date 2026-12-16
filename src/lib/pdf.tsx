@@ -2,7 +2,8 @@
 import path from 'path';
 import type { ReactNode } from 'react';
 import { type Styles, Document, Font, Page, Path, Circle, Line, Svg, Text, View, StyleSheet, renderToBuffer } from '@react-pdf/renderer';
-import { ajustesPara, mapaCompleto, nomeDeUso, nomeIdeal } from '@/lib/leitura';
+import { mapaCompleto, nomeIdeal } from '@/lib/leitura';
+import { compatibilidade, decodificarPar, TIPOS } from '@/lib/compatibilidade';
 import { sequencias, triangulo, TABELA, type Conta } from '@/lib/numerologia';
 import { num } from '@/lib/numeros';
 import { gen, type Respostas } from '@/lib/quiz';
@@ -266,7 +267,7 @@ const LEGENDA: { cat: CategoriaDia; n: number }[] = [
 ];
 const SEMANA = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 
-export type OpcoesPdf = { uso?: string };
+export type OpcoesPdf = { par?: string };
 
 export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPdf = {}): Promise<Buffer> {
   // As fontes da marca não têm a seta →: no PDF ela vira ›.
@@ -281,13 +282,13 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPd
   const nome = mc.primeiro;
   const temCal = bumps.includes('calendario');
   const temDias = bumps.includes('dias-de-ouro');
-  const temUso = bumps.includes('nome-de-uso');
+  const temCompat = bumps.includes('compatibilidade');
+  const parDec = temCompat ? decodificarPar(op.par) : null;
+  const comp = parDec ? compatibilidade({ nome: r.nome, data: { dia: r.dia, mes: r.mes, ano: r.ano } }, parDec.pessoa, parDec.tipo, mc.anoRef) : null;
   const cal = calendarioDetalhado(mc.data, mc.anoRef);
   const dias = diasDoAno(mc.data, mc.anoRef);
   const rd = resumoDias(dias);
-  const usoLinhas = temUso && op.uso && op.uso.trim().length > 1 ? nomeDeUso(r.nome, op.uso, r.genero) : null;
   const ni = nomeIdeal(r);
-  const usoAjustes = usoLinhas && op.uso ? ajustesPara(op.uso, ni.alvo) : [];
   const viradasMes = new Map(mc.bussola.viradas.map((v) => [v.mes, v.titulo]));
 
   const fichas = [
@@ -322,7 +323,7 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPd
   ];
   if (temCal) sumario.push(['+', `Meu Calendário Numerológico ${mc.anoRef}`, 'o seu ano mês a mês']);
   if (temDias) sumario.push(['+', `Meus Dias de Ouro ${mc.anoRef}`, 'os 365 dias do seu ano']);
-  if (temUso) sumario.push(['+', 'Meu Nome de Uso', 'nascimento × nome que você usa']);
+  if (temCompat) sumario.push(['+', 'Meu Mapa de Compatibilidade', comp ? `${comp.a.primeiro} e ${comp.b.primeiro}` : 'o seu mapa cruzado com o de outra pessoa']);
 
   const doc = (
     <Document title={`${marca.produto} · ${mc.nome}`} author={marca.nome}>
@@ -1176,63 +1177,101 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPd
           </Page>
         ))}
 
-      {/* ============ COMPLEMENTO: Nome de Uso ============ */}
-      {temUso && (
+      {/* ============ COMPLEMENTO: Mapa de Compatibilidade ============ */}
+      {temCompat && (
         <Page size="A4" style={s.pagina}>
-          <Cabeca rotulo="Complemento" titulo="Meu Nome de Uso" sub={`Teste qualquer nome antes de usar e veja se ele vibra no ${ni.alvo}, o seu número ideal.`} />
-          {usoLinhas ? (
+          <Cabeca rotulo="Complemento" titulo="Meu Mapa de Compatibilidade" sub="O seu mapa cruzado com o de quem importa." />
+          {comp ? (
             <>
-              <View style={{ flexDirection: 'row', marginTop: 10 }}>
-                <View style={{ flex: 1, backgroundColor: K.lilas, borderRadius: 10, padding: 9 }}>
-                  <Text style={s.rotulo}>Nome de nascimento</Text>
-                  <Text style={{ fontFamily: 'Serif', fontSize: 13 }}>{mc.nome}</Text>
+              <View wrap={false} style={{ marginTop: 10, backgroundColor: K.ameixa, borderRadius: 12, padding: 12, flexDirection: 'row', alignItems: 'center' }}>
+                <View style={{ alignItems: 'center', width: 70 }}>
+                  <Numero n={comp.a.caminho} size={40} claro />
+                  <Text style={{ color: K.marfim, fontSize: 9, marginTop: 3 }}>{comp.a.primeiro}</Text>
                 </View>
-                <View style={{ flex: 1, marginLeft: 6, backgroundColor: K.areia, borderRadius: 10, padding: 9 }}>
-                  <Text style={s.rotulo}>Nome de uso</Text>
-                  <Text style={{ fontFamily: 'Serif', fontSize: 13 }}>{op.uso}</Text>
+                <Text style={{ color: K.ouro, fontSize: 18, marginHorizontal: 4 }}>&amp;</Text>
+                <View style={{ alignItems: 'center', width: 70 }}>
+                  <Numero n={comp.b.caminho} size={40} claro />
+                  <Text style={{ color: K.marfim, fontSize: 9, marginTop: 3 }}>{comp.b.primeiro}</Text>
+                </View>
+                <View style={{ flex: 1, marginLeft: 10 }}>
+                  <Text style={{ color: K.ouro, fontSize: 7.5, fontWeight: 700, letterSpacing: 1.6 }}>{TIPOS[comp.tipo].rotulo.toUpperCase()} · SINTONIA</Text>
+                  <Text style={{ color: K.marfim, fontFamily: 'Serif', fontSize: 22, lineHeight: 1.1 }}>{comp.sintonia}%</Text>
+                  <View style={{ height: 6, backgroundColor: '#4a3b56', borderRadius: 3, marginTop: 3 }}>
+                    <View style={{ height: 6, width: `${comp.sintonia}%`, backgroundColor: K.ouro, borderRadius: 3 }} />
+                  </View>
+                  <Text style={{ color: K.ouroClaro, fontSize: 9, marginTop: 3 }}>{comp.sintoniaRotulo}</Text>
                 </View>
               </View>
-              {usoLinhas.map((l) => (
-                <View key={l.rotulo} wrap={false} style={{ marginTop: 9, borderRadius: 10, borderWidth: 0.7, borderColor: K.linha, backgroundColor: K.papel, padding: 9 }}>
+              <View wrap={false} style={{ marginTop: 8, flexDirection: 'row', alignItems: 'center' }}>
+                <Numero n={comp.relacao.n} size={34} />
+                <View style={{ flex: 1, marginLeft: 8 }}>
+                  <Text style={{ fontFamily: 'Serif', fontSize: 13 }}>{comp.relacao.nome}</Text>
+                  <Text style={{ fontSize: 8.5, color: K.uva }}>Número da relação: {comp.a.caminho} + {comp.b.caminho}, os dois Caminhos de Vida</Text>
+                </View>
+              </View>
+              <Text style={{ marginTop: 5 }}>{comp.relacao.texto}</Text>
+              <View style={{ flexDirection: 'row', marginTop: 6 }}>
+                <Cartao titulo="O risco desta relação" cor="alerta" style={{ flex: 1 }}><Text>{comp.relacao.risco.charAt(0).toUpperCase() + comp.relacao.risco.slice(1)}.</Text></Cartao>
+                <Cartao titulo="Juntos no dinheiro" cor="areia" style={{ flex: 1, marginLeft: 6 }}><Text>O dinheiro de vocês {comp.relacao.dinheiro}.</Text></Cartao>
+              </View>
+              <Text style={s.h2}>Onde vocês se encontram</Text>
+              {comp.encontros.map((e) => (
+                <View key={e.posicao} wrap={false} style={{ marginTop: 5, borderRadius: 9, borderWidth: 0.8, borderColor: e.tipo === 'desafio' ? K.alertaBorda : e.tipo === 'harmonia' ? '#9CC7AE' : K.ouro, backgroundColor: K.papel, padding: 8 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                    <Text style={{ fontFamily: 'Serif', fontSize: 13, flex: 1 }}>{l.rotulo}</Text>
-                    <Numero n={l.nascimento.numero} size={28} />
-                    <Text style={{ marginHorizontal: 6, color: K.uva }}>›</Text>
-                    <Numero n={l.uso.numero} size={28} claro />
+                    <Text style={{ fontSize: 7.5, fontWeight: 700, letterSpacing: 1.4, color: K.uva, flex: 1 }}>{e.posicao.toUpperCase()} · {e.a} × {e.b}</Text>
+                    <Text style={{ fontSize: 7.5, fontWeight: 700, color: e.tipo === 'desafio' ? K.alerta : e.tipo === 'harmonia' ? K.verde : K.ouroEsc }}>{{ espelho: 'ESPELHO', harmonia: 'HARMONIA', desafio: 'DESAFIO' }[e.tipo]}</Text>
                   </View>
-                  <Text style={{ marginTop: 4 }}>{l.texto.replace(/→/g, '›')}</Text>
+                  <Text style={{ fontFamily: 'Serif', fontSize: 11.5, marginTop: 2 }}>{e.titulo}</Text>
+                  <Text style={{ marginTop: 2 }}>{e.texto}</Text>
                 </View>
               ))}
-              {usoAjustes.length > 0 && (
-                <Cartao titulo={`Ajustes que levam este nome ao ${ni.alvo}`} cor="areia" style={{ marginTop: 9 }}>
-                  {usoAjustes.map((a) => (
-                    <Text key={a.para}><Text style={{ fontWeight: 700 }}>{a.para}</Text> ({a.numero}) · {a.como}</Text>
-                  ))}
-                </Cartao>
-              )}
+              <Rodape nome={nome} />
             </>
           ) : (
-            <Cartao titulo="Faça a sua comparação" cor="lilas" style={{ marginTop: 10 }}>
-              <Text>Abra o seu mapa online, vá até “Meu Nome de Uso” e digite qualquer nome que queira testar (apelido, profissional, de casada ou do seu negócio). A comparação e os ajustes aparecem na hora e você pode baixar este capítulo já preenchido.</Text>
+            <>
+              <Cartao titulo="Faça a sua compatibilidade" cor="lilas" style={{ marginTop: 10 }}>
+                <Text>Abra o seu mapa online, vá até “Meu Mapa de Compatibilidade”, escolha quem é a pessoa para você (amor, família, trabalho ou amizade) e coloque o nome completo e a data de nascimento dela. O resultado aparece na hora e você pode baixar o seu PDF já com a compatibilidade preenchida. Dá para comparar com quantas pessoas quiser.</Text>
+              </Cartao>
+              <Rodape nome={nome} />
+            </>
+          )}
+        </Page>
+      )}
+      {temCompat && comp && (
+        <Page size="A4" style={s.pagina}>
+          <Cabeca rotulo="Compatibilidade" titulo={`${comp.a.primeiro} e ${comp.b.primeiro}`} sub="Trocas, bloqueios e o que fazer juntos." />
+          {(comp.bTrazParaA.length > 0 || comp.aTrazParaB.length > 0) && <Text style={s.h2}>O que um traz para o outro</Text>}
+          {comp.bTrazParaA.map((x) => (
+            <View key={`b${x.n}`} wrap={false} style={{ flexDirection: 'row', marginTop: 5, alignItems: 'flex-start' }}>
+              <Numero n={x.n} size={24} claro />
+              <Text style={{ flex: 1, marginLeft: 7 }}><Text style={{ fontWeight: 700 }}>{comp.b.primeiro} tem o {x.n} que falta no seu nome</Text> ({x.titulo}). {x.texto.replace('essa pessoa', comp.b.primeiro)}</Text>
+            </View>
+          ))}
+          {comp.aTrazParaB.map((x) => (
+            <View key={`a${x.n}`} wrap={false} style={{ flexDirection: 'row', marginTop: 5, alignItems: 'flex-start' }}>
+              <Numero n={x.n} size={24} />
+              <Text style={{ flex: 1, marginLeft: 7 }}><Text style={{ fontWeight: 700 }}>Você tem o {x.n} que falta em {comp.b.primeiro}</Text> ({x.titulo}). {x.texto.replace('essa pessoa', comp.b.primeiro)}</Text>
+            </View>
+          ))}
+          {comp.emComum.length > 0 && (
+            <Cartao titulo="Bloqueio em comum" cor="alerta" style={{ marginTop: 9 }}>
+              {comp.emComum.map((x) => (
+                <Text key={x.n} style={{ marginTop: 2 }}><Text style={{ fontWeight: 700 }}>Falta o {x.n} nos dois nomes ({x.titulo}).</Text> {x.texto}</Text>
+              ))}
             </Cartao>
           )}
-          <Text style={s.h2}>Tabela para fazer a conta à mão</Text>
-          <View style={{ flexDirection: 'row', marginTop: 4 }}>
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
-              <View key={n} style={{ flex: 1, marginHorizontal: 1.5, backgroundColor: K.lilas, borderRadius: 7, padding: 4, alignItems: 'center' }}>
-                <Text style={{ fontFamily: 'Serif', fontSize: 15, lineHeight: 1, color: K.ouroEsc }}>{n}</Text>
-                <Text style={{ fontSize: 8.5, fontWeight: 700, marginTop: 3 }}>
-                  {Object.entries(TABELA)
-                    .filter(([, v]) => v === n)
-                    .map(([l]) => l)
-                    .join(' ')}
-                </Text>
-              </View>
-            ))}
-          </View>
-          <Text style={{ fontSize: 9, color: K.uva, marginTop: 6 }}>Some o valor de todas as letras (Expressão), só das vogais A E I O U (Motivação) e só das consoantes (Personalidade). Reduza cada total somando os algarismos até chegar a 1–9, mantendo 11, 22 e 33.</Text>
-          <Text style={s.h2}>Para refletir</Text>
-          {['Em que situações eu uso cada um dos meus nomes?', 'Com qual deles eu me sinto mais eu?', 'O nome de uso traz algum dos números que faltam no meu nome de nascimento?'].map((q) => (
+          <Cartao titulo={`${comp.ano.ref} de vocês · ${comp.a.primeiro}: Ano ${comp.a.ano} · ${comp.b.primeiro}: Ano ${comp.b.ano}`} cor="lilas" style={{ marginTop: 9 }}>
+            <Text>{comp.ano.texto}</Text>
+          </Cartao>
+          <Text style={s.h2}>Para fortalecer esta relação</Text>
+          {comp.praticas.map((p, i) => (
+            <View key={i} wrap={false} style={{ flexDirection: 'row', marginTop: 5 }}>
+              <Text style={{ width: 16, fontFamily: 'Serif', fontSize: 12, color: K.ouroEsc }}>{i + 1}</Text>
+              <Text style={{ flex: 1 }}>{p}</Text>
+            </View>
+          ))}
+          <Text style={s.h2}>Para conversar juntos</Text>
+          {['O que cada um de nós mais precisa do outro hoje?', 'Em que assunto a gente sempre trava?', 'Qual plano nós queremos realizar juntos em 2027?'].map((q) => (
             <View key={q} wrap={false} style={{ marginTop: 5 }}>
               <Text style={{ fontFamily: 'Serif', fontStyle: 'italic', fontSize: 11 }}>{q}</Text>
               <Linhas n={1} alto={16} />

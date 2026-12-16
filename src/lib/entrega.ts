@@ -14,7 +14,7 @@ export const BUMP_IDS = preco.bumps.map((b) => b.id);
 /** Reconhece o complemento pelo nome do produto na Kiwify (o produto do bump precisa ter esse nome). */
 export function bumpDoProduto(nomeProduto: string) {
   const n = nomeProduto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-  if (/nome de uso/.test(n)) return preco.bumps.find((b) => b.id === 'nome-de-uso');
+  if (/compatibilidade/.test(n)) return preco.bumps.find((b) => b.id === 'compatibilidade');
   if (/dias de ouro/.test(n)) return preco.bumps.find((b) => b.id === 'dias-de-ouro');
   if (/calendario/.test(n)) return preco.bumps.find((b) => b.id === 'calendario');
   return undefined;
