@@ -194,7 +194,7 @@ export const CHAVE_NUM: Record<number, { nome: string; pratica: string }> = {
 const CHAVE_TENSAO = { nome: 'O Alinhamento', pratica: 'Antes de responder “tá tudo bem”, diga uma frase sobre o que você realmente está sentindo ou querendo. Faça isso uma vez por dia.' };
 
 /** Qual lição pesa mais em cada área (ordem de prioridade). */
-const PRIORIDADE: Record<Area, number[]> = {
+export const PRIORIDADE: Record<Area, number[]> = {
   dinheiro: [8, 4, 1, 5, 6, 2, 3, 7, 9],
   reconhecimento: [1, 8, 3, 2, 4, 6, 5, 7, 9],
   projetos: [4, 1, 5, 8, 3, 7, 2, 6, 9],

@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { BookOpen, Check, Download, Image as ImageIcon, KeyRound, Smartphone } from 'lucide-react';
-import { mapaCompleto, nomeDeUso, primeiroBonito } from '@/lib/leitura';
+import { ajustesPara, mapaCompleto, nomeDeUso, nomeIdeal, primeiroBonito } from '@/lib/leitura';
+import { NomeIdealView } from './NomeIdeal';
 import { AREAS, AREA_IDS, CENAS, INTENCOES, codificar, type Genero, type Respostas } from '@/lib/quiz';
 import { dataValida, sequencias, triangulo } from '@/lib/numerologia';
 import { marca, preco } from '@/config/oferta';
@@ -136,6 +137,7 @@ export function FormLeitura({ nomeInicial = '', onPronto }: { nomeInicial?: stri
 
 export function MapaView({ r, bumps = [], token, avisoBumps = false }: { r: Respostas; bumps?: string[]; token?: string; avisoBumps?: boolean }) {
   const mc = useMemo(() => mapaCompleto(r), [r]);
+  const ni = useMemo(() => nomeIdeal(r), [r]);
   const codigo = useMemo(() => codificar(r), [r]);
   const tri = useMemo(() => triangulo(r.nome), [r.nome]);
   const seqs = useMemo(() => sequencias(tri.linhas), [tri]);
@@ -449,6 +451,12 @@ export function MapaView({ r, bumps = [], token, avisoBumps = false }: { r: Resp
         </div>
       </Revela>
 
+      {/* Nome Ideal */}
+      <Titulo rotulo="Capítulo 12" id="nome-ideal">Seu Nome Ideal</Titulo>
+      <Revela className="mt-6">
+        <NomeIdealView ni={ni} g={r.genero} />
+      </Revela>
+
       {/* 7 chaves */}
       <Titulo rotulo="Bônus 1" id="chaves">Ritual das 7 Chaves</Titulo>
       <p className="texto mt-3 text-center text-[14.5px]">Uma prática de cerca de cinco minutos por dia. Marque cada chave quando fizer.</p>
@@ -556,7 +564,7 @@ export function MapaView({ r, bumps = [], token, avisoBumps = false }: { r: Resp
           <Titulo rotulo="Complemento" id="nome-de-uso">Meu Nome de Uso</Titulo>
           <Revela className="mt-6">
             <div className="vidro px-5 py-6">
-              <p className="texto text-[15px]">Escreva o nome que você usa no dia a dia: nome profissional, apelido ou o nome adotado depois do casamento. Vamos comparar com o seu nome de nascimento.</p>
+              <p className="texto text-[15px]">Teste qualquer nome antes de usar: apelido, nome profissional, nome de casada ou o nome do seu negócio. Você vê os 3 números dele ao lado dos do seu nome de nascimento e, se ele não vibrar no seu {ni.alvo}, o ajuste de grafia que leva até lá.</p>
               <input value={uso} onChange={(e) => setUso(e.target.value)} placeholder="Ex.: Mari Silva Costa" className="mt-4 w-full rounded-2xl border border-ouro/30 bg-white/[.05] px-4 py-3 text-[17px] text-marfim outline-none focus:border-ouro" />
               {linhasUso && (
                 <div className="mt-5 space-y-4">
@@ -579,6 +587,30 @@ export function MapaView({ r, bumps = [], token, avisoBumps = false }: { r: Resp
                   ))}
                 </div>
               )}
+              {linhasUso && (() => {
+                const e = linhasUso[0].uso.numero;
+                const base = e > 9 ? ((e - 1) % 9) + 1 : e;
+                const aj = base === ni.alvo ? [] : ajustesPara(uso, ni.alvo);
+                return (
+                  <div className={`mt-4 rounded-2xl border px-4 py-4 ${base === ni.alvo ? 'border-ouro/50 bg-ouro/10' : 'border-alerta-vivo/40 bg-alerta-fundo'}`}>
+                    <p className="text-[14.5px] leading-snug text-marfim/90">
+                      {base === ni.alvo ? <>Este nome vibra no <b className="text-ouro-claro">{ni.alvo}</b>, o seu número ideal. Pode usar com intenção.</> : <>Este nome vibra no <b>{e}</b>, e não no seu número ideal, o <b className="text-ouro-claro">{ni.alvo}</b>.</>}
+                    </p>
+                    {aj.length > 0 && (
+                      <ul className="mt-3 space-y-2">
+                        {aj.map((a) => (
+                          <li key={a.para} className="flex flex-wrap items-center gap-2 rounded-xl bg-white/[.04] px-3 py-2">
+                            <span className="font-serif text-[18px] text-marfim">{a.para}</span>
+                            <span className="rounded-full bg-ouro px-2 py-0.5 text-[12px] font-bold text-ameixa">{a.numero}</span>
+                            <span className="text-[12.5px] text-marfim/60">{a.como}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {base !== ni.alvo && !aj.length && <p className="mt-2 text-[13px] text-marfim/65">Nenhum ajuste simples de grafia chega ao {ni.alvo}. Teste outra forma ou um nome com {ni.letrasAlvo.join(', ')}.</p>}
+                  </div>
+                );
+              })()}
               {linhasUso && (
                 <a href={`/api/pdf?${q}&uso=${encodeURIComponent(uso)}`} className="btn-vidro mt-5">
                   <Download size={18} /> Baixar meu mapa com esta comparação

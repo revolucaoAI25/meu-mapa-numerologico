@@ -2,7 +2,7 @@
 import path from 'path';
 import type { ReactNode } from 'react';
 import { type Styles, Document, Font, Page, Path, Circle, Line, Svg, Text, View, StyleSheet, renderToBuffer } from '@react-pdf/renderer';
-import { mapaCompleto, nomeDeUso } from '@/lib/leitura';
+import { ajustesPara, mapaCompleto, nomeDeUso, nomeIdeal } from '@/lib/leitura';
 import { sequencias, triangulo, TABELA, type Conta } from '@/lib/numerologia';
 import { num } from '@/lib/numeros';
 import { gen, type Respostas } from '@/lib/quiz';
@@ -286,6 +286,8 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPd
   const dias = diasDoAno(mc.data, mc.anoRef);
   const rd = resumoDias(dias);
   const usoLinhas = temUso && op.uso && op.uso.trim().length > 1 ? nomeDeUso(r.nome, op.uso, r.genero) : null;
+  const ni = nomeIdeal(r);
+  const usoAjustes = usoLinhas && op.uso ? ajustesPara(op.uso, ni.alvo) : [];
   const viradasMes = new Map(mc.bussola.viradas.map((v) => [v.mes, v.titulo]));
 
   const fichas = [
@@ -312,7 +314,8 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPd
     ['10', 'Seus ciclos de vida', 'Pináculos e Desafios'],
     ['11', 'Triângulo do nome completo', 'a figura que as suas letras formam'],
     ['12', 'Leitura integrada', 'como tudo se conecta'],
-    ['13', 'Seu plano de destrave', '4 semanas, um bloqueio por vez'],
+    ['13', 'Seu Nome Ideal', `a forma do seu nome que vibra no ${ni.alvo}`],
+    ['14', 'Seu plano de destrave', '4 semanas, um bloqueio por vez'],
     ['B1', 'Ritual das 7 Chaves', '7 práticas de 5 minutos'],
     ['B2', `Bússola do Ano Pessoal ${mc.anoRef}`, 'os seus meses de virada'],
     ['B3', 'Carta do Meu Nome', 'para recortar e guardar'],
@@ -760,9 +763,65 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPd
         <Rodape nome={nome} />
       </Page>
 
-      {/* ============ 13. Plano de destrave ============ */}
+      {/* ============ 13. Nome Ideal ============ */}
       <Page size="A4" style={s.pagina}>
-        <Cabeca rotulo="Capítulo 13" titulo="Seu plano de destrave" sub="Quatro semanas, um bloqueio por vez. Marque cada dia em que praticar a chave." />
+        <Cabeca rotulo="Capítulo 13" titulo="Seu Nome Ideal" sub={gen("Você não precisa ir ao cartório. Mas pode escolher a forma do seu nome com que assina, se apresenta e é chamad{o|a}, e essa forma também vibra.", r.genero)} />
+        <View style={{ flexDirection: 'row', marginTop: 10 }}>
+          <View style={{ width: 120, backgroundColor: K.ameixa, borderRadius: 12, padding: 12, alignItems: 'center' }}>
+            <Text style={[s.rotulo, { color: K.ouro, textAlign: 'center' }]}>Número ideal</Text>
+            <Text style={{ fontFamily: 'Serif', fontSize: 46, color: K.ouroClaro, lineHeight: 1.1, marginTop: 4 }}>{ni.alvo}</Text>
+            <Text style={{ fontSize: 9, color: K.marfim, textAlign: 'center' }}>{ni.alvoTema}</Text>
+          </View>
+          <View style={{ flex: 1, marginLeft: 10 }}>
+            <Cartao titulo={`Por que o ${ni.alvo}`} cor="lilas" style={{ marginTop: 0 }}>
+              <Text>{ni.porque}</Text>
+            </Cartao>
+            <Cartao titulo="Como você se apresenta hoje" cor={ni.atual.base === ni.alvo ? 'verde' : 'alerta'} style={{ marginTop: 7 }}>
+              <Text><Text style={{ fontFamily: 'Serif', fontSize: 13 }}>{ni.atual.nome}</Text>  ›  {ni.atual.numero}. {ni.atual.base === ni.alvo ? `Já vibra no ${ni.alvo}: use com intenção.` : `Repete o ${ni.atual.base}, e o ${ni.alvo} fica de fora.`}</Text>
+            </Cartao>
+          </View>
+        </View>
+        <View wrap={false} style={{ marginTop: 12, borderRadius: 14, borderWidth: 2, borderColor: K.ouro, backgroundColor: K.papel, padding: 12, alignItems: 'center' }}>
+          <Text style={s.rotulo}>O seu Nome Ideal</Text>
+          <Text style={{ fontFamily: 'Serif', fontSize: 24, lineHeight: 1.3, marginTop: 6 }}>{ni.recomendado.nome}  ·  {ni.recomendado.numero}</Text>
+          <Text style={{ fontSize: 9.3, textAlign: 'center', marginTop: 6, color: K.uva }}>
+            {ni.recomendado.origem === 'forma' ? `Uma forma do seu próprio nome que já vibra no ${ni.alvo}.` : ni.recomendado.origem === 'ajuste' ? `A forma que você usa, com um ajuste de grafia (${ni.recomendado.como}). Foi o que Anitta fez ao acrescentar um T.` : `A forma mais harmônica com o seu Caminho ${ni.caminho}. Traga o ${ni.alvo} pela prática das chaves.`}
+          </Text>
+        </View>
+        <Text style={[s.rotulo, { marginTop: 14 }]}>As formas do seu nome</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
+          {ni.formas.slice(0, 6).map((f) => (
+            <View key={f.nome} style={{ width: '49%', marginTop: 6, flexDirection: 'row', alignItems: 'center', backgroundColor: f.base === ni.alvo ? K.areia : K.lilas, borderRadius: 9, padding: 7 }}>
+              <Text style={{ width: 24, fontFamily: 'Serif', fontSize: 15, color: f.base === ni.alvo ? K.ouroEsc : K.ameixa }}>{f.numero}</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 10, fontWeight: 700 }}>{f.nome}</Text>
+                {f.motivos.length > 0 && <Text style={{ fontSize: 7.5, color: K.uva }}>{f.motivos.join(' · ')}</Text>}
+              </View>
+            </View>
+          ))}
+        </View>
+        {ni.ajustes.length > 0 && (
+          <Cartao titulo={`Ajustes de grafia que levam ao ${ni.alvo}`} cor="areia" style={{ marginTop: 10 }}>
+            {ni.ajustes.map((a) => (
+              <Text key={a.para} style={{ marginTop: 2 }}>{a.de}  ›  <Text style={{ fontWeight: 700 }}>{a.para}</Text> ({a.numero}) · {a.como}</Text>
+            ))}
+          </Cartao>
+        )}
+        <View style={{ flexDirection: 'row', marginTop: 8 }}>
+          <Cartao titulo="Apelido ou nome profissional" cor="lilas" style={{ flex: 1, marginRight: 6, marginTop: 0 }}>
+            <Text>Prefira um nome com as letras que carregam o {ni.alvo}: <Text style={{ fontWeight: 700 }}>{ni.letrasAlvo.join(', ')}</Text>.</Text>
+          </Cartao>
+          <Cartao titulo="Onde usar" cor="verde" style={{ flex: 1.4, marginTop: 0 }}>
+            {ni.usos.map((u) => <Text key={u}>• {u}</Text>)}
+          </Cartao>
+        </View>
+        <Text style={{ marginTop: 8, fontSize: 8.5, color: K.uva }}>Use por 21 dias seguidos e anote o que muda na forma como as pessoas te respondem. Documentos e cartório continuam com o seu nome de registro.</Text>
+        <Rodape nome={nome} />
+      </Page>
+
+      {/* ============ 14. Plano de destrave ============ */}
+      <Page size="A4" style={s.pagina}>
+        <Cabeca rotulo="Capítulo 14" titulo="Seu plano de destrave" sub="Quatro semanas, um bloqueio por vez. Marque cada dia em que praticar a chave." />
         {[0, 1, 2, 3].map((i) => {
           const b = mc.bloqueios[i];
           return (
@@ -1120,7 +1179,7 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPd
       {/* ============ COMPLEMENTO: Nome de Uso ============ */}
       {temUso && (
         <Page size="A4" style={s.pagina}>
-          <Cabeca rotulo="Complemento" titulo="Meu Nome de Uso" sub="O nome com que você assina, se apresenta ou é chamado também vibra. Compare com o seu nome de nascimento." />
+          <Cabeca rotulo="Complemento" titulo="Meu Nome de Uso" sub={`Teste qualquer nome antes de usar e veja se ele vibra no ${ni.alvo}, o seu número ideal.`} />
           {usoLinhas ? (
             <>
               <View style={{ flexDirection: 'row', marginTop: 10 }}>
@@ -1144,10 +1203,17 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPd
                   <Text style={{ marginTop: 4 }}>{l.texto.replace(/→/g, '›')}</Text>
                 </View>
               ))}
+              {usoAjustes.length > 0 && (
+                <Cartao titulo={`Ajustes que levam este nome ao ${ni.alvo}`} cor="areia" style={{ marginTop: 9 }}>
+                  {usoAjustes.map((a) => (
+                    <Text key={a.para}><Text style={{ fontWeight: 700 }}>{a.para}</Text> ({a.numero}) · {a.como}</Text>
+                  ))}
+                </Cartao>
+              )}
             </>
           ) : (
             <Cartao titulo="Faça a sua comparação" cor="lilas" style={{ marginTop: 10 }}>
-              <Text>Abra o seu mapa online, vá até “Meu Nome de Uso” e digite o nome que você usa (profissional, apelido ou nome de casada). A comparação aparece na hora e você pode baixar este capítulo já preenchido.</Text>
+              <Text>Abra o seu mapa online, vá até “Meu Nome de Uso” e digite qualquer nome que queira testar (apelido, profissional, de casada ou do seu negócio). A comparação e os ajustes aparecem na hora e você pode baixar este capítulo já preenchido.</Text>
             </Cartao>
           )}
           <Text style={s.h2}>Tabela para fazer a conta à mão</Text>

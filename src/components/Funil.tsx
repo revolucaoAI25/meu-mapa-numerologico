@@ -453,7 +453,7 @@ function Famosos({ onSeguir }: { onSeguir: () => void }) {
         {[
           ['1', 'Entender o que o seu nome vibra'],
           ['2', 'Ver o que ele trava'],
-          ['3', 'Escolher mudar isso'],
+          ['3', 'Escolher a forma que vibra a seu favor'],
         ].map(([n, t]) => (
           <div key={n} className="vidro flex flex-col items-center gap-1.5 px-2 py-3">
             <span className="flex h-7 w-7 items-center justify-center rounded-full border border-ouro/50 font-serif text-[14px] text-ouro-claro">{n}</span>
@@ -497,7 +497,7 @@ function Famosos({ onSeguir }: { onSeguir: () => void }) {
           Eles não mudaram quem eram. <span className="text-ouro-claro">Mudaram a vibração que carregavam.</span>
         </p>
         <p className="texto mt-2 text-[15px]">
-          Você não precisa trocar de nome para mudar a sua. Mas precisa saber o que ela diz hoje: onde o seu nome te favorece, onde ele te trava e quais traumas ele ajuda a explicar. <b className="text-marfim">Enquanto você não sabe o que o seu nome vibra, é ele que decide por você.</b>
+          Você não precisa ir ao cartório para mudar a sua. Primeiro, precisa saber o que ela diz hoje: onde o seu nome te favorece, onde ele te trava e quais traumas ele ajuda a explicar. Depois, dá para escolher a forma do seu nome que vibra a seu favor, como eles escolheram. <b className="text-marfim">Enquanto você não sabe o que o seu nome vibra, é ele que decide por você.</b>
         </p>
       </div>
       <button type="button" className="btn-ouro mt-7" onClick={onSeguir}>

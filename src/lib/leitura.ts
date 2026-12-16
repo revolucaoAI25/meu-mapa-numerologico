@@ -4,8 +4,8 @@
  * - Área, cena, consequência e intenção definem a aplicação, os exemplos e a primeira chave.
  * - Gênero só ajusta a concordância. Estado civil só entra quando a pessoa escolheu uma cena de convivência.
  */
-import { ANO_REF, calcularMapa, idade, mesPessoal, reducao, reduzir, motivacao as contaMotivacao, personalidade as contaPersonalidade, expressao as contaExpressao, primeiroNome, nomeBonito, type Conta, type Data, type Mapa } from './numerologia';
-import { CHAVE_NUM, diagnosticar, PINACULO, SINTOMA, type Bloqueio } from './diagnostico';
+import { ANO_REF, TABELA, normalizarNome, calcularMapa, idade, mesPessoal, reducao, reduzir, motivacao as contaMotivacao, personalidade as contaPersonalidade, expressao as contaExpressao, primeiroNome, nomeBonito, type Conta, type Data, type Mapa } from './numerologia';
+import { CHAVE_NUM, diagnosticar, PINACULO, PRIORIDADE, SINTOMA, type Bloqueio } from './diagnostico';
 import { ANOS, NUMEROS, num, type Area } from './numeros';
 import { AREAS, CENAS, CONSEQUENCIA_FRASE, INTENCOES, MESES, gen, type Respostas } from './quiz';
 
@@ -486,3 +486,164 @@ export function nomeDeUso(nascimento: string, uso: string, g?: Respostas['genero
 }
 
 export { NUMEROS };
+
+/* ======================= Seu Nome Ideal (produto principal) ======================= */
+
+const CONECTIVOS = new Set(['DA', 'DE', 'DO', 'DAS', 'DOS', 'E', 'D']);
+const familia = (n: number) => ([1, 5, 7].includes(n) ? 0 : [2, 4, 8].includes(n) ? 1 : 2);
+const baseNum = (n: number) => (n > 9 ? reduzir(n, false) : n);
+const capPalavra = (w: string) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+const exprDe = (nome: string) => contaExpressao(nome.replace(/\./g, '')).numero;
+
+export type FormaNome = { nome: string; numero: number; base: number; motivos: string[]; pontos: number };
+export type AjusteGrafia = { de: string; para: string; como: string; numero: number };
+export type NomeIdeal = {
+  /** Número que o nome de uso deveria vibrar. */
+  alvo: number;
+  alvoTema: string;
+  porque: string;
+  caminho: number;
+  ausentes: number[];
+  /** Como a pessoa provavelmente se apresenta hoje (primeiro + último nome). */
+  atual: FormaNome;
+  formas: FormaNome[];
+  melhor: FormaNome;
+  /** Quantas formas do próprio nome já vibram no alvo. */
+  noAlvo: number;
+  /** Ajustes de grafia (como o T de Anitta) que levam ao alvo. */
+  ajustes: AjusteGrafia[];
+  /** Letras que carregam o número alvo. */
+  letrasAlvo: string[];
+  usos: string[];
+  /** A sugestão principal: uma forma do próprio nome no alvo, senão um ajuste de grafia, senão a forma mais harmônica. */
+  recomendado: { nome: string; numero: number; origem: 'forma' | 'ajuste' | 'harmonia'; como?: string };
+};
+
+/** Variações de grafia comuns no Brasil: dobrar uma consoante, TH, H final, K no lugar de C, W no lugar de V. */
+function variacoes(w: string): { para: string; como: string }[] {
+  const out: { para: string; como: string }[] = [];
+  const low = w.toLowerCase();
+  for (let i = 1; i < w.length; i++) {
+    const c = low[i];
+    if ('nltsrmf'.includes(c) && low[i - 1] !== c && low[i + 1] !== c && /[aeiouáéíóúâêôãõ]/.test(low[i - 1] ?? '') && /[aeiouáéíóúâêôãõ]/.test(low[i + 1] ?? ''))
+      out.push({ para: w.slice(0, i + 1) + c + w.slice(i + 1), como: `dobrar o ${c.toUpperCase()}` });
+  }
+  const t = low.indexOf('t');
+  if (t >= 0 && low[t + 1] !== 'h' && /[aeiou]/.test(low[t + 1] ?? '')) out.push({ para: w.slice(0, t + 1) + 'h' + w.slice(t + 1), como: 'escrever TH no lugar do T' });
+  if (/[ae]$/.test(low)) out.push({ para: w + 'h', como: 'acrescentar um H no final' });
+  const k = low.search(/c(?=[aou])/);
+  if (k >= 0) out.push({ para: w.slice(0, k) + (k === 0 ? 'K' : 'k') + w.slice(k + 1), como: 'trocar o C por K' });
+  const v = low.indexOf('v');
+  if (v >= 0) out.push({ para: w.slice(0, v) + (v === 0 ? 'W' : 'w') + w.slice(v + 1), como: 'trocar o V por W' });
+  return out;
+}
+
+export function nomeIdeal(r: Respostas): NomeIdeal {
+  const g = r.genero;
+  const d = diagnosticar(r);
+  const caminho = baseNum(d.mapa.caminho.numero);
+  const alvo = d.licoes[0]?.n ?? PRIORIDADE[r.area][0];
+  const T = num(alvo);
+  const areaTxt = AREAS[r.area].titulo.toLowerCase();
+  const porque = d.licoes[0]
+    ? `O ${alvo} é o número que falta no seu nome e o que mais pesa em ${areaTxt}. Um nome de uso que vibra no ${alvo} leva para o seu dia a dia a energia que o nome de nascimento não tem.`
+    : `O seu nome tem todos os números de 1 a 9. Para ${areaTxt}, o número que mais abre caminho é o ${alvo}: um nome de uso que vibra nele reforça exatamente o que você quer destravar.`;
+
+  // Palavras do nome com a grafia original (acentos) para exibir.
+  const originais = r.nome.trim().split(/\s+/).filter((w) => w && !CONECTIVOS.has(normalizarNome(w)));
+  const palavras = originais.map(capPalavra);
+  const [p0, ...resto] = palavras;
+  const brutos: string[][] = [[p0]];
+  resto.forEach((w) => brutos.push([p0, w]));
+  resto.forEach((w, i) => resto.slice(i + 1).forEach((v) => brutos.push([p0, w, v])));
+  if (resto.length >= 2) resto.slice(0, -1).forEach((w) => brutos.push([p0, `${w[0].toUpperCase()}.`, resto.at(-1)!]));
+  if (palavras.length >= 2) brutos.push(palavras);
+
+  const avaliar = (nome: string): FormaNome => {
+    const n = exprDe(nome);
+    const b = baseNum(n);
+    const motivos: string[] = [];
+    let pontos = 0;
+    if (b === alvo) { pontos += 5; motivos.push(d.licoes[0] ? `vibra no ${alvo}, o número que falta` : `vibra no ${alvo}, o número de ${areaTxt}`); }
+    else if (d.ausentes.includes(b)) { pontos += 2; motivos.push(`traz o ${b}, que também falta`); }
+    if (b === caminho) { pontos += 2; motivos.push(`o mesmo número do seu Caminho`); }
+    else if (familia(b) === familia(caminho)) { pontos += 2; motivos.push(`em harmonia com o seu Caminho ${caminho}`); }
+    if (n > 9) { pontos += 1; motivos.push(`número mestre ${n}`); }
+    if (nome.includes(' ')) pontos += 0.5;
+    return { nome, numero: n, base: b, motivos, pontos };
+  };
+  const vistos = new Set<string>();
+  const formas = brutos
+    .map((ws) => ws.join(' '))
+    .filter((k) => (vistos.has(k) ? false : (vistos.add(k), true)))
+    .map(avaliar)
+    .sort((a, b) => b.pontos - a.pontos || a.nome.length - b.nome.length);
+  const atual = avaliar(palavras.length >= 2 ? `${p0} ${palavras.at(-1)}` : p0);
+  const melhor = formas[0];
+  const noAlvo = formas.filter((f) => f.base === alvo).length;
+
+  // Ajustes de grafia nas formas mais usadas até chegar ao alvo.
+  const ajustes: AjusteGrafia[] = [];
+  const fontes = [atual, ...formas.filter((f) => f.nome !== atual.nome && f.nome.includes(' ') && !f.nome.includes('.'))];
+  for (const f of fontes) {
+    if (ajustes.length >= 3) break;
+    if (f.base === alvo) continue;
+    const ws = f.nome.split(' ');
+    let achou = false;
+    for (let wi = 0; wi < ws.length && !achou; wi++) {
+      for (const v of variacoes(ws[wi])) {
+        const novo = [...ws];
+        novo[wi] = v.para;
+        const para = novo.join(' ');
+        const n = exprDe(para);
+        if (baseNum(n) === alvo && !ajustes.some((a) => a.para === para)) {
+          ajustes.push({ de: f.nome, para, como: v.como, numero: n });
+          achou = true;
+          break;
+        }
+      }
+    }
+  }
+  // Sem ajuste simples: tenta duas mudanças leves na forma atual.
+  if (!ajustes.length && atual.base !== alvo) {
+    const ws = atual.nome.split(' ');
+    const um = ws.flatMap((w, wi) => variacoes(w).map((v) => ({ ws: ws.map((x, k) => (k === wi ? v.para : x)), como: [v.como] })));
+    busca: for (const u of um)
+      for (let wi = 0; wi < u.ws.length; wi++)
+        for (const v of variacoes(u.ws[wi])) {
+          if (u.como.includes(v.como) && u.ws[wi] === ws[wi]) continue;
+          const para = u.ws.map((x, k) => (k === wi ? v.para : x)).join(' ');
+          const n = exprDe(para);
+          if (baseNum(n) === alvo) { ajustes.push({ de: atual.nome, para, como: `${u.como[0]} e ${v.como}`, numero: n }); break busca; }
+        }
+  }
+  const letrasAlvo = Object.entries(TABELA).filter(([, v]) => v === alvo).map(([l]) => l);
+  const usos = [
+    'Na assinatura de mensagens, e-mails e orçamentos',
+    'No nome do WhatsApp, do Instagram e do perfil profissional',
+    'Quando você se apresenta: “Prazer, eu sou…”',
+    'No cartão, na etiqueta ou no nome do seu produto',
+  ].map((u) => gen(u, g));
+  const naForma = formas.find((f) => f.base === alvo);
+  const recomendado = naForma
+    ? { nome: naForma.nome, numero: naForma.numero, origem: 'forma' as const }
+    : ajustes[0]
+      ? { nome: ajustes[0].para, numero: ajustes[0].numero, origem: 'ajuste' as const, como: ajustes[0].como }
+      : { nome: melhor.nome, numero: melhor.numero, origem: 'harmonia' as const };
+  return { alvo, alvoTema: T.tema, porque, caminho, ausentes: d.ausentes, atual, formas, melhor, noAlvo, ajustes, letrasAlvo, usos, recomendado };
+}
+
+/** Complemento Meu Nome de Uso: ajustes de grafia de qualquer nome até o número alvo. */
+export function ajustesPara(nome: string, alvo: number): AjusteGrafia[] {
+  const ws = nome.trim().split(/\s+/).filter(Boolean);
+  if (!ws.length) return [];
+  const out: AjusteGrafia[] = [];
+  ws.forEach((w, wi) => {
+    for (const v of variacoes(w)) {
+      const para = ws.map((x, k) => (k === wi ? v.para : x)).join(' ');
+      const n = exprDe(para);
+      if (baseNum(n) === alvo && !out.some((a) => a.para === para)) out.push({ de: ws.join(' '), para, como: v.como, numero: n });
+    }
+  });
+  return out.slice(0, 3);
+}

@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowRight, BookOpen, Check, ChevronDown, ChevronLeft, Download, KeyRound, Lock, ShieldCheck, Smartphone, Sparkles, X } from 'lucide-react';
-import { mapaCompleto } from '@/lib/leitura';
+import { mapaCompleto, nomeIdeal } from '@/lib/leitura';
 import { codificar, gen, AREAS, type Respostas } from '@/lib/quiz';
 import { brl, marca, preco } from '@/config/oferta';
 import { diagnosticar, diasParaAno } from '@/lib/diagnostico';
@@ -359,6 +359,7 @@ function Etapas({ etapa, onIr, onVoltar }: { etapa: 1 | 2; onIr: (e: 1 | 2) => v
 export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void }) {
   const d = useMemo(() => diagnosticar(r), [r]);
   const mc = useMemo(() => mapaCompleto(r), [r]);
+  const ni = useMemo(() => nomeIdeal(r), [r]);
   const [etapa, setEtapa] = useState<1 | 2>(1);
   const [sticky, setSticky] = useState(false);
   const precoRef = useRef<HTMLDivElement>(null);
@@ -439,6 +440,7 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
   const passos = [
     { t: 'Entender cada bloqueio', x: 'De onde ele vem no seu nome ou na sua data, com a conta para você conferir.' },
     { t: 'Receber a chave de cada um', x: `Uma prática específica para cada um dos seus ${d.bloqueios.length} bloqueios.` },
+    { t: 'Usar o seu Nome Ideal', x: `A forma do seu nome que vibra no ${ni.alvo}, para assinar e se apresentar a partir de hoje.` },
     { t: 'Aplicar em 7 dias', x: 'O Ritual das 7 Chaves: 5 minutos por dia, um passo de cada vez.' },
     { t: 'Usar o seu ciclo a favor', x: `O que o seu Ano Pessoal ${mc.anoRef} pede e onde colocar energia agora.` },
   ];
@@ -451,6 +453,7 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
         'Os 5 números do seu mapa (Caminho, Expressão, Motivação, Personalidade e Ano Pessoal), com a conta de cada um',
         'O triângulo do seu nome completo, linha por linha, com as sequências que se repetem',
         'A leitura integrada: o que os seus números dizem juntos sobre dinheiro, trabalho, projetos e convivência',
+        `O seu Nome Ideal: a forma do seu próprio nome que vibra no ${ni.alvo} (${ni.alvoTema.toLowerCase()}), os ajustes de grafia e onde usar`,
         `Um plano para ${area}, a área que você escolheu, com a sua primeira chave`,
       ],
     },
@@ -549,7 +552,7 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
             <p className="text-[11px] font-bold uppercase tracking-[.2em] text-ouro">Com o seu mapa completo</p>
             <p className="mt-2 font-serif text-[19px] leading-snug text-ouro-claro">{d.desejo}.</p>
             <ul className="mt-3 space-y-2.5">
-              {['Você sabe exatamente o que trava e de onde vem', 'Recebe uma chave prática para cada bloqueio', ...d.persona.conquistas].map((t) => (
+              {['Você sabe exatamente o que trava e de onde vem', 'Recebe uma chave prática para cada bloqueio', `Passa a assinar e se apresentar com um nome que vibra no ${ni.alvo}`, ...d.persona.conquistas].map((t) => (
                 <li key={t} className="flex items-start gap-2.5 text-[15.5px] leading-snug text-marfim">
                   <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ouro text-ameixa"><Check size={13} strokeWidth={3} /></span>
                   {t}
@@ -625,6 +628,41 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
           <p className="mt-4 text-center text-[12.5px] text-marfim/50">O mapa completo traz uma página como esta para cada bloqueio.</p>
         </Revela>
       )}
+
+      {/* Nome Ideal (prévia) */}
+      <Revela className="mt-12">
+        <div className="vidro moldura px-5 py-6 text-center">
+          <p className="rotulo">Seu Nome Ideal</p>
+          <h3 className="mt-3 font-serif text-[24px] leading-tight text-marfim">
+            {d.primeiro}, o número ideal para o seu nome é o <span className="ouro-texto">{ni.alvo}</span>.
+          </h3>
+          <p className="mt-2 text-[14.5px] leading-snug text-marfim/75">{ni.alvoTema}. {ni.porque.split('. ')[0]}.</p>
+          <div className={`mt-5 flex items-center gap-3 rounded-2xl border px-4 py-3 text-left ${ni.atual.base === ni.alvo ? 'border-ouro/40 bg-ouro/10' : 'border-alerta-vivo/45 bg-alerta-fundo'}`}>
+            <div className="min-w-0 flex-1">
+              <p className={`text-[10.5px] font-bold uppercase tracking-[.18em] ${ni.atual.base === ni.alvo ? 'text-ouro' : 'text-alerta-vivo'}`}>Como você se apresenta hoje</p>
+              <p className="mt-0.5 font-serif text-[20px] leading-tight text-marfim">{ni.atual.nome}</p>
+            </div>
+            <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full font-serif text-[20px] ${ni.atual.base === ni.alvo ? 'bg-ouro text-ameixa' : 'border border-alerta-vivo/60 text-white'}`}>{ni.atual.numero}</span>
+          </div>
+          {ni.atual.base !== ni.alvo && (
+            <p className="mt-2 text-left text-[13.5px] leading-snug text-marfim/75">
+              Toda vez que você assina ou se apresenta assim, repete o {ni.atual.base}, e o {ni.alvo} continua de fora.
+            </p>
+          )}
+          <div className="relative mt-4 overflow-hidden rounded-2xl border-2 border-ouro/60 bg-ouro/[.07] px-4 py-5">
+            <p className="text-[10.5px] font-bold uppercase tracking-[.2em] text-ouro">O seu Nome Ideal</p>
+            <p className="mt-2 select-none font-serif text-[26px] text-marfim blur-[7px]" aria-hidden>{ni.recomendado.nome.replace(/[^\s.]/g, (c, i: number) => (i === 0 ? c : 'aeinorstlm'[i % 10]))}</p>
+            <button type="button" onClick={irParaPreco} aria-label="Ver como liberar o seu Nome Ideal" className="absolute inset-0 flex items-end justify-center pb-3">
+              <span className="flex items-center gap-1.5 rounded-full bg-ouro px-3 py-1 text-[11px] font-bold text-ameixa shadow-brilho animate-pulsa">
+                <Lock size={12} /> Liberar no mapa completo
+              </span>
+            </button>
+          </div>
+          <p className="mt-4 text-[14px] leading-snug text-marfim/75">
+            Analisamos {ni.formas.length} formas do seu nome{ni.ajustes.length ? ' e os ajustes de grafia possíveis' : ''}. Você não precisa ir ao cartório: <b className="text-marfim">basta saber qual forma usar.</b>
+          </p>
+        </div>
+      </Revela>
 
       {/* O que você recebe */}
       <Divisor />
