@@ -7,7 +7,7 @@ import { ArrowRight, BookOpen, Check, ChevronDown, ChevronLeft, Download, KeyRou
 import { mapaCompleto } from '@/lib/leitura';
 import { codificar, gen, AREAS, type Respostas } from '@/lib/quiz';
 import { brl, marca, preco } from '@/config/oferta';
-import { diagnosticar } from '@/lib/diagnostico';
+import { diagnosticar, diasParaAno } from '@/lib/diagnostico';
 import { comLeitura, destinoCheckout, track } from '@/lib/tracking';
 import { etapa as etapaFunil } from '@/lib/funil';
 import type { Conta } from '@/lib/numerologia';
@@ -286,7 +286,7 @@ function PopupSaida({ r, nBloqueios, href, onComprar }: { r: Respostas; nBloquei
         <Selo className="mx-auto h-16 w-16" animado />
         <p className="mt-4 font-serif text-[26px] leading-tight text-marfim">Espera{primeiro ? `, ${primeiro}` : ''}!</p>
         <p className="mt-2 text-[15px] leading-snug text-marfim/80">
-          Os seus <b className="text-alerta">{nBloqueios} bloqueios</b> já foram encontrados. Não saia sem as chaves para destravar cada um.
+          Os seus <b className="text-alerta">{nBloqueios} bloqueios</b> já foram encontrados. Fechar esta página não desfaz nenhum deles: só deixa você sem as chaves para destravar cada um.
         </p>
         <div className="mt-5 rounded-2xl bg-white/[.05] px-4 py-3">
           <p className="text-[12px] text-marfim/50 line-through">de {brl(preco.de)}</p>
@@ -365,6 +365,7 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
   const base = process.env.NEXT_PUBLIC_CHECKOUT || '';
   const g = r.genero;
   const area = AREAS[r.area].titulo.toLowerCase();
+  const dias = diasParaAno(mc.anoRef);
 
   useEffect(() => {
     if (etapa !== 2) {
@@ -482,13 +483,42 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
       <section className="cascata text-center">
         <p className="rotulo">Etapa 2 · Como destravar</p>
         <p className="mx-auto mt-3 inline-flex items-center gap-1.5 rounded-full border border-ouro/40 bg-ouro/10 px-3 py-1 text-[12px] font-semibold text-ouro-claro">
-          <Sparkles size={13} /> Edição {mc.anoRef} · seu novo ciclo começa em janeiro
+          <Sparkles size={13} /> Edição {mc.anoRef} · {dias > 0 && dias <= 60 ? `seu novo ciclo começa em ${dias} ${dias === 1 ? 'dia' : 'dias'}` : 'seu novo ciclo começa em janeiro'}
         </p>
         <h1 className="titulo mt-4 text-[28px]">
           {d.primeiro}, cada bloqueio do seu mapa <span className="ouro-texto">tem uma chave.</span>
         </h1>
         <p className="texto mt-3">O {marca.produto} mostra quais são as suas e como usar cada uma.</p>
       </section>
+
+      {/* Sem × com */}
+      <Revela className="mt-8">
+        <div className="space-y-3 text-left">
+          <div className="rounded-[22px] border border-alerta-vivo/50 bg-alerta-fundo px-5 py-4 shadow-[0_0_40px_-20px_rgba(255,77,99,.8)]">
+            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-alerta">Se você fechar esta página</p>
+            <ul className="mt-3 space-y-2.5">
+              {[`Os ${d.bloqueios.length} bloqueios continuam ativos`, d.futuro[0], `Você entra em ${mc.anoRef} repetindo o mesmo padrão`].map((t) => (
+                <li key={t} className="flex items-start gap-2.5 text-[15.5px] leading-snug text-marfim">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-alerta-vivo/25 text-alerta"><X size={13} strokeWidth={3} /></span>
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="rounded-[22px] border border-ouro/55 bg-ouro/[.08] px-5 py-4 shadow-[0_0_40px_-22px_rgba(217,182,120,.8)]">
+            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-ouro">Com o seu mapa completo</p>
+            <p className="mt-2 font-serif text-[19px] leading-snug text-ouro-claro">{d.desejo}.</p>
+            <ul className="mt-3 space-y-2.5">
+              {['Você sabe exatamente o que trava e de onde vem', 'Recebe uma chave prática para cada bloqueio', ...d.persona.conquistas].map((t) => (
+                <li key={t} className="flex items-start gap-2.5 text-[15.5px] leading-snug text-marfim">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ouro text-ameixa"><Check size={13} strokeWidth={3} /></span>
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </Revela>
 
       {/* Bloqueio → chave */}
       <Revela className="mt-8">
@@ -665,6 +695,7 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
           {d.primeiro}, os seus {d.bloqueios.length} bloqueios já foram encontrados.<br />
           <span className="ouro-texto">{gen('Agora falta destravar.', g)}</span>
         </p>
+        <p className="texto mx-auto mt-3 max-w-[340px]">Saber que eles existem e não fazer nada é o caminho mais caro: o padrão continua cobrando, todo mês.</p>
         <Cta className="mt-6 w-full" />
         <button type="button" onClick={() => ir(1)} className="mt-5 text-[13px] text-ouro/80 underline-offset-4 hover:underline">
           Rever o meu diagnóstico

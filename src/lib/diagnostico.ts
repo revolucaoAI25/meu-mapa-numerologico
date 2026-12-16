@@ -227,6 +227,10 @@ export type Diagnostico = {
   momento: Momento;
   janela: string;
   tempo: string;
+  /** "Se nada mudar": 3 linhas de projeção. */
+  futuro: string[];
+  desejo: string;
+  persona: Persona;
 };
 
 export type Momento = {
@@ -325,6 +329,46 @@ export function momento(r: Respostas, ausentes: number[], b1: { titulo: string; 
   };
 }
 
+/** Para onde o padrão vai se nada mudar (a 1ª linha usa o que a pessoa disse que mais pesa). */
+const SE_NADA_MUDAR: Record<Area, string[]> = {
+  dinheiro: ['O que entra continua indo para tapar buraco, e a reserva segue no zero.', 'O que hoje você adia vira “isso não é para mim” daqui a alguns anos.'],
+  reconhecimento: ['Você continua entregando mais do que recebe, enquanto outros sobem no seu lugar.', 'O preço baixo e o “sim” fácil viram a sua reputação.'],
+  projetos: ['A ideia continua na gaveta, e alguém faz antes de você.', 'Cada recomeço do zero gasta a energia que faltaria para terminar.'],
+  recomeco: ['Mais um ano no automático, esperando uma hora certa que não chega.', 'A fase de transição vira o seu jeito de viver.'],
+};
+
+type Persona = { dor: string; desejo: string; conquistas: [string, string, string] };
+
+/** Dor concreta, desejo e conquistas por área e fase da vida (até 30 · 31–50 · 51+). Gênero vem por {o|a}. */
+export const PERSONA: Record<Area, [Persona, Persona, Persona]> = {
+  dinheiro: [
+    { dor: 'Você mal começou a vida adulta e ela já parece ser só conta para pagar. Vê os outros viajando, mudando de casa, e você ainda fazendo conta para chegar ao fim do mês.', desejo: 'Sair do aperto agora, antes que ele vire o seu normal', conquistas: ['Chegar ao fim do mês com dinheiro sobrando', 'Começar a sua primeira reserva de verdade', 'Planejar uma viagem ou uma mudança sem medo da fatura'] },
+    { dor: 'Dia 20 e você já está fazendo conta para o mercado. O que mais dói é dizer “esse mês não dá” para quem você ama.', desejo: 'Fazer a compra do mês sem calculadora na mão e ter uma reserva que aguente um imprevisto', conquistas: ['Dormir sem pensar na fatura', 'Dizer “sim” para os seus sem conferir o saldo antes', 'Ter uma reserva que segura um imprevisto'] },
+    { dor: 'Uma vida inteira de trabalho e você ainda depende do próximo pagamento. A preocupação não é só com hoje: é com os próximos anos.', desejo: 'Ter tranquilidade nos próximos anos, sem depender de ninguém', conquistas: ['Ver o seu dinheiro organizado e sobrando', 'Ajudar a família sem se apertar', 'Viver os próximos anos com tranquilidade'] },
+  ],
+  reconhecimento: [
+    { dor: 'Você entrega mais do que pedem e vê alguém com menos esforço ser lembrad{o|a} primeiro. Parece que o seu talento está ficando para trás.', desejo: 'Ser vist{o|a} pelo que entrega e ganhar à altura disso', conquistas: ['Falar o seu preço sem pedir desculpa', 'Ser lembrad{o|a} quando surge a oportunidade', 'Ver o seu ganho crescer junto com o seu trabalho'] },
+    { dor: 'Anos de dedicação, e o que você ganha não acompanhou nem de perto. Você resolve, cobre, segura as pontas, e quem aparece é outra pessoa.', desejo: 'Cobrar o que você vale e ser reconhecid{o|a} pelo que construiu', conquistas: ['Pedir o aumento ou subir o preço com firmeza', 'Parar de aceitar trabalho por menos', 'Ser lembrad{o|a} pelo que você realmente entrega'] },
+    { dor: 'Você tem uma experiência que pouca gente tem e, mesmo assim, sente que o mundo começou a olhar só para os mais novos.', desejo: 'Ser valorizad{o|a} pela experiência que levou a vida inteira para construir', conquistas: ['Cobrar pelo que você sabe, sem desconto', 'Ser procurad{o|a} pela sua experiência', 'Transformar o que você sabe em renda'] },
+  ],
+  projetos: [
+    { dor: 'Você tem a ideia e tem a vontade, mas vê o tempo passar enquanto outras pessoas fazem algo parecido primeiro.', desejo: 'Tirar a sua ideia do papel enquanto ela ainda é sua', conquistas: ['Começar e manter o ritmo', 'Terminar o que você começou', 'Ver o seu projeto virar renda'] },
+    { dor: 'Entre trabalho, casa e família, o que é seu fica sempre para depois. E o depois já virou anos.', desejo: 'Ter, finalmente, algo que é seu andando', conquistas: ['Proteger tempo para o que é seu', 'Concluir etapas em vez de recomeçar do zero', 'Ver o seu projeto dar resultado'] },
+    { dor: 'Aquele plano que você guardou a vida inteira ainda está esperando, e você sabe que o tempo não espera.', desejo: 'Realizar agora o que você adiou a vida inteira', conquistas: ['Tirar o plano antigo da gaveta', 'Fazer no seu ritmo, sem desistir no meio', 'Olhar para trás com orgulho do que fez'] },
+  ],
+  recomeco: [
+    { dor: 'Todo mundo parece saber o que quer, e você ainda está tentando entender qual caminho é o seu.', desejo: 'Escolher o seu caminho com segurança e parar de se comparar', conquistas: ['Saber qual caminho combina com você', 'Decidir sem travar', 'Sentir que a vida voltou a andar'] },
+    { dor: 'A vida mudou, e o que funcionava antes não serve mais. Recomeçar agora dá medo de perder o que você já construiu.', desejo: 'Recomeçar com direção, sem jogar fora o que você construiu', conquistas: ['Clareza do próximo passo', 'Coragem para mudar com critério', 'Uma fase nova que faça sentido'] },
+    { dor: 'Uma fase da vida acabou, e fica a pergunta: e agora, o que é meu daqui para a frente?', desejo: 'Viver os próximos anos de um jeito que seja seu', conquistas: ['Descobrir o que você quer para esta fase', 'Soltar o que já acabou', 'Começar algo novo com tranquilidade'] },
+  ],
+};
+
+/** Dias até o Ano Pessoal de referência começar (0 se já começou). */
+export function diasParaAno(anoRef = ANO_REF, hoje = new Date()): number {
+  const d = Math.ceil((new Date(anoRef, 0, 1).getTime() - hoje.getTime()) / 864e5);
+  return d > 0 ? d : 0;
+}
+
 export type Bloqueio = {
   tipo: 'ausente' | 'sequencia' | 'caminho' | 'tensao' | 'excesso';
   n: number;
@@ -404,6 +448,13 @@ export function diagnosticar(r: Respostas, anoRef = ANO_REF): Diagnostico {
     sequencias: seqs,
     bloqueios,
     janela: gen(JANELA[anoN], g),
+    ...(() => {
+      const anos = idade({ dia: r.dia, mes: r.mes, ano: r.ano });
+      const P = PERSONA[r.area][anos <= 30 ? 0 : anos <= 50 ? 1 : 2];
+      const persona: Persona = { dor: gen(P.dor, g), desejo: gen(P.desejo, g), conquistas: P.conquistas.map((c) => gen(c, g)) as Persona['conquistas'] };
+      return { persona, desejo: persona.desejo };
+    })(),
+    futuro: [`Mais um ano de ${pesa.replace(/^(o|a|os|as) /, '').replace(' e a ', ' e ')}.`, ...SE_NADA_MUDAR[r.area].map((t) => gen(t, g))],
     primeiro,
     mapa: m,
     arquetipo: arquetipo(C.n, g),

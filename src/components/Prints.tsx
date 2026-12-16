@@ -48,13 +48,20 @@ export function PrintWhatsApp({ p, className = '' }: { p: Print; className?: str
   );
 }
 
-/** Carrossel de prints com arraste e pontos. */
-export function CarrosselPrints({ itens = prints, intervalo = 3800 }: { itens?: Print[]; intervalo?: number }) {
+/** Carrossel de prints: começa a passar ~1,5 s depois de aparecer, com barra de tempo no ponto ativo. */
+export function CarrosselPrints({ itens = prints, intervalo = 3200 }: { itens?: Print[]; intervalo?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const [i, setI] = useState(0);
+  const [ciclo, setCiclo] = useState<{ n: number; ms: number } | null>(null);
   const iRef = useRef(0);
   const pausaAte = useRef(0);
-  const visivel = useRef(false);
+  const ir = (k: number) => {
+    const el = ref.current;
+    if (!el) return;
+    const w = (el.firstElementChild as HTMLElement).offsetWidth + 12;
+    const alvo = ((k % itens.length) + itens.length) % itens.length;
+    el.scrollTo({ left: alvo * w, behavior: 'smooth' });
+  };
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -64,60 +71,80 @@ export function CarrosselPrints({ itens = prints, intervalo = 3800 }: { itens?: 
       iRef.current = k;
       setI(k);
     };
-    const toque = () => (pausaAte.current = Date.now() + 8000);
+    const auto = itens.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let t: ReturnType<typeof setTimeout> | undefined;
+    let visivel = false;
+    const agendar = (ms: number) => {
+      clearTimeout(t);
+      if (!auto) return;
+      setCiclo((c) => ({ n: (c?.n ?? 0) + 1, ms }));
+      t = setTimeout(passo, ms);
+    };
+    const passo = () => {
+      if (!visivel || document.hidden) return setCiclo(null);
+      const espera = pausaAte.current - Date.now();
+      if (espera > 0) return agendar(espera);
+      ir(iRef.current + 1);
+      agendar(intervalo);
+    };
+    const toque = () => {
+      pausaAte.current = Date.now() + 5000;
+      agendar(5000);
+    };
     el.addEventListener('scroll', on, { passive: true });
     el.addEventListener('pointerdown', toque, { passive: true });
-    el.addEventListener('touchstart', toque, { passive: true });
-    const io = new IntersectionObserver(([e]) => (visivel.current = e.isIntersecting), { threshold: 0.4 });
+    const io = new IntersectionObserver(
+      ([e]) => {
+        const agora = e.isIntersecting;
+        if (agora && !visivel) agendar(1500);
+        if (!agora) {
+          clearTimeout(t);
+          setCiclo(null);
+        }
+        visivel = agora;
+      },
+      { threshold: 0.12 },
+    );
     io.observe(el);
+    const vis = () => !document.hidden && visivel && agendar(1500);
+    document.addEventListener('visibilitychange', vis);
     return () => {
+      clearTimeout(t);
       el.removeEventListener('scroll', on);
       el.removeEventListener('pointerdown', toque);
-      el.removeEventListener('touchstart', toque);
+      document.removeEventListener('visibilitychange', vis);
       io.disconnect();
     };
-  }, []);
-  const ir = (k: number) => {
-    const el = ref.current;
-    if (!el) return;
-    const w = (el.firstElementChild as HTMLElement).offsetWidth + 12;
-    el.scrollTo({ left: Math.max(0, Math.min(itens.length - 1, k)) * w, behavior: 'smooth' });
-  };
-  // Passa sozinho; pausa quando a pessoa mexe ou quando o carrossel sai da tela.
-  useEffect(() => {
-    if (itens.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const t = setInterval(() => {
-      if (!visivel.current || Date.now() < pausaAte.current || document.hidden) return;
-      ir(iRef.current >= itens.length - 1 ? 0 : iRef.current + 1);
-    }, intervalo);
-    return () => clearInterval(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [itens.length, intervalo]);
   const manual = (k: number) => {
-    pausaAte.current = Date.now() + 8000;
+    pausaAte.current = Date.now() + 5000;
     ir(k);
+    ref.current?.dispatchEvent(new Event('pointerdown'));
   };
   if (!itens.length) return null;
   return (
     <div className="relative">
-      <div ref={ref} className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-[7%] pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div ref={ref} className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-[10%] pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {itens.map((p, k) => (
-          <div key={k} className={`w-[86%] shrink-0 snap-center transition duration-500 ${k === i ? 'scale-100 opacity-100' : 'scale-[.94] opacity-50'}`}>
+          <div key={k} className={`w-[80%] shrink-0 snap-center transition duration-500 ${k === i ? 'scale-100 opacity-100' : 'scale-[.92] opacity-45'}`}>
             <PrintWhatsApp p={p} />
           </div>
         ))}
       </div>
       <div className="mt-4 flex items-center justify-center gap-4">
-        <button type="button" aria-label="Anterior" onClick={() => manual(i - 1)} className="flex h-9 w-9 items-center justify-center rounded-full border border-ouro/30 text-ouro">
-          <ChevronLeft size={18} />
+        <button type="button" aria-label="Anterior" onClick={() => manual(i - 1)} className="flex h-11 w-11 items-center justify-center rounded-full border border-ouro/40 bg-white/[.04] text-ouro transition hover:bg-ouro/10">
+          <ChevronLeft size={20} />
         </button>
-        <div className="flex gap-1.5">
+        <div className="flex items-center gap-1.5">
           {itens.map((_, k) => (
-            <span key={k} className={`h-1.5 rounded-full transition-all ${k === i ? 'w-6 bg-ouro' : 'w-1.5 bg-white/25'}`} />
+            <button key={k} type="button" aria-label={`Print ${k + 1}`} onClick={() => manual(k)} className={`relative h-2 overflow-hidden rounded-full transition-all ${k === i ? 'w-8 bg-white/20' : 'w-2 bg-white/25'}`}>
+              {k === i && <span key={ciclo ? ciclo.n : 'x'} className="absolute inset-y-0 left-0 rounded-full bg-ouro" style={ciclo ? { animation: `barra ${ciclo.ms}ms linear forwards` } : { width: '100%' }} />}
+            </button>
           ))}
         </div>
-        <button type="button" aria-label="Próximo" onClick={() => manual(i + 1)} className="flex h-9 w-9 items-center justify-center rounded-full border border-ouro/30 text-ouro">
-          <ChevronRight size={18} />
+        <button type="button" aria-label="Próximo" onClick={() => manual(i + 1)} className="flex h-11 w-11 items-center justify-center rounded-full border border-ouro/40 bg-white/[.04] text-ouro transition hover:bg-ouro/10">
+          <ChevronRight size={20} />
         </button>
       </div>
     </div>

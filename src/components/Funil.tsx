@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, ChevronLeft, Lock, Sparkles } from 'lucide-react';
+import { AlertTriangle, ArrowRight, ChevronLeft, Lock, Sparkles } from 'lucide-react';
 import { caminhoDeVida, dataValida, expressao, idade, letras as letrasDe, motivacao, normalizarNome, primeiroNome, triangulo, valor, type Data } from '@/lib/numerologia';
 import { num, type Area } from '@/lib/numeros';
 import { AREAS, AREA_IDS, CENAS, CONSEQUENCIAS, MESES, TEMPOS, codificar, gen, type Genero, type Respostas } from '@/lib/quiz';
@@ -123,7 +123,7 @@ export function Funil() {
           <Escolha rotulo={AREAS[r.area].opcao} titulo="Qual dessas frases parece ter sido escrita sobre você?" opcoes={CENAS[r.area].map((c) => `“${gen(c.texto, g)}”`)} serif onEscolher={(cena) => ir('tempo', { cena })} />
         )}
         {tela === 'tempo' && r.area && r.cena !== undefined && (
-          <Escolha rotulo="Sobre isso" titulo="Há quanto tempo você vive isso?" opcoes={TEMPOS} onEscolher={(tempo) => ir('genero', { tempo })} />
+          <Escolha rotulo="Sobre isso" titulo="Há quanto tempo isso se repete na sua vida?" opcoes={TEMPOS} onEscolher={(tempo) => ir('genero', { tempo })} />
         )}
         {tela === 'genero' && <TelaGenero onEscolher={(genero) => ir('data', { genero })} />}
         {tela === 'data' && <TelaData g={g} inicial={r} onPronto={(d) => ir('caminho', d)} />}
@@ -418,13 +418,14 @@ function Caminho({ data, g, onSeguir }: { data: Data; g?: Genero; onSeguir: () =
             <p className="text-[15px] leading-snug text-marfim/85">
               <span className="block text-[11px] font-bold uppercase tracking-[.2em] text-alerta">Sua sombra</span>
               <b className="text-marfim">{gen(trava.titulo, g)}</b>
+              <span className="mt-1 block text-[13.5px] text-marfim/65">{gen(trava.texto, g)}</span>
             </p>
           </div>
         </div>
         <p className="mt-7 font-serif text-[22px] leading-snug text-marfim">
           Se o seu dom é esse, <span className="text-ouro-claro">por que ele ainda não virou resultado?</span>
         </p>
-        <p className="texto mt-2">A data mostra o seu potencial. O nome mostra o que está travando.</p>
+        <p className="texto mt-2">A data mostra o seu potencial. O nome mostra o que está travando, e enquanto isso não for visto, o mesmo problema continua voltando.</p>
         <button type="button" className="btn-ouro mt-7" onClick={onSeguir}>
           Descobrir o que trava <ArrowRight size={18} />
         </button>
@@ -496,7 +497,7 @@ function Famosos({ onSeguir }: { onSeguir: () => void }) {
           Eles não mudaram quem eram. <span className="text-ouro-claro">Mudaram a vibração que carregavam.</span>
         </p>
         <p className="texto mt-2 text-[15px]">
-          Você não precisa trocar de nome para mudar a sua. Mas precisa saber o que ela diz hoje: onde o seu nome te favorece, onde ele te trava e quais traumas ele ajuda a explicar. É isso que vamos ler agora.
+          Você não precisa trocar de nome para mudar a sua. Mas precisa saber o que ela diz hoje: onde o seu nome te favorece, onde ele te trava e quais traumas ele ajuda a explicar. <b className="text-marfim">Enquanto você não sabe o que o seu nome vibra, é ele que decide por você.</b>
         </p>
       </div>
       <button type="button" className="btn-ouro mt-7" onClick={onSeguir}>
@@ -568,6 +569,10 @@ function Vogais({ nome, g, onSeguir }: { nome: string; g?: Genero; onSeguir: () 
     return () => clearTimeout(t);
   }, [mot.partes.length]);
   const M = num(mot.numero);
+  const faltam = useMemo(() => {
+    const vs = new Set(letrasDe(nome).map(valor));
+    return [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((n) => !vs.has(n));
+  }, [nome]);
   return (
     <section className="pt-4 text-center">
       <p className="rotulo">As vogais do seu nome</p>
@@ -594,11 +599,36 @@ function Vogais({ nome, g, onSeguir }: { nome: string; g?: Genero; onSeguir: () 
       )}
       {fase >= 3 && (
         <div className="tela-entra">
-          <div className="mt-6 rounded-[22px] border border-alerta/35 bg-alerta/[.06] px-5 py-5">
-            <p className="font-serif text-[19px] leading-snug text-marfim">
-              O seu triângulo e o seu nome completo <span className="text-alerta">guardam pontos de bloqueio.</span>
+          <div className="mt-6 rounded-[22px] border border-alerta-vivo/45 bg-alerta-fundo px-5 py-5 shadow-[0_0_40px_-18px_rgba(255,77,99,.7)]">
+            <p className="flex items-center justify-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[.2em] text-alerta">
+              <AlertTriangle size={13} /> Bloqueios ativos no seu nome
             </p>
-            <p className="mt-2 text-[14.5px] leading-snug text-marfim/70">Números que faltam, padrões que se repetem e conflitos entre o que você sente e o que mostra. Eles aparecem no seu diagnóstico.</p>
+            <p className="mt-2 font-serif text-[21px] leading-snug text-marfim">
+              {faltam.length ? (
+                <>
+                  {faltam.length === 1 ? 'Um número ' : `${faltam.length} números `}
+                  <span className="text-alerta">{faltam.length === 1 ? 'falta' : 'faltam'} no seu nome</span>
+                </>
+              ) : (
+                <>
+                  O seu nome e o seu triângulo <span className="text-alerta">guardam pontos de bloqueio.</span>
+                </>
+              )}
+            </p>
+            {faltam.length > 0 && (
+              <div className="mt-4 flex flex-wrap justify-center gap-2">
+                {faltam.map((n) => (
+                  <span key={n} className="flex h-[58px] w-[52px] flex-col items-center justify-center rounded-xl border border-alerta-vivo/70 bg-alerta-escuro shadow-[0_0_18px_rgba(255,77,99,.45)]">
+                    <span className="font-serif text-[26px] leading-none text-white">{n}</span>
+                    <span className="mt-1 text-[8px] font-bold uppercase tracking-wider text-alerta">ausente</span>
+                  </span>
+                ))}
+              </div>
+            )}
+            <p className="mt-4 text-[15px] leading-snug text-marfim/80">
+              {faltam.length ? 'Cada número que falta é uma energia que você precisa buscar fora. É aí que a vida trava, e é por isso que o mesmo problema volta, ' : 'São esses pontos que fazem o mesmo problema voltar, '}
+              <b className="text-marfim">por mais que você se esforce.</b>
+            </p>
           </div>
           <button type="button" className="btn-ouro mt-7" onClick={onSeguir}>
             Continuar
@@ -617,7 +647,7 @@ function Depoimento({ g, onSeguir }: { g?: Genero; onSeguir: () => void }) {
       <div className="mt-6">
         <CarrosselPrints itens={prints.slice(0, 5)} intervalo={3500} />
       </div>
-      <p className="texto mt-6">Quando o bloqueio ganha nome, fica claro por que o mesmo problema se repete.</p>
+      <p className="texto mt-6">{gen('Elas também achavam que era falta de esforço. Quando o bloqueio ganhou nome, ficou claro por que o mesmo problema se repetia.', g)}</p>
       <button type="button" className="btn-ouro mt-7" onClick={onSeguir}>
         Continuar minha leitura
       </button>
@@ -642,7 +672,7 @@ function Especialista({ onSeguir }: { onSeguir: () => void }) {
 
 function Analise({ r, onFim }: { r: Respostas; onFim: () => void }) {
   const ls = letrasDe(r.nome);
-  const etapas = ['Somando os algarismos da sua data', `Convertendo as ${ls.length} letras do seu nome`, 'Separando vogais e consoantes', 'Procurando números ausentes', 'Montando o triângulo do nome completo', 'Cruzando os bloqueios com o que você vive'];
+  const etapas = ['Somando os algarismos da sua data', `Convertendo as ${ls.length} letras do seu nome`, 'Separando vogais e consoantes', 'Procurando números ausentes', 'Montando o triângulo do nome completo', 'Cruzando os bloqueios com o que você vive', 'Medindo o que isso já está te custando'];
   const [i, setI] = useState(0);
   useEffect(() => {
     if (i >= etapas.length) {

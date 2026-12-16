@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { AlertTriangle, ArrowRight, Lock } from 'lucide-react';
 import { AREAS, CENAS, gen, type Respostas } from '@/lib/quiz';
-import { diagnosticar, type Bloqueio, type Momento } from '@/lib/diagnostico';
+import { diagnosticar, diasParaAno, type Bloqueio, type Momento } from '@/lib/diagnostico';
 import { ANOS } from '@/lib/numeros';
 import { Revela } from './Resultado';
 import { Mandala } from './Simbolos';
@@ -178,9 +178,10 @@ function MomentoVida({ mo }: { mo: Momento }) {
         </p>
       )}
       {(mo.tempoLinha || mo.proximo) && (
-        <p className="mt-3 text-[13.5px] leading-snug text-marfim/60">
-          {mo.tempoLinha} {mo.proximo}
-        </p>
+        <div className="mt-3 rounded-2xl border-l-[3px] border-alerta-vivo bg-white/[.04] px-4 py-3 text-[14.5px] leading-snug text-marfim/90">
+          {mo.tempoLinha && <p>{mo.tempoLinha}</p>}
+          {mo.proximo && <p className={mo.tempoLinha ? 'mt-2 font-semibold text-marfim' : 'font-semibold text-marfim'}>{mo.proximo}</p>}
+        </div>
       )}
     </div>
   );
@@ -195,13 +196,14 @@ export function Diagnostico({ r, onSeguir, onDestravar }: { r: Respostas; onSegu
   const nB = d.bloqueios.length;
   const area = AREAS[r.area].titulo.toLowerCase();
   const titulos = d.bloqueios.map((b) => b.titulo.toLowerCase());
+  const dias = diasParaAno(m.anoRef);
   const lista = titulos.length > 1 ? `${titulos.slice(0, -1).join(', ')} e ${titulos.at(-1)}` : titulos[0];
   return (
     <div>
       <section className="cascata pt-2 text-center">
         <p className="rotulo">Etapa 1 · O seu diagnóstico</p>
         <h1 className="titulo mt-4 text-[29px]">
-          {d.primeiro}, o seu mapa tem um potencial alto <span className="text-alerta">e {nB} bloqueios segurando ele.</span>
+          {d.primeiro}, o seu mapa tem um potencial alto <span className="text-alerta">e {nB} bloqueios impedindo que ele vire prosperidade.</span>
         </h1>
       </section>
       <div className="mt-8 flex justify-center gap-4">
@@ -239,7 +241,7 @@ export function Diagnostico({ r, onSeguir, onDestravar }: { r: Respostas; onSegu
           <Medidor n={nB} />
         </div>
         <p className="texto mx-auto mt-4 max-w-[340px]">
-          Encontramos <b className="text-alerta">{nB} bloqueios ativos</b> no seu nome e na sua data. Cada um tem uma origem no seu mapa e um jeito de aparecer na sua vida.
+          Encontramos <b className="text-alerta">{nB} bloqueios ativos</b> no seu nome e na sua data. Cada um tem uma origem no seu mapa e um jeito de aparecer na sua vida, e eles estão agindo agora, mesmo que você não perceba.
         </p>
       </Revela>
 
@@ -283,6 +285,7 @@ export function Diagnostico({ r, onSeguir, onDestravar }: { r: Respostas; onSegu
         <div className="relative overflow-hidden rounded-[26px] border border-alerta-vivo/40 bg-alerta-fundo px-5 py-6">
           <p className="text-[10px] font-bold uppercase tracking-[.22em] text-alerta">O que isso já está custando</p>
           <p className="mt-3 font-serif text-[19px] italic leading-snug text-marfim/90">“{gen(cena.texto, g)}”</p>
+          <p className="mt-3 text-[15.5px] leading-snug text-marfim">{d.persona.dor}</p>
           <div className="mt-4 grid grid-cols-2 gap-2.5">
             {d.tempo && (
               <div className="rounded-2xl bg-white/[.05] px-3 py-3">
@@ -298,6 +301,17 @@ export function Diagnostico({ r, onSeguir, onDestravar }: { r: Respostas; onSegu
           <p className="mt-4 text-[15px] leading-snug text-marfim/80">
             Não é falta de esforço. Na numerologia, bloqueio que não é trabalhado <b className="text-marfim">volta em forma de padrão</b>, em {area} e no resto da vida.
           </p>
+          <div className="mt-4 rounded-2xl border border-alerta-vivo/40 bg-black/20 px-4 py-4">
+            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-alerta">Se nada mudar</p>
+            <ul className="mt-2.5 space-y-2">
+              {d.futuro.map((t) => (
+                <li key={t} className="flex gap-2.5 text-[15px] leading-snug text-marfim">
+                  <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-alerta-vivo shadow-[0_0_8px_rgba(255,77,99,.9)]" />
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </Revela>
 
@@ -308,18 +322,29 @@ export function Diagnostico({ r, onSeguir, onDestravar }: { r: Respostas; onSegu
 
       {/* Ciclo */}
       <Revela className="mt-6">
-        <div className="vidro flex items-center gap-4 px-5 py-5">
-          <div className="relative flex h-16 w-16 shrink-0 items-center justify-center">
-            <svg viewBox="0 0 64 64" className="absolute inset-0 animate-giraLento">
-              <circle cx="32" cy="32" r="30" fill="none" stroke="#D9B678" strokeOpacity=".5" strokeDasharray="2 5" />
-            </svg>
-            <span className="numero-grande text-[32px] text-ouro-claro">{d.ano.n}</span>
-          </div>
-          <div className="text-left">
-            <p className="text-[10px] font-bold uppercase tracking-[.2em] text-ouro">
-              Seu Ano Pessoal {m.anoRef} · {ano.tema}
-            </p>
-            <p className="mt-1 text-[14px] leading-snug text-marfim/80">{d.janela}</p>
+        <div className={`overflow-hidden rounded-[26px] border ${dias > 0 && dias <= 60 ? 'border-alerta-vivo/45' : 'border-ouro/20'} bg-gradient-to-b from-white/[.06] to-white/[.02]`}>
+          {dias > 0 && dias <= 60 && (
+            <div className="flex items-center justify-center gap-3 bg-alerta-vivo/15 px-5 py-3">
+              <span className="numero-grande text-[40px] text-white [text-shadow:0_0_20px_rgba(255,77,99,.8)]">{dias}</span>
+              <p className="text-left text-[14px] font-semibold leading-tight text-marfim">
+                {dias === 1 ? 'dia' : 'dias'} para o seu<br />
+                <span className="text-alerta">Ano Pessoal {m.anoRef} começar</span>
+              </p>
+            </div>
+          )}
+          <div className="flex items-center gap-4 px-5 py-5">
+            <div className="relative flex h-16 w-16 shrink-0 items-center justify-center">
+              <svg viewBox="0 0 64 64" className="absolute inset-0 animate-giraLento">
+                <circle cx="32" cy="32" r="30" fill="none" stroke="#D9B678" strokeOpacity=".5" strokeDasharray="2 5" />
+              </svg>
+              <span className="numero-grande text-[32px] text-ouro-claro">{d.ano.n}</span>
+            </div>
+            <div className="text-left">
+              <p className="text-[10.5px] font-bold uppercase tracking-[.2em] text-ouro">
+                Ano Pessoal {m.anoRef} · {ano.tema}
+              </p>
+              <p className="mt-1 text-[15px] leading-snug text-marfim/90">{d.janela}</p>
+            </div>
           </div>
         </div>
       </Revela>
@@ -332,7 +357,7 @@ export function Diagnostico({ r, onSeguir, onDestravar }: { r: Respostas; onSegu
           <p className="mt-3 font-serif text-[20px] leading-snug text-ameixa">
             {d.primeiro}, você tem o dom de <b>{d.dom.charAt(0).toLowerCase() + d.dom.slice(1)}</b>. O que trava a sua prosperidade não é falta de esforço: é <span className="text-alerta-escuro">{lista}</span>.
           </p>
-          <p className="mt-3 text-[15px] leading-snug text-ameixa/75">{gen(cena.retrato, g)} Enquanto esses pontos não forem trabalhados, o padrão tende a se repetir.</p>
+          <p className="mt-3 text-[15px] leading-snug text-ameixa/75">{gen(cena.retrato, g)} Enquanto esses pontos não forem trabalhados, o padrão continua: mais esforço, o mesmo resultado.</p>
         </div>
       </Revela>
 
@@ -340,7 +365,9 @@ export function Diagnostico({ r, onSeguir, onDestravar }: { r: Respostas; onSegu
         <p className="font-serif text-[24px] leading-snug text-marfim">
           A boa notícia: <span className="ouro-texto">bloqueio de nome se trabalha.</span>
         </p>
-        <p className="texto mt-2">Cada bloqueio tem uma chave. Veja como destravar os seus.</p>
+        <p className="texto mt-2">O mesmo mapa que mostra o que trava mostra o caminho até o que você quer:</p>
+        <p className="mx-auto mt-3 max-w-[340px] rounded-2xl border border-ouro/45 bg-ouro/[.08] px-4 py-3 font-serif text-[19px] leading-snug text-ouro-claro">{d.desejo}.</p>
+        <p className="texto mt-3">Cada bloqueio tem uma chave. Mas quanto mais tempo ele fica ativo, mais ele se fixa.</p>
         <button type="button" onClick={onSeguir} className="btn-ouro mt-6">
           Ver como destravar meus bloqueios <ArrowRight size={18} />
         </button>
