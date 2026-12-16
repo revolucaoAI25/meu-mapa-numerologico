@@ -231,6 +231,9 @@ export type Diagnostico = {
   futuro: string[];
   desejo: string;
   persona: Persona;
+  fundo: string;
+  efeito: string;
+  tentativas: string[];
 };
 
 export type Momento = {
@@ -335,6 +338,68 @@ const SE_NADA_MUDAR: Record<Area, string[]> = {
   reconhecimento: ['Você continua entregando mais do que recebe, enquanto outros sobem no seu lugar.', 'O preço baixo e o “sim” fácil viram a sua reputação.'],
   projetos: ['A ideia continua na gaveta, e alguém faz antes de você.', 'Cada recomeço do zero gasta a energia que faltaria para terminar.'],
   recomeco: ['Mais um ano no automático, esperando uma hora certa que não chega.', 'A fase de transição vira o seu jeito de viver.'],
+};
+
+/** O que está por trás de cada cena (uma leitura nova, não a repetição da resposta). */
+export const FUNDO_CENA: Record<Area, string[]> = {
+  dinheiro: [
+    'Quando o dinheiro acaba antes do mês, você para de planejar e passa a só sobreviver. Sem perceber, cada decisão vira “o que dá para pagar agora”, e nunca “o que eu quero construir”.',
+    'O mais pesado não é o imprevisto em si: é a sensação de que não adianta tentar guardar. Com o tempo, a gente para de tentar.',
+    'Dívida que não sai do lugar não pesa só no bolso. Ela ocupa a cabeça antes de dormir, aparece em cada notificação do celular e tira a vontade de olhar para o futuro.',
+    'Quando o esforço não vira reserva, nasce uma conclusão silenciosa: “para mim não dá”. E essa frase, repetida por anos, vira um teto.',
+  ],
+  reconhecimento: [
+    'Cada vez que você cobra abaixo do que vale, ensina o outro a pagar menos. E o medo de perder o cliente acaba custando mais do que o próprio cliente.',
+    'Quanto mais você assume sem pedir nada em troca, mais isso vira o esperado. O extra deixa de ser extra e passa a ser obrigação.',
+    'Ver alguém menos preparado passar na frente machuca de um jeito difícil de explicar: começa a dar a sensação de que o problema é você.',
+    'Quem resolve tudo calad{o|a} acaba invisível justamente por ser bo{m|a}. E a falta de reconhecimento vai virando cansaço.',
+  ],
+  projetos: [
+    'Cada ano que a ideia passa na gaveta, ela pesa um pouco mais. Não é só um projeto parado: é uma versão sua que ainda não aconteceu.',
+    'Toda vez que um começo não vai até o fim, a confiança em si mesm{o|a} perde um pouco. Depois de algumas vezes, você hesita até para começar.',
+    'O seu projeto nunca é urgente para ninguém além de você. Por isso ele perde sempre para o que grita mais alto.',
+  ],
+  recomeco: [
+    'Quando uma porta fecha, o maior risco não é a demora: é escolher a próxima no desespero, só para sair do vazio.',
+    'A comparação com a vida dos outros rouba energia justamente do passo que tiraria você do lugar.',
+    'O medo de errar de novo parece proteção, mas cobra caro: enquanto você espera ter certeza, a vida decide por você.',
+  ],
+};
+
+/** Como a consequência marcada respinga no resto da vida. */
+export const EFEITO: Record<Area, string[]> = {
+  dinheiro: [
+    'O cansaço do trabalho já pesa. Somado ao aperto, ele rouba até o descanso dos dias de folga.',
+    'Sem reserva, qualquer imprevisto vira crise, e a ansiedade fica de plantão o tempo todo.',
+    'A conversa sobre dinheiro vira a mais difícil da casa, e o que deveria unir vira motivo de distância.',
+    'Cada sonho adiado ensina você a querer menos, até o dia em que você para de sonhar para não se frustrar.',
+  ],
+  reconhecimento: [
+    'Ganhar menos do que vale mexe com a autoestima: aos poucos, você começa a acreditar no preço que pagam por você.',
+    'A cada oportunidade que não é sua, a vontade de se dedicar diminui, e isso começa a aparecer no seu trabalho também.',
+    'O excesso de trabalho tira tempo da família, da saúde e de você, e nem o reconhecimento vem para compensar.',
+    'Quando você duvida do seu valor, aceita menos em tudo: no trabalho, no dinheiro e até nas relações.',
+  ],
+  projetos: [
+    'O tempo que passa não volta, e a sensação de atraso vai virando arrependimento.',
+    'Sentir que você poderia mais e não consegue é uma frustração que aparece até nos dias bons.',
+    'Cada recomeço do zero cansa mais que o anterior, até o dia em que você desiste de recomeçar.',
+    'A comparação constante tira a alegria até das suas próprias conquistas.',
+  ],
+  recomeco: [
+    'Sem rumo, os dias passam iguais e a sensação de vazio vai ocupando espaço.',
+    'O medo de errar paralisa até as decisões pequenas, e a vida vai ficando menor.',
+    'No automático, você cumpre tudo e não vive nada. Um dia vira semana, a semana vira ano.',
+    'Ver a vida passar dá uma angústia que aparece à noite, quando tudo fica em silêncio.',
+  ],
+};
+
+/** O que a pessoa provavelmente já tentou (ataca o sintoma, não a origem). */
+export const TENTATIVAS: Record<Area, string[]> = {
+  dinheiro: ['Cortar gastos', 'Fazer planilha', 'Trabalhar mais ou fazer bico'],
+  reconhecimento: ['Trabalhar ainda mais', 'Fazer mais um curso', 'Esperar ser notad{o|a}'],
+  projetos: ['Fazer listas e planos', 'Esperar a motivação certa', 'Recomeçar do zero'],
+  recomeco: ['Pedir conselho a todo mundo', 'Esperar a hora certa', 'Mudar tudo de uma vez'],
 };
 
 type Persona = { dor: string; desejo: string; conquistas: [string, string, string] };
@@ -454,6 +519,9 @@ export function diagnosticar(r: Respostas, anoRef = ANO_REF): Diagnostico {
       const persona: Persona = { dor: gen(P.dor, g), desejo: gen(P.desejo, g), conquistas: P.conquistas.map((c) => gen(c, g)) as Persona['conquistas'] };
       return { persona, desejo: persona.desejo };
     })(),
+    fundo: gen(FUNDO_CENA[r.area][r.cena] ?? '', g),
+    efeito: gen(EFEITO[r.area][r.consequencia] ?? '', g),
+    tentativas: TENTATIVAS[r.area].map((t) => gen(t, g)),
     futuro: [`Mais um ano de ${pesa.replace(/^(o|a|os|as) /, '').replace(' e a ', ' e ')}.`, ...SE_NADA_MUDAR[r.area].map((t) => gen(t, g))],
     primeiro,
     mapa: m,

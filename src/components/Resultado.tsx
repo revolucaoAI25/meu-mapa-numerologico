@@ -491,6 +491,46 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
         <p className="texto mt-3">O {marca.produto} mostra quais são as suas e como usar cada uma.</p>
       </section>
 
+      {/* Por que nada resolveu: a lógica que leva ao mapa */}
+      {b1 && (
+        <Revela className="mt-8">
+          <div className="vidro px-5 py-6 text-left">
+            <p className="text-[10.5px] font-bold uppercase tracking-[.2em] text-alerta">Por que nada resolveu até agora</p>
+            <p className="mt-2 font-serif text-[21px] leading-snug text-marfim">{d.primeiro}, você provavelmente já tentou:</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {d.tentativas.map((t) => (
+                <span key={t} className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[.04] px-3 py-1.5 text-[13.5px] text-marfim/60 line-through decoration-alerta/70">
+                  <X size={13} className="text-alerta" /> {t}
+                </span>
+              ))}
+            </div>
+            <p className="mt-3 text-[15px] leading-snug text-marfim/85">E o problema voltou. Porque essas saídas mexem no que aparece, não no que provoca.</p>
+            <div className="mt-5">
+              {[
+                { r: 'O que você sente', t: d.pesa.charAt(0).toUpperCase() + d.pesa.slice(1), c: 'border-alerta/40 bg-alerta-fundo/70', l: 'text-alerta' },
+                { r: 'O que provoca', t: b1.titulo, c: 'border-alerta-vivo/60 bg-alerta-fundo', l: 'text-alerta', m: b1.marca },
+                { r: 'De onde vem', t: b1.origem, c: 'border-ouro/60 bg-ouro/[.09] shadow-[0_0_30px_-14px_rgba(217,182,120,.9)]', l: 'text-ouro', aqui: true },
+              ].map((x, k) => (
+                <Fragment key={x.r}>
+                  {k > 0 && <ChevronDown size={18} className="mx-auto my-1 text-marfim/35" />}
+                  <div className={`flex items-center gap-3 rounded-2xl border px-4 py-3 ${x.c}`}>
+                    {x.m && <span className="flex h-10 min-w-[40px] shrink-0 items-center justify-center rounded-xl bg-alerta-escuro px-1.5 font-serif text-[16px] text-white">{x.m}</span>}
+                    <div className="min-w-0 flex-1">
+                      <p className={`text-[10px] font-bold uppercase tracking-[.16em] ${x.l}`}>{x.r}</p>
+                      <p className="mt-0.5 text-[15.5px] font-semibold leading-snug text-marfim">{x.t}</p>
+                    </div>
+                    {x.aqui && <span className="shrink-0 rounded-full bg-ouro px-2.5 py-1 text-[11px] font-bold text-ameixa">O mapa age aqui</span>}
+                  </div>
+                </Fragment>
+              ))}
+            </div>
+            <p className="mt-5 text-[15.5px] leading-snug text-marfim/85">
+              <Md t={`Tudo o que você tentou mexe na primeira linha. O ${marca.produto} vai direto na última: mostra a origem de cada um dos seus ${d.bloqueios.length} bloqueios e a chave certa para ela. **É por isso que ele resolve onde o resto não resolveu.**`} />
+            </p>
+          </div>
+        </Revela>
+      )}
+
       {/* Sem × com */}
       <Revela className="mt-8">
         <div className="space-y-3 text-left">

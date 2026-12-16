@@ -285,7 +285,10 @@ export function Diagnostico({ r, onSeguir, onDestravar }: { r: Respostas; onSegu
         <div className="relative overflow-hidden rounded-[26px] border border-alerta-vivo/40 bg-alerta-fundo px-5 py-6">
           <p className="text-[10px] font-bold uppercase tracking-[.22em] text-alerta">O que isso já está custando</p>
           <p className="mt-3 font-serif text-[19px] italic leading-snug text-marfim/90">“{gen(cena.texto, g)}”</p>
-          <p className="mt-3 text-[15.5px] leading-snug text-marfim">{d.persona.dor}</p>
+          <div className="mt-4 border-l-[3px] border-alerta-vivo pl-4">
+            <p className="text-[10px] font-bold uppercase tracking-[.18em] text-alerta">O que está por trás disso</p>
+            <p className="mt-1 text-[15.5px] leading-snug text-marfim">{d.fundo}</p>
+          </div>
           <div className="mt-4 grid grid-cols-2 gap-2.5">
             {d.tempo && (
               <div className="rounded-2xl bg-white/[.05] px-3 py-3">
@@ -297,6 +300,10 @@ export function Diagnostico({ r, onSeguir, onDestravar }: { r: Respostas; onSegu
               <p className="text-[9.5px] font-bold uppercase tracking-[.16em] text-alerta">O que mais pesa</p>
               <p className="mt-1 font-serif text-[16px] leading-tight text-marfim">{d.pesa}</p>
             </div>
+          </div>
+          <div className="mt-4 rounded-2xl bg-white/[.05] px-4 py-3">
+            <p className="text-[10px] font-bold uppercase tracking-[.18em] text-alerta">E não fica só em {area}</p>
+            <p className="mt-1 text-[15px] leading-snug text-marfim">{d.efeito}</p>
           </div>
           <p className="mt-4 text-[15px] leading-snug text-marfim/80">
             Não é falta de esforço. Na numerologia, bloqueio que não é trabalhado <b className="text-marfim">volta em forma de padrão</b>, em {area} e no resto da vida.
@@ -357,7 +364,7 @@ export function Diagnostico({ r, onSeguir, onDestravar }: { r: Respostas; onSegu
           <p className="mt-3 font-serif text-[20px] leading-snug text-ameixa">
             {d.primeiro}, você tem o dom de <b>{d.dom.charAt(0).toLowerCase() + d.dom.slice(1)}</b>. O que trava a sua prosperidade não é falta de esforço: é <span className="text-alerta-escuro">{lista}</span>.
           </p>
-          <p className="mt-3 text-[15px] leading-snug text-ameixa/75">{gen(cena.retrato, g)} Enquanto esses pontos não forem trabalhados, o padrão continua: mais esforço, o mesmo resultado.</p>
+          <p className="mt-3 text-[15px] leading-snug text-ameixa/75">{d.persona.dor} Enquanto esses pontos não forem trabalhados, o padrão continua: mais esforço, o mesmo resultado.</p>
         </div>
       </Revela>
 
