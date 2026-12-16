@@ -33,15 +33,15 @@ export function NomeIdealView({ ni, g }: { ni: NomeIdeal; g?: Genero }) {
 
       {/* Hoje */}
       <div className={`rounded-2xl border px-4 py-4 ${atualNoAlvo ? 'border-ouro/40 bg-ouro/10' : 'border-alerta-vivo/45 bg-alerta-fundo'}`}>
-        <p className={`text-[11px] font-bold uppercase tracking-[.18em] ${atualNoAlvo ? 'text-ouro' : 'text-alerta-vivo'}`}>Como você se apresenta hoje</p>
+        <p className={`text-[11px] font-bold uppercase tracking-[.18em] ${atualNoAlvo ? 'text-ouro' : 'text-alerta-vivo'}`}>Seus dois primeiros nomes</p>
         <div className="mt-2 flex items-center gap-3">
           <p className="min-w-0 flex-1 font-serif text-[22px] leading-tight text-marfim">{ni.atual.nome}</p>
           <Bola n={ni.atual.numero} ouro={atualNoAlvo} className="h-11 w-11 text-[20px]" />
         </div>
         <p className="mt-2 text-[14px] leading-snug text-marfim/80">
           {atualNoAlvo
-            ? `Boa notícia: a forma que você já usa vibra no ${ni.alvo}. Use com intenção, em tudo o que você assina.`
-            : `Vibra no ${ni.atual.numero}, e não no ${ni.alvo}. Toda vez que você assina ou se apresenta assim, reforça a vibração que já tem, e não a que falta.`}
+            ? `Boa notícia: os seus dois primeiros nomes já vibram no ${ni.alvo}. Use com intenção, em tudo o que você assina.`
+            : `Vibra no ${ni.atual.numero}, e não no ${ni.alvo}. Se é assim que te chamam ou que você assina, você reforça a vibração que já tem, e não a que falta.`}
         </p>
       </div>
 
@@ -56,7 +56,7 @@ export function NomeIdealView({ ni, g }: { ni: NomeIdeal; g?: Genero }) {
         </div>
         <p className="mt-2 text-[14px] leading-snug text-marfim/80">
           {rec.origem === 'forma' && `Uma forma do seu próprio nome que já vibra no ${ni.alvo}. Nenhuma letra nova: só a escolha certa de quais partes usar.`}
-          {rec.origem === 'ajuste' && `A forma que você já usa, com um ajuste de grafia (${rec.como}), passa a vibrar no ${ni.alvo}. Foi o que Anitta fez ao acrescentar um T.`}
+          {rec.origem === 'ajuste' && `Uma forma do seu nome com um ajuste de grafia (${rec.como}): passa a vibrar no ${ni.alvo}. Foi o que Anitta fez ao acrescentar um T.`}
           {rec.origem === 'harmonia' && `Nenhuma forma do seu nome chega ao ${ni.alvo} sem mudar letras. Esta é a que mais se harmoniza com o seu Caminho ${ni.caminho}: use-a e traga o ${ni.alvo} pela prática das chaves.`}
         </p>
       </div>

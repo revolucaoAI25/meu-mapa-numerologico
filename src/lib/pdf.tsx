@@ -776,7 +776,7 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPd
             <Cartao titulo={`Por que o ${ni.alvo}`} cor="lilas" style={{ marginTop: 0 }}>
               <Text>{ni.porque}</Text>
             </Cartao>
-            <Cartao titulo="Como você se apresenta hoje" cor={ni.atual.base === ni.alvo ? 'verde' : 'alerta'} style={{ marginTop: 7 }}>
+            <Cartao titulo="Seus dois primeiros nomes" cor={ni.atual.base === ni.alvo ? 'verde' : 'alerta'} style={{ marginTop: 7 }}>
               <Text><Text style={{ fontFamily: 'Serif', fontSize: 13 }}>{ni.atual.nome}</Text>  ›  {ni.atual.numero}. {ni.atual.base === ni.alvo ? `Já vibra no ${ni.alvo}: use com intenção.` : `Repete o ${ni.atual.base}, e o ${ni.alvo} fica de fora.`}</Text>
             </Cartao>
           </View>
@@ -785,7 +785,7 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPd
           <Text style={s.rotulo}>O seu Nome Ideal</Text>
           <Text style={{ fontFamily: 'Serif', fontSize: 24, lineHeight: 1.3, marginTop: 6 }}>{ni.recomendado.nome}  ·  {ni.recomendado.numero}</Text>
           <Text style={{ fontSize: 9.3, textAlign: 'center', marginTop: 6, color: K.uva }}>
-            {ni.recomendado.origem === 'forma' ? `Uma forma do seu próprio nome que já vibra no ${ni.alvo}.` : ni.recomendado.origem === 'ajuste' ? `A forma que você usa, com um ajuste de grafia (${ni.recomendado.como}). Foi o que Anitta fez ao acrescentar um T.` : `A forma mais harmônica com o seu Caminho ${ni.caminho}. Traga o ${ni.alvo} pela prática das chaves.`}
+            {ni.recomendado.origem === 'forma' ? `Uma forma do seu próprio nome que já vibra no ${ni.alvo}.` : ni.recomendado.origem === 'ajuste' ? `Uma forma do seu nome com um ajuste de grafia (${ni.recomendado.como}). Foi o que Anitta fez ao acrescentar um T.` : `A forma mais harmônica com o seu Caminho ${ni.caminho}. Traga o ${ni.alvo} pela prática das chaves.`}
           </Text>
         </View>
         <Text style={[s.rotulo, { marginTop: 14 }]}>As formas do seu nome</Text>

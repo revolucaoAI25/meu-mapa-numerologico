@@ -504,7 +504,7 @@ export type NomeIdeal = {
   porque: string;
   caminho: number;
   ausentes: number[];
-  /** Como a pessoa provavelmente se apresenta hoje (primeiro + último nome). */
+  /** Os dois primeiros nomes: a forma mais comum de uso no dia a dia. */
   atual: FormaNome;
   formas: FormaNome[];
   melhor: FormaNome;
@@ -578,7 +578,18 @@ export function nomeIdeal(r: Respostas): NomeIdeal {
     .filter((k) => (vistos.has(k) ? false : (vistos.add(k), true)))
     .map(avaliar)
     .sort((a, b) => b.pontos - a.pontos || a.nome.length - b.nome.length);
-  const atual = avaliar(palavras.length >= 2 ? `${p0} ${palavras.at(-1)}` : p0);
+  // Forma do dia a dia: os dois primeiros nomes (mantendo um conectivo entre eles, como em "Maria das Graças").
+  const tokens = r.nome.trim().split(/\s+/).filter(Boolean);
+  const ate2: string[] = [];
+  for (const w of tokens) {
+    const con = CONECTIVOS.has(normalizarNome(w));
+    ate2.push(con ? w.toLowerCase() : capPalavra(w));
+    if (!con && ate2.filter((x) => !CONECTIVOS.has(normalizarNome(x))).length === 2) break;
+  }
+  while (ate2.length && CONECTIVOS.has(normalizarNome(ate2.at(-1)!))) ate2.pop();
+  const atual = avaliar(ate2.join(' ') || p0);
+  if (!formas.some((f) => f.nome === atual.nome)) formas.push(atual);
+  formas.sort((a, b) => b.pontos - a.pontos || a.nome.length - b.nome.length);
   const melhor = formas[0];
   const noAlvo = formas.filter((f) => f.base === alvo).length;
 
@@ -624,7 +635,7 @@ export function nomeIdeal(r: Respostas): NomeIdeal {
     'Quando você se apresenta: “Prazer, eu sou…”',
     'No cartão, na etiqueta ou no nome do seu produto',
   ].map((u) => gen(u, g));
-  const naForma = formas.find((f) => f.base === alvo);
+  const naForma = atual.base === alvo ? atual : formas.find((f) => f.base === alvo);
   const recomendado = naForma
     ? { nome: naForma.nome, numero: naForma.numero, origem: 'forma' as const }
     : ajustes[0]

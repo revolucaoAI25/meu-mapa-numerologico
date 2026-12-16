@@ -639,19 +639,23 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
           <p className="mt-2 text-[14.5px] leading-snug text-marfim/75">{ni.porque.split('. ')[0]}.</p>
           <div className={`mt-5 flex items-center gap-3 rounded-2xl border px-4 py-3 text-left ${ni.atual.base === ni.alvo ? 'border-ouro/40 bg-ouro/10' : 'border-alerta-vivo/45 bg-alerta-fundo'}`}>
             <div className="min-w-0 flex-1">
-              <p className={`text-[10.5px] font-bold uppercase tracking-[.18em] ${ni.atual.base === ni.alvo ? 'text-ouro' : 'text-alerta-vivo'}`}>Como você se apresenta hoje</p>
+              <p className={`text-[10.5px] font-bold uppercase tracking-[.18em] ${ni.atual.base === ni.alvo ? 'text-ouro' : 'text-alerta-vivo'}`}>Seus dois primeiros nomes</p>
               <p className="mt-0.5 font-serif text-[20px] leading-tight text-marfim">{ni.atual.nome}</p>
             </div>
             <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full font-serif text-[20px] ${ni.atual.base === ni.alvo ? 'bg-ouro text-ameixa' : 'border border-alerta-vivo/60 text-white'}`}>{ni.atual.numero}</span>
           </div>
-          {ni.atual.base !== ni.alvo && (
+          {ni.atual.base !== ni.alvo ? (
             <p className="mt-2 text-left text-[13.5px] leading-snug text-marfim/75">
-              Toda vez que você assina ou se apresenta assim, repete o {ni.atual.base}, e o {ni.alvo} continua de fora.
+              Se é assim que te chamam ou que você assina, você repete o {ni.atual.base}, e o {ni.alvo} continua de fora.
+            </p>
+          ) : (
+            <p className="mt-2 text-left text-[13.5px] leading-snug text-marfim/75">
+              <b className="text-ouro-claro">Boa notícia:</b> os seus dois primeiros nomes já vibram no {ni.alvo}. Mas quando você assina com o nome completo ou com o sobrenome, essa força se perde.
             </p>
           )}
           <div className="relative mt-4 overflow-hidden rounded-2xl border-2 border-ouro/60 bg-ouro/[.07] px-4 py-5">
-            <p className="text-[10.5px] font-bold uppercase tracking-[.2em] text-ouro">O seu Nome Ideal</p>
-            <p className="mt-2 select-none font-serif text-[26px] text-marfim blur-[7px]" aria-hidden>{ni.recomendado.nome.replace(/[^\s.]/g, (c, i: number) => (i === 0 ? c : 'aeinorstlm'[i % 10]))}</p>
+            <p className="text-[10.5px] font-bold uppercase tracking-[.2em] text-ouro">{ni.atual.base === ni.alvo ? 'Onde usar para potencializar' : 'O seu Nome Ideal'}</p>
+            <p className="mt-2 select-none font-serif text-[26px] text-marfim blur-[7px]" aria-hidden>{(ni.atual.base === ni.alvo ? ni.usos[0] : ni.recomendado.nome).replace(/[^\s.]/g, (c, i: number) => (i === 0 ? c : 'aeinorstlm'[i % 10]))}</p>
             <button type="button" onClick={irParaPreco} aria-label="Ver como liberar o seu Nome Ideal" className="absolute inset-0 flex items-end justify-center pb-3">
               <span className="flex items-center gap-1.5 rounded-full bg-ouro px-3 py-1 text-[11px] font-bold text-ameixa shadow-brilho animate-pulsa">
                 <Lock size={12} /> Liberar no mapa completo
