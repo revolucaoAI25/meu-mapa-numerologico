@@ -124,7 +124,7 @@ export async function enviarBump(a: Acesso, bumpId: string, chave?: string) {
   return enviar(
     a.e,
     `Seu complemento chegou: ${bump.nome} ✦`,
-    moldura(`${p ? `${p}, seu` : 'Seu'} complemento chegou`, `<b>${esc(bump.nome)}</b><br>${esc(bump.desc)}`, botao(`${linkMapa(t)}${ancora}`, `Abrir ${bump.nome}`) + `<tr><td style="padding-top:16px;font-size:13px;line-height:1.5;color:${K.malva}">O mapa completo chega em outro e-mail (“seu mapa numerológico está pronto”). Guarde os dois.</td></tr>`),
+    moldura(`${p ? `${p}, seu` : 'Seu'} complemento chegou`, `<b>${esc(bump.nome)}</b><br>${esc(bump.desc)}`, botao(`${linkMapa(t)}${ancora}`, `Abrir ${bump.nome}`) + `<tr><td style="padding-top:16px;font-size:13px;line-height:1.5;color:${K.malva}">Este link abre o seu mapa completo já com o complemento, na parte “Complementos”. Se comprou mais de um, qualquer um dos links mostra todos.</td></tr>`),
     chave,
   );
 }

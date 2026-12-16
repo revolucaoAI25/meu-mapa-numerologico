@@ -8,17 +8,35 @@ import { codificar, decodificar, type Respostas } from '@/lib/quiz';
 export function AcessoMapa({ r, nome, bumps, token }: { r: Respostas | null; nome: string; bumps: string[]; token: string }) {
   const [resp, setResp] = useState<Respostas | null>(r);
   const [pronto, setPronto] = useState(!!r);
+  const [tok, setTok] = useState(token);
+  const [salvo, setSalvo] = useState(!!r);
   useEffect(() => {
     if (r) return;
     try {
       const salvo = JSON.parse(localStorage.getItem('cdn:leitura') || 'null');
       const dec = decodificar(salvo?.codigo);
-      if (dec) setResp({ ...dec, nome: salvo.r?.nome || dec.nome });
+      if (dec) {
+        setResp({ ...dec, nome: salvo.r?.nome || dec.nome });
+        confirmar(salvo.codigo);
+      }
     } catch {
       /* ignore */
     }
     setPronto(true);
   }, [r]);
+  // Grava a leitura no pedido: o link do e-mail e o PDF passam a abrir com ela em qualquer aparelho.
+  async function confirmar(codigo: string) {
+    try {
+      const res = await fetch('/api/confirmar', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ t: token, codigo }) });
+      const j = await res.json();
+      if (j.t) {
+        setTok(j.t);
+        setSalvo(true);
+      }
+    } catch {
+      /* segue com o mapa calculado neste aparelho */
+    }
+  }
   if (!pronto) return null;
   if (!resp)
     return (
@@ -34,11 +52,12 @@ export function AcessoMapa({ r, nome, bumps, token }: { r: Respostas | null; nom
                 /* ignore */
               }
               setResp(x);
+              confirmar(codificar(x));
             }}
           />
         </div>
       </div>
     );
   // Com token: o PDF sai pelo token se o pedido trouxe a leitura; senão, pelo código calculado aqui.
-  return <MapaView r={resp} bumps={bumps} token={r ? token : undefined} />;
+  return <MapaView r={resp} bumps={bumps} token={r || salvo ? tok : undefined} />;
 }

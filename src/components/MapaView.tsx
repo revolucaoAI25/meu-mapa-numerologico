@@ -73,7 +73,7 @@ export function FormLeitura({ nomeInicial = '', onPronto }: { nomeInicial?: stri
   const chip = (on: boolean) => `rounded-2xl border px-3 py-2.5 text-left text-[14px] transition ${on ? 'border-ouro bg-ouro/15 text-marfim' : 'border-white/10 bg-white/[.03] text-marfim/75'}`;
   return (
     <div className="vidro space-y-5 px-5 py-6 text-left">
-      <p className="texto text-[15px]">Para calcular o seu mapa, confirme os dados abaixo. Eles ficam só neste aparelho.</p>
+      <p className="texto text-[15px]">Para calcular o seu mapa, confirme os dados abaixo. Use o nome completo de nascimento, como está na certidão.</p>
       <label className="block">
         <span className="rotulo">Nome completo de nascimento</span>
         <input value={nome} onChange={(e) => setNome(e.target.value)} className="mt-2 w-full rounded-2xl border border-ouro/30 bg-white/[.05] px-4 py-3 text-[17px] text-marfim outline-none focus:border-ouro" placeholder="Ex.: Marina Silva" />
@@ -650,7 +650,7 @@ export function MapaView({ r, bumps = [], token, avisoBumps = false }: { r: Resp
       )}
       {avisoBumps && (
         <p className="mt-14 rounded-2xl border border-ouro/20 bg-white/[.03] px-5 py-4 text-center text-[14px] leading-relaxed text-marfim/70">
-          Comprou {preco.bumps.map((b, i) => (<span key={b.id}>{i ? (i === preco.bumps.length - 1 ? ' ou ' : ', ') : ''}<b className="text-marfim">{b.nome}</b></span>))}? Os complementos chegam no seu e-mail, com um link próprio.
+          Comprou {preco.bumps.map((b, i) => (<span key={b.id}>{i ? (i === preco.bumps.length - 1 ? ' ou ' : ', ') : ''}<b className="text-marfim">{b.nome}</b></span>))}? Ele chega no seu e-mail em alguns minutos, e o link de lá abre este mapa já com o complemento.
         </p>
       )}
 

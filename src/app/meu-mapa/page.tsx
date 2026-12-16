@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { lerToken } from '@/lib/entrega';
+import { criarToken, lerToken } from '@/lib/entrega';
+import { consolidar } from '@/lib/server/acesso';
 import { decodificar } from '@/lib/quiz';
 import { AcessoMapa } from './AcessoMapa';
 
@@ -17,9 +18,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
       </main>
     );
   }
+  // Junta a leitura e todos os complementos pagos por este e-mail (pedidos chegam separados da Kiwify).
+  const tudo = await consolidar(a).catch(() => a);
+  const token = tudo === a ? t! : criarToken(tudo);
   return (
     <main className="wrap">
-      <AcessoMapa r={decodificar(a.r)} nome={a.n || ''} bumps={a.b || []} token={t!} />
+      <AcessoMapa r={decodificar(tudo.r)} nome={tudo.n || ''} bumps={tudo.b || []} token={token} />
     </main>
   );
 }
