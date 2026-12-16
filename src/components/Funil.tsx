@@ -416,7 +416,7 @@ function Caminho({ data, g, onSeguir }: { data: Data; g?: Genero; onSeguir: () =
           <div className="flex items-start gap-3 rounded-2xl border border-alerta/40 bg-alerta/[.07] px-4 py-3.5">
             <span className="mt-0.5 text-[18px] text-alerta">☾</span>
             <p className="text-[15px] leading-snug text-marfim/85">
-              <span className="block text-[11px] font-bold uppercase tracking-[.2em] text-alerta">Sua sombra</span>
+              <span className="block text-[11px] font-bold uppercase tracking-[.2em] text-alerta">Seu lado difícil</span>
               <b className="text-marfim">{gen(trava.titulo, g)}</b>
               <span className="mt-1 block text-[13.5px] text-marfim/65">{gen(trava.texto, g)}</span>
             </p>

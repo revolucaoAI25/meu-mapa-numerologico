@@ -386,7 +386,7 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPd
         <View style={{ marginTop: 14, flexDirection: 'row', alignItems: 'center', backgroundColor: K.ameixa, borderRadius: 12, padding: 12 }}>
           <Selo size={38} />
           <View style={{ marginLeft: 12, flex: 1 }}>
-            <Text style={{ fontFamily: 'Serif', fontStyle: 'italic', fontSize: 11, lineHeight: 1.4, color: K.ouroClaro }}>“Bloqueio de nome não é sentença. É um padrão. E padrão se trabalha.”</Text>
+            <Text style={{ fontFamily: 'Serif', fontStyle: 'italic', fontSize: 11, lineHeight: 1.4, color: K.ouroClaro }}>“Bloqueio de nome não é para sempre. É um padrão, e padrão dá para mudar.”</Text>
             <Text style={{ fontSize: 8, color: K.malva, marginTop: 3 }}>{especialista.nome} · {especialista.funcao}</Text>
           </View>
         </View>
@@ -558,7 +558,7 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPd
               <Cartao titulo="Sua luz" cor="verde" style={{ width: '49%' }}>
                 <Text>Uma facilidade para {G(N.facilidade)}. Pode aparecer quando {G(N.cena)}.</Text>
               </Cartao>
-              <Cartao titulo="Sua sombra" cor="alerta" style={{ width: '49%' }}>
+              <Cartao titulo="Seu lado difícil" cor="alerta" style={{ width: '49%' }}>
                 <Text>{G(N.atencao)}</Text>
               </Cartao>
             </View>
@@ -777,7 +777,7 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPd
               <Text>{ni.porque}</Text>
             </Cartao>
             <Cartao titulo="Seus dois primeiros nomes" cor={ni.atual.base === ni.alvo ? 'verde' : 'alerta'} style={{ marginTop: 7 }}>
-              <Text><Text style={{ fontFamily: 'Serif', fontSize: 13 }}>{ni.atual.nome}</Text>  ›  {ni.atual.numero}. {ni.atual.base === ni.alvo ? `Já vibra no ${ni.alvo}: use com intenção.` : `Repete o ${ni.atual.base}, e o ${ni.alvo} fica de fora.`}</Text>
+              <Text><Text style={{ fontFamily: 'Serif', fontSize: 13 }}>{ni.atual.nome}</Text>  ›  {ni.atual.numero}. {ni.atual.base === ni.alvo ? `Já vibra no ${ni.alvo}: use com intenção.` : `Repete o ${ni.atual.numero}, e o ${ni.alvo} fica de fora.`}</Text>
             </Cartao>
           </View>
         </View>
@@ -785,7 +785,7 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPd
           <Text style={s.rotulo}>O seu Nome Ideal</Text>
           <Text style={{ fontFamily: 'Serif', fontSize: 24, lineHeight: 1.3, marginTop: 6 }}>{ni.recomendado.nome}  ·  {ni.recomendado.numero}</Text>
           <Text style={{ fontSize: 9.3, textAlign: 'center', marginTop: 6, color: K.uva }}>
-            {ni.recomendado.origem === 'forma' ? `Uma forma do seu próprio nome que já vibra no ${ni.alvo}.` : ni.recomendado.origem === 'ajuste' ? `Uma forma do seu nome com um ajuste de grafia (${ni.recomendado.como}). Foi o que Anitta fez ao acrescentar um T.` : `A forma mais harmônica com o seu Caminho ${ni.caminho}. Traga o ${ni.alvo} pela prática das chaves.`}
+            {ni.recomendado.origem === 'forma' ? `Uma forma do seu próprio nome que já vibra no ${ni.alvo}.` : ni.recomendado.origem === 'ajuste' ? `Uma forma do seu nome com um ajuste na escrita (${ni.recomendado.como}). Foi o que Anitta fez ao acrescentar um T.` : `A forma mais harmônica com o seu Caminho ${ni.caminho}. Traga o ${ni.alvo} pela prática das chaves.`}
           </Text>
         </View>
         <Text style={[s.rotulo, { marginTop: 14 }]}>As formas do seu nome</Text>
@@ -801,7 +801,7 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPd
           ))}
         </View>
         {ni.ajustes.length > 0 && (
-          <Cartao titulo={`Ajustes de grafia que levam ao ${ni.alvo}`} cor="areia" style={{ marginTop: 10 }}>
+          <Cartao titulo={`Ajustes na escrita que levam ao ${ni.alvo}`} cor="areia" style={{ marginTop: 10 }}>
             {ni.ajustes.map((a) => (
               <Text key={a.para} style={{ marginTop: 2 }}>{a.de}  ›  <Text style={{ fontWeight: 700 }}>{a.para}</Text> ({a.numero}) · {a.como}</Text>
             ))}
@@ -1246,7 +1246,7 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPd
       <Page size="A4" style={s.escura}>
         <View style={{ flex: 1, margin: 22, borderWidth: 1, borderColor: K.ouro, borderRadius: 18, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 60 }}>
           <Selo size={64} />
-          <Text style={{ marginTop: 20, fontFamily: 'Serif', fontSize: 22, lineHeight: 1.3, textAlign: 'center', color: K.marfim }}>{nome}, o seu nome não é uma sentença.</Text>
+          <Text style={{ marginTop: 20, fontFamily: 'Serif', fontSize: 22, lineHeight: 1.3, textAlign: 'center', color: K.marfim }}>{nome}, o seu nome não é uma condenação.</Text>
           <Text style={{ fontFamily: 'Serif', fontSize: 22, lineHeight: 1.3, textAlign: 'center', color: K.ouro }}>É um mapa. E agora você sabe ler.</Text>
           <Ornamento />
           <Text style={{ fontSize: 10, color: K.malva, textAlign: 'center' }}>Volte a este material no início de cada mês. A numerologia é apresentada aqui como ferramenta simbólica de autoconhecimento e não substitui orientação profissional financeira, médica ou psicológica.</Text>

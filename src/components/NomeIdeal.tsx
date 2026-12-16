@@ -56,7 +56,7 @@ export function NomeIdealView({ ni, g }: { ni: NomeIdeal; g?: Genero }) {
         </div>
         <p className="mt-2 text-[14px] leading-snug text-marfim/80">
           {rec.origem === 'forma' && `Uma forma do seu próprio nome que já vibra no ${ni.alvo}. Nenhuma letra nova: só a escolha certa de quais partes usar.`}
-          {rec.origem === 'ajuste' && `Uma forma do seu nome com um ajuste de grafia (${rec.como}): passa a vibrar no ${ni.alvo}. Foi o que Anitta fez ao acrescentar um T.`}
+          {rec.origem === 'ajuste' && `Uma forma do seu nome com um ajuste na escrita (${rec.como}): passa a vibrar no ${ni.alvo}. Foi o que Anitta fez ao acrescentar um T.`}
           {rec.origem === 'harmonia' && `Nenhuma forma do seu nome chega ao ${ni.alvo} sem mudar letras. Esta é a que mais se harmoniza com o seu Caminho ${ni.caminho}: use-a e traga o ${ni.alvo} pela prática das chaves.`}
         </p>
       </div>
@@ -83,7 +83,7 @@ export function NomeIdealView({ ni, g }: { ni: NomeIdeal; g?: Genero }) {
       {/* Ajustes */}
       {ni.ajustes.length > 0 && (
         <div className="vidro px-4 py-5">
-          <p className="rotulo">Ajustes de grafia que levam ao {ni.alvo}</p>
+          <p className="rotulo">Ajustes na escrita que levam ao {ni.alvo}</p>
           <p className="mt-1 text-[13.5px] text-marfim/65">Como o T a mais de Anitta: a pronúncia continua a mesma, a vibração muda.</p>
           <ul className="mt-3 space-y-2.5">
             {ni.ajustes.map((a) => (

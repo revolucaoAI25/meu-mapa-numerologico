@@ -46,9 +46,9 @@ function Orbe({ n, rotulo, i }: { n: number; rotulo: string; i: number }) {
 }
 
 const TIPO: Record<Bloqueio['tipo'], string> = {
-  ausente: 'Número ausente',
+  ausente: 'Número que falta',
   sequencia: 'Padrão repetido',
-  caminho: 'Sombra do Caminho',
+  caminho: 'Lado difícil do Caminho',
   tensao: 'Conflito interno',
   excesso: 'Excesso',
 };
@@ -311,7 +311,7 @@ export function Diagnostico({ r, onSeguir, onDestravar }: { r: Respostas; onSegu
             {[
               { ic: Eye, rot: 'O que está por trás', t: d.fundo },
               { ic: Share2, rot: `E não fica só em ${area}`, t: d.efeito },
-              { ic: Repeat, rot: 'Por que não passa sozinho', t: `Não é falta de esforço: na numerologia, bloqueio que não é trabalhado volta em forma de padrão.` },
+              { ic: Repeat, rot: 'Por que não passa sozinho', t: `Não é falta de esforço: na numerologia, bloqueio que não é destravado volta sempre, do mesmo jeito.` },
             ].map(({ ic: Ic, rot, t }) => (
               <li key={rot} className="relative">
                 <span className="absolute -left-11 flex h-8 w-8 items-center justify-center rounded-full border border-alerta-vivo/70 bg-alerta-escuro text-white shadow-[0_0_12px_rgba(255,77,99,.45)]">
@@ -387,11 +387,11 @@ export function Diagnostico({ r, onSeguir, onDestravar }: { r: Respostas; onSegu
 
       <Revela className="mt-10 text-center">
         <p className="font-serif text-[24px] leading-snug text-marfim">
-          A boa notícia: <span className="ouro-texto">bloqueio de nome se trabalha.</span>
+          A boa notícia: <span className="ouro-texto">bloqueio de nome dá para destravar.</span>
         </p>
         <p className="texto mt-2">O mesmo mapa que mostra o que trava mostra o caminho até o que você quer:</p>
         <p className="mx-auto mt-3 max-w-[340px] rounded-2xl border border-ouro/45 bg-ouro/[.08] px-4 py-3 font-serif text-[19px] leading-snug text-ouro-claro">{d.desejo}.</p>
-        <p className="texto mt-3">Cada bloqueio tem uma chave. Mas quanto mais tempo ele fica ativo, mais ele se fixa.</p>
+        <p className="texto mt-3">Cada bloqueio tem uma chave. Mas quanto mais tempo ele fica ativo, mais difícil fica de soltar.</p>
         <button type="button" onClick={onSeguir} className="btn-ouro mt-6">
           Ver como destravar meus bloqueios <ArrowRight size={18} />
         </button>

@@ -279,7 +279,7 @@ const DESAFIO: Record<number, string> = {
 const FASE = [
   { nome: 'fase de formação', texto: 'É agora que os padrões do nome se fixam. O que você destravar nesta fase deixa de se repetir pelo resto da vida.' },
   { nome: 'fase de construção', texto: 'É a fase de juntar e crescer. Por isso um bloqueio de prosperidade pesa tanto agora: cada ano travado é um ano a menos de construção.' },
-  { nome: 'fase de consolidação', texto: 'Você já viu esse padrão voltar mais de uma vez. Não é azar: é a vibração do seu nome pedindo para ser trabalhada.' },
+  { nome: 'fase de firmar o que construiu', texto: 'Você já viu esse padrão voltar mais de uma vez. Não é azar: é a vibração do seu nome pedindo para ser trabalhada.' },
   { nome: 'fase de colheita', texto: 'O mapa diz que este é o tempo de colher o que é seu, e não de continuar carregando o que é dos outros.' },
 ];
 
@@ -317,7 +317,7 @@ export function momento(r: Respostas, ausentes: number[], b1: { titulo: string; 
     : t === 1 ? 'Um ou dois anos é o tempo que um bloqueio leva para sair do acaso e começar a se repetir.'
     : t === 0 ? 'Se começou há poucos meses, é o melhor momento para agir: o padrão ainda não se fixou.'
     : '';
-  const proximo = atual < 3 ? `Em ${r.ano + limites[atual] + 1} você entra no próximo período, regido pelo ${pinaculos[atual + 1].n}. O que não for destravado até lá tende a ir junto.` : '';
+  const proximo = atual < 3 ? `Em ${r.ano + limites[atual] + 1} você entra no próximo período, guiado pelo ${pinaculos[atual + 1].n}. O que não for destravado até lá tende a ir junto.` : '';
   return {
     idade: anos,
     pinaculos,
@@ -478,10 +478,10 @@ export function diagnosticar(r: Respostas, anoRef = ANO_REF): Diagnostico {
     seqNums[0]
       ? (() => {
           const q = seqs.find((x) => x.numero === seqNums[0])!;
-          return { tipo: 'sequencia', n: q.numero, marca: String(q.numero).repeat(Math.min(q.tamanho, 4)), origem: 'Sequência no triângulo do nome completo', titulo: SEQUENCIA[q.numero].titulo, texto: gen(SEQUENCIA[q.numero].texto, g) } as Bloqueio;
+          return { tipo: 'sequencia', n: q.numero, marca: String(q.numero).repeat(Math.min(q.tamanho, 4)), origem: 'Número que se repete no triângulo do seu nome', titulo: SEQUENCIA[q.numero].titulo, texto: gen(SEQUENCIA[q.numero].texto, g) } as Bloqueio;
         })()
       : null,
-    { tipo: 'caminho', n: C.n, marca: String(C.n), origem: `O lado sombra do Caminho ${C.n}`, titulo: trava.titulo, texto: trava.texto },
+    { tipo: 'caminho', n: C.n, marca: String(C.n), origem: `O lado difícil do seu Caminho ${C.n}`, titulo: trava.titulo, texto: trava.texto },
     licoes[1] ? { tipo: 'ausente', n: licoes[1].n, marca: String(licoes[1].n), origem: `O ${licoes[1].n} também falta no seu nome`, titulo: licoes[1].titulo, texto: licoes[1].texto } : null,
     m.motivacao.numero !== m.personalidade.numero
       ? {

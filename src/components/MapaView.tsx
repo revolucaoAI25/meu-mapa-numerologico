@@ -564,7 +564,7 @@ export function MapaView({ r, bumps = [], token, avisoBumps = false }: { r: Resp
           <Titulo rotulo="Complemento" id="nome-de-uso">Meu Nome de Uso</Titulo>
           <Revela className="mt-6">
             <div className="vidro px-5 py-6">
-              <p className="texto text-[15px]">Teste qualquer nome antes de usar: apelido, nome profissional, nome de casada ou o nome do seu negócio. Você vê os 3 números dele ao lado dos do seu nome de nascimento e, se ele não vibrar no seu {ni.alvo}, o ajuste de grafia que leva até lá.</p>
+              <p className="texto text-[15px]">Teste qualquer nome antes de usar: apelido, nome profissional, nome de casada ou o nome do seu negócio. Você vê os 3 números dele ao lado dos do seu nome de nascimento e, se ele não vibrar no seu {ni.alvo}, o ajuste na escrita que leva até lá.</p>
               <input value={uso} onChange={(e) => setUso(e.target.value)} placeholder="Ex.: Mari Silva Costa" className="mt-4 w-full rounded-2xl border border-ouro/30 bg-white/[.05] px-4 py-3 text-[17px] text-marfim outline-none focus:border-ouro" />
               {linhasUso && (
                 <div className="mt-5 space-y-4">

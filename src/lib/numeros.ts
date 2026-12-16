@@ -123,7 +123,7 @@ export const NUMEROS: Record<number, Numero> = {
   },
   3: {
     n: 3,
-    tema: 'Expressão',
+    tema: 'Comunicação',
     palavras: ['comunicação', 'criatividade', 'alegria'],
     tom: 'voz',
     facilidade: 'colocar em palavras o que estava confuso e deixar uma ideia viva para os outros',
@@ -524,7 +524,7 @@ export const ANOS: Record<number, { tema: string; texto: string[]; perguntas: [s
   1: {
     tema: 'Começos',
     texto: [
-      'O Ano Pessoal 1 abre um novo ciclo de nove anos. Na leitura simbólica, é tempo de plantar: decisões tomadas agora tendem a dar o tom dos próximos anos.',
+      'O Ano Pessoal 1 abre um novo ciclo de nove anos. É tempo de plantar: decisões tomadas agora tendem a dar o tom dos próximos anos.',
       'É um bom período para começar o que você vem adiando, assumir mais autonomia e confiar no próprio critério.',
     ],
     perguntas: ['O que eu quero começar que ainda não comecei?', 'Que decisão eu posso tomar sem pedir permissão?', 'O que eu quero plantar agora para colher daqui a alguns anos?'],
@@ -533,16 +533,16 @@ export const ANOS: Record<number, { tema: string; texto: string[]; perguntas: [s
   2: {
     tema: 'Parcerias',
     texto: [
-      'O Ano Pessoal 2 é tempo de cultivo. Na leitura simbólica, o que foi plantado precisa de paciência, cuidado e boas parcerias para crescer.',
+      'O Ano Pessoal 2 é tempo de cultivo. o que foi plantado precisa de paciência, cuidado e boas parcerias para crescer.',
       'É um bom período para acordos, conversas, aproximações e para observar os detalhes antes de acelerar.',
     ],
     perguntas: ['Que parceria merece mais cuidado agora?', 'Onde eu preciso de paciência em vez de pressa?', 'Que conversa adiada pode destravar algo importante?'],
     mes: 'cultivar parcerias',
   },
   3: {
-    tema: 'Expressão',
+    tema: 'Comunicação',
     texto: [
-      'O Ano Pessoal 3 é tempo de expansão social e criativa. Na leitura simbólica, é hora de mostrar, comunicar, criar e se permitir alegria.',
+      'O Ano Pessoal 3 é tempo de se mostrar. É hora de comunicar, criar, aparecer e se permitir alegria.',
       'É um bom período para divulgar um trabalho, retomar algo criativo e ampliar a sua rede, cuidando para não espalhar energia demais.',
     ],
     perguntas: ['O que eu quero mostrar ao mundo este ano?', 'Que conversa ou apresentação pode abrir portas?', 'Onde estou me dispersando e onde quero concentrar?'],
@@ -551,7 +551,7 @@ export const ANOS: Record<number, { tema: string; texto: string[]; perguntas: [s
   4: {
     tema: 'Bases',
     texto: [
-      'O Ano Pessoal 4 é tempo de construção. Na leitura simbólica, pede trabalho constante, organização e atenção ao que sustenta a sua vida: saúde, finanças, rotina.',
+      'O Ano Pessoal 4 é tempo de construção. pede trabalho constante, organização e atenção ao que sustenta a sua vida: saúde, finanças, rotina.',
       'É um bom período para criar sistemas, consolidar o que começou e cuidar das bases.',
     ],
     perguntas: ['Que base da minha vida precisa de reforço?', 'Que hábito pequeno, repetido, faria diferença?', 'O que eu preciso organizar para ter mais tranquilidade?'],
@@ -560,7 +560,7 @@ export const ANOS: Record<number, { tema: string; texto: string[]; perguntas: [s
   5: {
     tema: 'Mudanças',
     texto: [
-      'O Ano Pessoal 5 é tempo de movimento. Na leitura simbólica, traz mudanças, novidades, viagens e a vontade de liberdade.',
+      'O Ano Pessoal 5 é tempo de movimento. traz mudanças, novidades, viagens e a vontade de liberdade.',
       'É um bom período para se abrir ao novo, revisar o que ficou pequeno e fazer ajustes, escolhendo bem onde colocar a sua energia.',
     ],
     perguntas: ['O que ficou pequeno para mim?', 'Que mudança eu quero escolher, em vez de esperar que aconteça?', 'Onde eu preciso de mais liberdade e onde preciso de mais foco?'],
@@ -569,7 +569,7 @@ export const ANOS: Record<number, { tema: string; texto: string[]; perguntas: [s
   6: {
     tema: 'Responsabilidades',
     texto: [
-      'O Ano Pessoal 6 é tempo de cuidado. Na leitura simbólica, família, casa, relações e compromissos ganham destaque.',
+      'O Ano Pessoal 6 é tempo de cuidado. família, casa, relações e compromissos ganham destaque.',
       'É um bom período para harmonizar o lar, assumir responsabilidades que fazem sentido e também redistribuir as que pesam demais.',
     ],
     perguntas: ['Que responsabilidade eu quero assumir de verdade?', 'Qual eu posso dividir ou devolver?', 'Como eu posso cuidar de mim com o mesmo carinho com que cuido dos outros?'],
@@ -578,7 +578,7 @@ export const ANOS: Record<number, { tema: string; texto: string[]; perguntas: [s
   7: {
     tema: 'Reflexão',
     texto: [
-      'O Ano Pessoal 7 é tempo de pausa e aprofundamento. Na leitura simbólica, convida ao estudo, à introspecção e a entender o que realmente importa.',
+      'O Ano Pessoal 7 é tempo de pausa e aprofundamento. convida ao estudo, a olhar para dentro e a entender o que realmente importa.',
       'É um bom período para aprender, rever escolhas e ouvir a própria intuição, sem pressa de resultados externos.',
     ],
     perguntas: ['O que eu quero entender melhor sobre mim?', 'Que assunto merece o meu estudo agora?', 'Que resposta eu só vou encontrar em silêncio?'],
@@ -587,7 +587,7 @@ export const ANOS: Record<number, { tema: string; texto: string[]; perguntas: [s
   8: {
     tema: 'Colheita',
     texto: [
-      'O Ano Pessoal 8 é tempo de realização. Na leitura simbólica, favorece colher frutos, negociar, organizar finanças e assumir o seu poder pessoal.',
+      'O Ano Pessoal 8 é tempo de realização. favorece colher frutos, negociar, organizar finanças e assumir o seu poder pessoal.',
       'É um bom período para olhar números de frente, pedir o que é justo e tomar decisões firmes sobre recursos.',
     ],
     perguntas: ['O que eu já construí e ainda não estou colhendo?', 'Que negociação eu preciso fazer?', 'Que decisão sobre dinheiro eu venho adiando?'],
@@ -596,7 +596,7 @@ export const ANOS: Record<number, { tema: string; texto: string[]; perguntas: [s
   9: {
     tema: 'Encerramentos',
     texto: [
-      'O Ano Pessoal 9 fecha um ciclo de nove anos. Na leitura simbólica, é tempo de concluir, agradecer e soltar o que não cabe mais.',
+      'O Ano Pessoal 9 fecha um ciclo de nove anos. É tempo de concluir, agradecer e soltar o que não cabe mais.',
       'É um bom período para terminar pendências, fazer balanços e abrir espaço para o ciclo que começa no ano seguinte.',
     ],
     perguntas: ['O que eu preciso concluir antes de começar algo novo?', 'O que eu quero deixar para trás neste ciclo?', 'Pelo que eu sou grat{o|a} nesses últimos anos?'],

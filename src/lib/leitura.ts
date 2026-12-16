@@ -568,7 +568,7 @@ export function nomeIdeal(r: Respostas): NomeIdeal {
     else if (d.ausentes.includes(b)) { pontos += 2; motivos.push(`traz o ${b}, que também falta`); }
     if (b === caminho) { pontos += 2; motivos.push(`o mesmo número do seu Caminho`); }
     else if (familia(b) === familia(caminho)) { pontos += 2; motivos.push(`em harmonia com o seu Caminho ${caminho}`); }
-    if (n > 9) { pontos += 1; motivos.push(`número mestre ${n}`); }
+    if (n > 9) { pontos += 1; motivos.push(`${n}: número mestre, de força maior`); }
     if (nome.includes(' ')) pontos += 0.5;
     return { nome, numero: n, base: b, motivos, pontos };
   };

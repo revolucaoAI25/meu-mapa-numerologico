@@ -186,11 +186,11 @@ export function Carta({ nome, numero, posicao, potencial, pergunta }: { nome: st
 const FAQ = [
   ['Como recebo o meu mapa?', 'Assim que o pagamento é confirmado, você vê a página “Seu mapa está pronto” com o mapa para ler no celular e o PDF para baixar. O link também chega no seu e-mail.'],
   ['Preciso responder o quiz de novo?', 'Não. A compra fica ligada à leitura que você acabou de fazer, com o seu nome e a sua data.'],
-  ['O mapa é igual para todo mundo?', 'Não. Cada número é calculado com o seu nome completo de nascimento e a sua data, e a interpretação muda conforme a posição em que ele aparece e a combinação entre eles.'],
-  ['É assinatura?', 'Não. É um pagamento único de R$ 19,90. Os complementos do checkout são opcionais.'],
+  ['O mapa é igual para todo mundo?', 'Não. Cada número é calculado com o seu nome completo e a sua data de nascimento. E a leitura muda conforme o lugar em que cada número aparece e como eles se combinam.'],
+  ['É assinatura?', 'Não. É um pagamento único de R$ 19,90. Os extras que aparecem na hora do pagamento são opcionais.'],
   ['E se eu não gostar?', 'Você tem 7 dias de garantia. Se não fizer sentido para você, pede o reembolso e recebe o valor de volta.'],
-  ['O que são esses bloqueios?', 'São pontos do seu mapa que a numerologia associa a padrões repetidos: números que faltam no nome, sequências no triângulo e conflitos entre posições. O mapa explica cada um e traz uma prática para trabalhar.'],
-  ['A numerologia prevê o futuro?', 'Não é essa a proposta. O mapa é uma leitura simbólica para autoconhecimento: ele ajuda você a observar seus potenciais, tensões e escolhas por um ângulo novo.'],
+  ['O que são esses bloqueios?', 'São pontos do seu mapa ligados a problemas que se repetem: números que faltam no nome, números repetidos no triângulo e números que puxam você para lados diferentes. O mapa explica cada um e traz uma prática para destravar.'],
+  ['A numerologia prevê o futuro?', 'Não. O mapa é uma ferramenta de autoconhecimento: ajuda você a enxergar os seus talentos, os seus pontos fracos e as suas escolhas de um jeito novo.'],
 ];
 
 function Pergunta({ q, a }: { q: string; a: string }) {
@@ -453,7 +453,7 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
         '**Os 5 números do seu mapa**, com a conta de cada um: Caminho, Expressão, Motivação, Personalidade e Ano Pessoal',
         '**O triângulo do seu nome completo**, linha por linha, com as sequências que se repetem',
         '**A leitura integrada:** o que os seus números dizem juntos sobre dinheiro, trabalho e convivência',
-        `**O seu Nome Ideal:** a forma do seu próprio nome que vibra no ${ni.alvo}, os ajustes de grafia e onde usar`,
+        `**O seu Nome Ideal:** a forma do seu próprio nome que vibra no ${ni.alvo}, os ajustes na escrita e onde usar`,
         `**Um plano para ${area}**, a área que você escolheu, com a sua primeira chave`,
       ],
     },
@@ -507,11 +507,11 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
                 </span>
               ))}
             </div>
-            <p className="mt-3 text-[15px] leading-snug text-marfim/85">E o problema voltou. Porque essas saídas mexem no que aparece, não no que provoca.</p>
+            <p className="mt-3 text-[15px] leading-snug text-marfim/85">E o problema voltou. Essas saídas cuidam do que você sente, mas não do que causa o problema.</p>
             <div className="mt-5">
               {[
                 { r: 'O que você sente', t: d.pesa.charAt(0).toUpperCase() + d.pesa.slice(1), c: 'border-alerta/40 bg-alerta-fundo/70', l: 'text-alerta' },
-                { r: 'O que provoca', t: b1.titulo, c: 'border-alerta-vivo/60 bg-alerta-fundo', l: 'text-alerta', m: b1.marca },
+                { r: 'O que causa', t: b1.titulo, c: 'border-alerta-vivo/60 bg-alerta-fundo', l: 'text-alerta', m: b1.marca },
                 { r: 'De onde vem', t: b1.origem, c: 'border-ouro/60 bg-ouro/[.09] shadow-[0_0_30px_-14px_rgba(217,182,120,.9)]', l: 'text-ouro', aqui: true },
               ].map((x, k) => (
                 <Fragment key={x.r}>
@@ -527,7 +527,7 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
                 </Fragment>
               ))}
             </div>
-            <p className="mt-5 text-[15px] leading-snug text-marfim/75">O que você tentou mexe na primeira linha. O mapa vai direto na última: <b className="text-marfim">a origem de cada um dos seus {d.bloqueios.length} bloqueios, com a chave de cada um.</b></p>
+            <p className="mt-5 text-[15px] leading-snug text-marfim/75">O que você tentou cuida só do que você sente. O mapa vai direto na origem: <b className="text-marfim">a origem de cada um dos seus {d.bloqueios.length} bloqueios, com a chave de cada um.</b></p>
               <p className="mt-3 text-center font-serif text-[20px] leading-snug text-ouro-claro">Por isso ele resolve onde o resto não resolveu.</p>
           </div>
         </Revela>
@@ -646,7 +646,7 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
           </div>
           {ni.atual.base !== ni.alvo ? (
             <p className="mt-2 text-left text-[13.5px] leading-snug text-marfim/75">
-              Se é assim que te chamam ou que você assina, você repete o {ni.atual.base}, e o {ni.alvo} continua de fora.
+              Se é assim que te chamam ou que você assina, você repete o {ni.atual.numero}, e o {ni.alvo} continua de fora.
             </p>
           ) : (
             <p className="mt-2 text-left text-[13.5px] leading-snug text-marfim/75">
@@ -654,7 +654,7 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
             </p>
           )}
           <div className="relative mt-4 overflow-hidden rounded-2xl border-2 border-ouro/60 bg-ouro/[.07] px-4 py-5">
-            <p className="text-[10.5px] font-bold uppercase tracking-[.2em] text-ouro">{ni.atual.base === ni.alvo ? 'Onde usar para potencializar' : 'O seu Nome Ideal'}</p>
+            <p className="text-[10.5px] font-bold uppercase tracking-[.2em] text-ouro">{ni.atual.base === ni.alvo ? 'Onde usar para render mais' : 'O seu Nome Ideal'}</p>
             <p className="mt-2 select-none font-serif text-[26px] text-marfim blur-[7px]" aria-hidden>{(ni.atual.base === ni.alvo ? ni.usos[0] : ni.recomendado.nome).replace(/[^\s.]/g, (c, i: number) => (i === 0 ? c : 'aeinorstlm'[i % 10]))}</p>
             <button type="button" onClick={irParaPreco} aria-label="Ver como liberar o seu Nome Ideal" className="absolute inset-0 flex items-end justify-center pb-3">
               <span className="flex items-center gap-1.5 rounded-full bg-ouro px-3 py-1 text-[11px] font-bold text-ameixa shadow-brilho animate-pulsa">
@@ -663,7 +663,7 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
             </button>
           </div>
           <p className="mt-4 text-[14px] leading-snug text-marfim/75">
-            Analisamos {ni.formas.length} formas do seu nome{ni.ajustes.length ? ' e os ajustes de grafia possíveis' : ''}. Você não precisa ir ao cartório: <b className="text-marfim">basta saber qual forma usar.</b>
+            Analisamos {ni.formas.length >= 4 ? `${ni.formas.length} formas do seu nome` : 'as formas do seu nome'}{ni.ajustes.length ? ' e os ajustes na escrita possíveis' : ''}. Você não precisa ir ao cartório: <b className="text-marfim">basta saber qual forma usar.</b>
           </p>
         </div>
       </Revela>

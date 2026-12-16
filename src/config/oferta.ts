@@ -22,7 +22,7 @@ export const especialista = {
   /** Foto vertical (apresentação) e foto trabalhando (história). */
   retrato: '/img/especialista-retrato.jpg',
   trabalhando: '/img/especialista-trabalhando.jpg',
-  chamada: 'Bloqueio de nome não é sentença. É um padrão. E padrão se trabalha.',
+  chamada: 'Bloqueio de nome não é para sempre. É um padrão, e padrão dá para mudar.',
   bio: [
     'Helena chegou à numerologia procurando entender **por que tanto esforço não virava resultado** na própria vida: trabalhava muito, ganhava pouco e via tudo escapar.',
     '**No próprio nome encontrou a resposta.** Faltavam números, e um padrão se repetia no triângulo. Quando entendeu o que cada bloqueio pedia, começou a trabalhar um por um.',
@@ -35,7 +35,7 @@ export const preco = {
   principal: 19.9,
   de: 97,
   bumps: [
-    { id: 'nome-de-uso', nome: 'Meu Nome de Uso', preco: 9.9, desc: 'Teste qualquer nome antes de usar (apelido, nome profissional, de casada ou do seu negócio) e veja o ajuste de grafia que leva ao seu número ideal.' },
+    { id: 'nome-de-uso', nome: 'Meu Nome de Uso', preco: 9.9, desc: 'Teste qualquer nome antes de usar (apelido, nome profissional, de casada ou do seu negócio) e veja o ajuste na escrita que leva ao seu número ideal.' },
     { id: 'calendario', nome: 'Meu Calendário Numerológico 2027', preco: 7.9, desc: 'O seu 2027 mês a mês: o Mês Pessoal de cada mês, o foco, o que fazer, o que evitar e o que fazer com o dinheiro.' },
     { id: 'dias-de-ouro', nome: 'Meus Dias de Ouro 2027', preco: 9.9, desc: 'Os 365 dias de 2027 calculados pela sua data: os dias certos para cobrar, negociar e vender, para começar, para organizar as contas e para quitar dívidas.' },
   ],
@@ -94,6 +94,6 @@ export type Famoso = { id: string; nome: string; nascimento: string; foto: strin
 export const famosos: Famoso[] = [
   { id: 'silvio', nome: 'Silvio Santos', nascimento: 'Senor Abravanel', foto: '/img/famosos/silvio.jpg', credito: 'Alan Santos/PR, CC BY 2.0', nota: 'Senor virou Silvio e manteve o 3, o número da comunicação. Virou o maior comunicador da TV.' },
   { id: 'bonner', nome: 'William Bonner', nascimento: 'William Bonemer Júnior', foto: '/img/famosos/bonner.jpg', credito: 'Leo Cabral, CC BY 2.0', nota: 'Saiu do 4, o número do esforço, para o 3 da comunicação. Virou a voz do jornal mais visto do país.' },
-  { id: 'anitta', nome: 'Anitta', nascimento: 'Larissa de Macedo Machado', foto: '/img/anitta.jpg', credito: 'Jorge Jaramillo (JJxFile), CC BY-SA 4.0', nota: 'Do 3 para o 2, o número das parcerias. Poucas artistas fizeram tantos feats.' },
+  { id: 'anitta', nome: 'Anitta', nascimento: 'Larissa de Macedo Machado', foto: '/img/anitta.jpg', credito: 'Jorge Jaramillo (JJxFile), CC BY-SA 4.0', nota: 'Do 3 para o 2, o número das parcerias. Poucas artistas cantaram com tanta gente.' },
   { id: 'pele', nome: 'Pelé', nascimento: 'Edson Arantes do Nascimento', foto: '/img/pele.jpg', credito: 'El Gráfico (1970), domínio público', nota: 'Do 6 para o 2: o apelido vibra no mesmo número da data em que ele nasceu.' },
 ];
