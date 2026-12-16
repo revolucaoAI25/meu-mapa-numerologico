@@ -7,6 +7,7 @@ import { diagnosticar, diasParaAno, type Bloqueio, type Momento } from '@/lib/di
 import { ANOS } from '@/lib/numeros';
 import { Revela } from './Resultado';
 import { Mandala } from './Simbolos';
+import { Avaliacao } from './Prova';
 
 /** Grade 1–9 do nome: quantas vezes cada número aparece. Ausentes em vermelho. */
 export function GradeNumeros({ contagem, destaque = [] }: { contagem: number[]; destaque?: number[] }) {
@@ -395,6 +396,7 @@ export function Diagnostico({ r, onSeguir, onDestravar }: { r: Respostas; onSegu
         <button type="button" onClick={onSeguir} className="btn-ouro mt-6">
           Ver como destravar meus bloqueios <ArrowRight size={18} />
         </button>
+        <Avaliacao className="mt-5" mapas />
       </Revela>
     </div>
   );

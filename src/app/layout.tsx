@@ -31,6 +31,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <link rel="dns-prefetch" href="https://pay.kiwify.com.br" />
         <link rel="preconnect" href="https://pay.kiwify.com.br" crossOrigin="" />
+        {/* Internet lenta: guarda o primeiro toque numa opção antes do JavaScript carregar, para não perder o clique. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `document.addEventListener('click',function(e){if(window.__hidratado)return;var b=e.target&&e.target.closest&&e.target.closest('[data-area]');if(!b)return;window.__areaCedo=b.getAttribute('data-area');b.style.borderColor='#D9B678';b.style.opacity='.75';},true);`,
+          }}
+        />
         {pixelId ? (
           <script
             dangerouslySetInnerHTML={{

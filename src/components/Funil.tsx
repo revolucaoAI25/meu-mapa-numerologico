@@ -20,6 +20,7 @@ import { especialista, famosos, prints } from '@/config/oferta';
 import { ContaAnimada, NomeVogais, Triangulo } from './Contas';
 import { Estrela, IconeArea, Marca, Selo } from './Simbolos';
 import { CarrosselPrints } from './Prints';
+import { Avaliacao } from './Prova';
 import { CartaoEspecialista, Retrato } from './Especialista';
 export { Retrato };
 import dynamic from 'next/dynamic';
@@ -333,6 +334,15 @@ function TelaData({ g, inicial, onPronto }: { g?: Genero; inicial: Parcial; onPr
 /* ------------------------------------------------------------------ telas */
 
 function Abertura({ onEscolher }: { onEscolher: (a: Area) => void }) {
+  // Toque feito antes do JavaScript carregar (internet lenta): o script inline do layout guardou a escolha. Segue com ela.
+  useEffect(() => {
+    const w = window as unknown as { __areaCedo?: string; __hidratado?: boolean };
+    w.__hidratado = true;
+    const a = w.__areaCedo as Area | undefined;
+    w.__areaCedo = undefined;
+    if (a && AREA_IDS.includes(a)) onEscolher(a);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <section className="cascata pt-6 text-center">
       <Marca />
@@ -356,13 +366,14 @@ function Abertura({ onEscolher }: { onEscolher: (a: Area) => void }) {
           </span>
         ))}
       </div>
+      <Avaliacao className="mt-4" linha />
       <div className="filete mt-7">
         <Estrela className="h-3 w-3" />
       </div>
       <h2 className="mt-4 font-serif text-[22px] leading-snug text-marfim">O que mais está pesando na sua vida hoje?</h2>
       <div className="mt-5 space-y-3 text-left">
         {AREA_IDS.map((id) => (
-          <button key={id} type="button" className="opcao group" onClick={() => onEscolher(id)}>
+          <button key={id} type="button" data-area={id} className="opcao group" onClick={() => onEscolher(id)}>
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-ouro/40 bg-ameixa text-ouro transition group-hover:scale-110 group-hover:shadow-brilho">
               <IconeArea tipo={AREAS[id].icone} className="h-6 w-6" />
             </span>
@@ -644,6 +655,7 @@ function Depoimento({ g, onSeguir }: { g?: Genero; onSeguir: () => void }) {
     <section className="cascata pt-4 text-center">
       <p className="rotulo">Quem já fez o mapa</p>
       <h1 className="titulo mt-3 text-[27px]">{gen('Você não é a única pessoa que se reconhece nos números', g)}</h1>
+      <Avaliacao className="mt-3" mapas />
       <div className="mt-6">
         <CarrosselPrints itens={prints.slice(0, 5)} intervalo={3500} />
       </div>

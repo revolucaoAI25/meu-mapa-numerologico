@@ -14,6 +14,7 @@ import type { Conta } from '@/lib/numerologia';
 import { Estrela, Faiscas, Mandala, Selo } from './Simbolos';
 import { CartaoEspecialista } from './Especialista';
 import { CarrosselPrints } from './Prints';
+import { Avaliacao, Contador, mmss, useReserva } from './Prova';
 import { Diagnostico } from './Diagnostico';
 
 /* ----------------------------- utilidades ----------------------------- */
@@ -367,6 +368,7 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
   const g = r.genero;
   const area = AREAS[r.area].titulo.toLowerCase();
   const dias = diasParaAno(mc.anoRef);
+  const resta = useReserva(etapa === 2);
 
   useEffect(() => {
     if (etapa !== 2) {
@@ -482,6 +484,7 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
   return (
     <div className="pb-28">
       <Etapas etapa={2} onIr={ir} onVoltar={onVoltar} />
+      <Contador resta={resta} className="mb-6" />
 
       <section className="cascata text-center">
         <p className="rotulo">Etapa 2 · Como destravar</p>
@@ -740,7 +743,9 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
                 </span>
               ))}
             </div>
-            <p className="mt-6 text-[15px] text-marfim/50 line-through">de {brl(preco.de)}</p>
+            <Avaliacao className="mt-5" />
+            <Contador resta={resta} className="mt-4" />
+            <p className="mt-5 text-[15px] text-marfim/50 line-through">de {brl(preco.de)}</p>
             <p className="numero-grande text-[56px] text-ouro-claro">{brl(preco.principal)}</p>
             <p className="text-[13px] text-marfim/60">pagamento único · acesso na hora</p>
             <Cta className="mt-6 w-full" />
@@ -794,7 +799,11 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
         <div className="mx-auto max-w-[480px] px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3">
           <div className="flex items-center gap-3 rounded-[22px] border border-ouro/40 bg-ameixa-noite/90 p-2 pl-4 shadow-cartao backdrop-blur-lg">
             <div className="text-left">
-              <p className="text-[11px] leading-none text-marfim/50 line-through">{brl(preco.de)}</p>
+              {resta !== null && resta > 0 ? (
+                <p className="font-mono text-[11.5px] leading-none tabular-nums text-alerta-vivo">⏱ {mmss(resta)}</p>
+              ) : (
+                <p className="text-[11px] leading-none text-marfim/50 line-through">{brl(preco.de)}</p>
+              )}
               <p className="font-serif text-[20px] leading-tight text-ouro-claro">{brl(preco.principal)}</p>
             </div>
             <a href={href} onClick={comprar} className="btn-ouro flex-1 !py-3 !text-[15px]">

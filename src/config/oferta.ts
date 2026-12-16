@@ -31,6 +31,9 @@ export const especialista = {
   selos: ['Numerologia pitagórica', 'Leitura de nome e data', 'Criadora do Ritual das 7 Chaves'],
 };
 
+/** Prova social exibida no funil (nota, avaliações e mapas entregues). Mantenha alinhado com os números reais da oferta. */
+export const prova = { nota: '4,9', avaliacoes: '1.463', mapas: '27 mil' };
+
 export const preco = {
   principal: 19.9,
   de: 97,
