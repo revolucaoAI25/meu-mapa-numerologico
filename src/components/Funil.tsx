@@ -349,11 +349,13 @@ function Abertura({ onEscolher }: { onEscolher: (a: Area) => void }) {
     ev.preventDefault();
     etapaFunil('comecou');
     setIniciado(true);
-    requestAnimationFrame(() => document.getElementById('perguntas')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    window.scrollTo({ top: 0 });
   };
   return (
     <section className="cascata pt-6 text-center">
       <Marca />
+      {!iniciado && (
+        <>
       <div className="relative mx-auto mt-7 h-32 w-32">
         <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(242,221,174,.35),transparent_68%)] animate-pulsa" />
         <Selo className="relative h-32 w-32 drop-shadow-[0_0_30px_rgba(217,182,120,.55)]" animado />
@@ -375,16 +377,16 @@ function Abertura({ onEscolher }: { onEscolher: (a: Area) => void }) {
         ))}
       </div>
       <Avaliacao className="mt-4" linha />
-      {!iniciado && (
         <div className="mt-7">
           <a href="#perguntas" onClick={comecar} className="btn-ouro inline-flex w-full max-w-[360px] items-center justify-center gap-2">
             Começar meu teste gratuito <ArrowRight size={18} />
           </a>
           <p className="mt-2.5 text-[12.5px] text-marfim/60">Leva 2 minutos · resultado na hora</p>
         </div>
+        </>
       )}
-      <div id="perguntas" className={`perguntas scroll-mt-4 ${iniciado ? 'block tela-entra' : 'hidden'}`}>
-      <div className="filete mt-7">
+      <div id="perguntas" className={`perguntas ${iniciado ? 'block tela-entra' : 'hidden'}`}>
+      <div className="filete mt-6">
         <Estrela className="h-3 w-3" />
       </div>
       <p className="rotulo mt-4">Pergunta 1</p>
