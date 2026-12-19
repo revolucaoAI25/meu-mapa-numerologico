@@ -3,6 +3,7 @@
 /** Etapas do funil, na ordem em que aparecem no painel. Só o nome da etapa é enviado (nunca respostas). */
 export const ETAPAS_FUNIL = [
   ['abertura', 'Abriu a página'],
+  ['comecou', 'Clicou em começar'],
   ['cena', 'Escolheu a área da vida'],
   ['tempo', 'Marcou a situação'],
   ['genero', 'Disse há quanto tempo'],

@@ -341,8 +341,16 @@ function Abertura({ onEscolher }: { onEscolher: (a: Area) => void }) {
     const a = w.__areaCedo as Area | undefined;
     w.__areaCedo = undefined;
     if (a && AREA_IDS.includes(a)) onEscolher(a);
+    if (window.location.hash === '#perguntas') setIniciado(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  const [iniciado, setIniciado] = useState(false);
+  const comecar = (ev: { preventDefault(): void }) => {
+    ev.preventDefault();
+    etapaFunil('comecou');
+    setIniciado(true);
+    requestAnimationFrame(() => document.getElementById('perguntas')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  };
   return (
     <section className="cascata pt-6 text-center">
       <Marca />
@@ -367,10 +375,20 @@ function Abertura({ onEscolher }: { onEscolher: (a: Area) => void }) {
         ))}
       </div>
       <Avaliacao className="mt-4" linha />
+      {!iniciado && (
+        <div className="mt-7">
+          <a href="#perguntas" onClick={comecar} className="btn-ouro inline-flex w-full max-w-[360px] items-center justify-center gap-2">
+            Começar meu teste gratuito <ArrowRight size={18} />
+          </a>
+          <p className="mt-2.5 text-[12.5px] text-marfim/60">Leva 2 minutos · resultado na hora</p>
+        </div>
+      )}
+      <div id="perguntas" className={`perguntas scroll-mt-4 ${iniciado ? 'block tela-entra' : 'hidden'}`}>
       <div className="filete mt-7">
         <Estrela className="h-3 w-3" />
       </div>
-      <h2 className="mt-4 font-serif text-[22px] leading-snug text-marfim">O que mais está pesando na sua vida hoje?</h2>
+      <p className="rotulo mt-4">Pergunta 1</p>
+      <h2 className="mt-2 font-serif text-[22px] leading-snug text-marfim">O que mais está pesando na sua vida hoje?</h2>
       <div className="mt-5 space-y-3 text-left">
         {AREA_IDS.map((id) => (
           <button key={id} type="button" data-area={id} className="opcao group" onClick={() => onEscolher(id)}>
@@ -384,6 +402,7 @@ function Abertura({ onEscolher }: { onEscolher: (a: Area) => void }) {
             <ArrowRight size={18} className="shrink-0 text-ouro/60" />
           </button>
         ))}
+      </div>
       </div>
       <div className="mt-7 flex items-center justify-center gap-3">
         <Retrato className="h-11 w-11" />

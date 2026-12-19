@@ -2,7 +2,7 @@ import { dbOn, rest } from '@/lib/server/db';
 
 export const runtime = 'nodejs';
 
-const VALIDAS = new Set(['abertura', 'cena', 'tempo', 'genero', 'data', 'caminho', 'famosos', 'nome', 'vogais', 'depoimento', 'especialista', 'trava', 'resultado', 'solucao', 'preco', 'checkout']);
+const VALIDAS = new Set(['abertura', 'comecou', 'cena', 'tempo', 'genero', 'data', 'caminho', 'famosos', 'nome', 'vogais', 'depoimento', 'especialista', 'trava', 'resultado', 'solucao', 'preco', 'checkout']);
 const corta = (v: unknown, n: number) => (typeof v === 'string' && v ? v.slice(0, n) : null);
 
 /** Etapas do funil para o painel. Sempre responde 204 e nunca atrasa a página. */
