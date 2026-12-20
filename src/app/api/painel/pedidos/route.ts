@@ -4,7 +4,7 @@ import { ehAdmin, json } from '@/lib/server/painel';
 
 export const runtime = 'nodejs';
 
-type Cliente = { email: string; nome: string | null; leitura: string | null; bumps: string[]; pedidos: Pedido[]; ultimo: string; link: string | null; principal: boolean; estornado: boolean };
+type Cliente = { email: string; nome: string | null; leitura: string | null; bumps: string[]; pedidos: Pedido[]; ultimo: string; link: string | null; linkEditar: string | null; principal: boolean; estornado: boolean };
 
 /** Junta os pedidos de um e-mail: um link só, com a leitura e todos os complementos pagos. */
 function agrupar(pedidos: Pedido[]): Cliente[] {
@@ -16,8 +16,11 @@ function agrupar(pedidos: Pedido[]): Cliente[] {
     const leitura = ps.find((p) => p.tipo === 'principal' && p.leitura)?.leitura || ps.find((p) => p.leitura)?.leitura || null;
     const nome = ps.find((p) => p.nome)?.nome || null;
     let link: string | null = null;
+    let linkEditar: string | null = null;
     try {
       link = linkMapa(criarToken({ e: email, n: nome || undefined, r: leitura || undefined, b: bumps, o: ps[0]?.pedido }));
+      // Link de correção: reabre o formulário de nome e data; a nova leitura substitui a antiga.
+      linkEditar = linkMapa(criarToken({ e: email, n: nome || undefined, b: bumps, o: ps[0]?.pedido, ed: 1 }));
     } catch {
       link = null;
     }
@@ -29,6 +32,7 @@ function agrupar(pedidos: Pedido[]): Cliente[] {
       pedidos: ps,
       ultimo: ps.map((p) => p.criado_em).sort().pop() || '',
       link,
+      linkEditar,
       principal: pagos.some((p) => p.tipo === 'principal'),
       estornado: ps.some((p) => p.tipo === 'principal' && p.status !== 'pago'),
     };

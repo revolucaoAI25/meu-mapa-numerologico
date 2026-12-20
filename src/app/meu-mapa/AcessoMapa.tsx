@@ -5,13 +5,16 @@ import { FormLeitura, MapaView } from '@/components/MapaView';
 import { codificar, decodificar, type Respostas } from '@/lib/quiz';
 
 /** Mapa do comprador. Se o pedido chegou sem a leitura, pede nome e data (ou usa a leitura salva neste aparelho). */
-export function AcessoMapa({ r, nome, bumps, token }: { r: Respostas | null; nome: string; bumps: string[]; token: string }) {
+export function AcessoMapa({ r, nome, bumps, token, editar = false }: { r: Respostas | null; nome: string; bumps: string[]; token: string; editar?: boolean }) {
   const [resp, setResp] = useState<Respostas | null>(r);
   const [pronto, setPronto] = useState(!!r);
   const [tok, setTok] = useState(token);
   const [salvo, setSalvo] = useState(!!r);
   useEffect(() => {
-    if (r) return;
+    if (r || editar) {
+      setPronto(true);
+      return;
+    }
     try {
       const salvo = JSON.parse(localStorage.getItem('cdn:leitura') || 'null');
       const dec = decodificar(salvo?.codigo);
@@ -23,7 +26,7 @@ export function AcessoMapa({ r, nome, bumps, token }: { r: Respostas | null; nom
       /* ignore */
     }
     setPronto(true);
-  }, [r]);
+  }, [r, editar]);
   // Grava a leitura no pedido: o link do e-mail e o PDF passam a abrir com ela em qualquer aparelho.
   async function confirmar(codigo: string) {
     try {
@@ -41,7 +44,8 @@ export function AcessoMapa({ r, nome, bumps, token }: { r: Respostas | null; nom
   if (!resp)
     return (
       <div className="pt-10">
-        <h1 className="titulo text-center">Vamos calcular o seu mapa</h1>
+        <h1 className="titulo text-center">{editar ? 'Corrija seus dados' : 'Vamos calcular o seu mapa'}</h1>
+        {editar && <p className="texto mt-2 text-center">Confira o nome completo de nascimento e a data. Ao confirmar, seu mapa é refeito com os dados corretos.</p>}
         <div className="mt-6">
           <FormLeitura
             nomeInicial={nome}

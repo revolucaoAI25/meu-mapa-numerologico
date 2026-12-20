@@ -21,6 +21,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
   // Junta a leitura e todos os complementos pagos por este e-mail (pedidos chegam separados da Kiwify).
   const tudo = await consolidar(a).catch(() => a);
   const token = tudo === a ? t! : criarToken(tudo);
+  // Link de correção: abre o formulário mesmo que já exista leitura (o token original segue para o /api/confirmar).
+  if (a.ed) {
+    return (
+      <main className="wrap">
+        <AcessoMapa r={null} nome={tudo.n || ''} bumps={tudo.b || []} token={t!} editar />
+      </main>
+    );
+  }
   return (
     <main className="wrap">
       <AcessoMapa r={decodificar(tudo.r)} nome={tudo.n || ''} bumps={tudo.b || []} token={token} />

@@ -4,7 +4,7 @@ import { nomeArquivo, respostasDaUrl } from '@/lib/resolver';
 export const runtime = 'nodejs';
 
 export async function GET(req: Request) {
-  const { r, bumps } = respostasDaUrl(new URL(req.url));
+  const { r, bumps } = await respostasDaUrl(new URL(req.url));
   if (!r) return new Response('Leitura não encontrada. Abra o mapa pelo link do e-mail.', { status: 404 });
   const par = (new URL(req.url).searchParams.get('par') || '').slice(0, 120);
   let pdf: Buffer;

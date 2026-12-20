@@ -5,7 +5,7 @@ import { ETAPAS_FUNIL } from '@/lib/funil';
 import { preco } from '@/config/oferta';
 
 type Pedido = { pedido: string; tipo: string; produto: string | null; valor_centavos: number | null; status: string; email_ok: boolean | null; email_erro: string | null; criado_em: string };
-type Cliente = { email: string; nome: string | null; leitura: string | null; bumps: string[]; pedidos: Pedido[]; ultimo: string; link: string | null; principal: boolean; estornado: boolean };
+type Cliente = { email: string; nome: string | null; leitura: string | null; bumps: string[]; pedidos: Pedido[]; ultimo: string; link: string | null; linkEditar: string | null; principal: boolean; estornado: boolean };
 type Funil = {
   etapas: Record<string, number>;
   origens: { utm_campaign: string; utm_content: string; sessoes: number; checkouts: number }[];
@@ -187,6 +187,7 @@ function ClienteCard({ c, onMudou }: { c: Cliente; onMudou: () => void }) {
       {c.link && !c.estornado && (
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <Copiar texto={c.link} rotulo="Copiar link do mapa" />
+          {c.linkEditar && <Copiar texto={c.linkEditar} rotulo="Copiar link de correção dos dados" />}
           <a href={c.link} target="_blank" rel="noreferrer" className="rounded-full border border-ouro/40 px-4 py-2 text-xs font-bold text-ouro">
             Abrir
           </a>

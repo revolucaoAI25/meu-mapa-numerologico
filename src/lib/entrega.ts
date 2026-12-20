@@ -7,7 +7,8 @@ export const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || 'http://localh
 const segredo = () => process.env.ENTREGA_SECRET || '';
 
 /** e: e-mail · n: nome · o: pedido · b: complementos comprados · r: leitura (código cdn_… do quiz) */
-export type Acesso = { e: string; n?: string; o?: string; b?: string[]; r?: string };
+/** ed = link de correção liberado no painel: reabre o formulário e a nova leitura substitui a anterior. */
+export type Acesso = { e: string; n?: string; o?: string; b?: string[]; r?: string; ed?: 1 };
 
 export const BUMP_IDS = preco.bumps.map((b) => b.id);
 

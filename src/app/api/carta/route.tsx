@@ -10,7 +10,7 @@ const fonte = (f: string) => readFile(path.join(process.cwd(), 'assets', 'fontes
 
 /** Carta do Meu Nome em PNG no formato de tela de celular (1080×1920). */
 export async function GET(req: Request) {
-  const { r } = respostasDaUrl(new URL(req.url));
+  const { r } = await respostasDaUrl(new URL(req.url));
   if (!r) return new Response('Leitura não encontrada.', { status: 404 });
   const c = mapaCompleto(r).carta;
   const [serif, sans] = await Promise.all([fonte('serif.woff'), fonte('sans-700.woff')]);
