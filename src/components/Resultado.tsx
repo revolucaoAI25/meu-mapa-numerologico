@@ -489,7 +489,7 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
       {/* Problemas → chaves, logo no topo */}
       <Revela className="mt-6">
         <div className="vidro space-y-2.5 px-4 py-5">
-          <p className="mb-1 flex items-center justify-between text-[10.5px] font-bold uppercase tracking-[.18em]"><span className="text-alerta">O que te trava</span><span className="text-ouro">A chave no seu mapa</span></p>
+          <p className="mb-1 flex items-center justify-between text-[13px] font-bold"><span className="text-alerta">O que te trava</span><span className="text-ouro">A chave no seu mapa</span></p>
           {d.bloqueios.map((b) => (
             <div key={b.titulo} className="flex items-center gap-2.5">
               <span className="flex h-11 min-w-[44px] items-center justify-center rounded-xl border border-alerta-vivo/60 bg-alerta-escuro px-1.5 font-serif text-[15px] text-white">{b.marca}</span>
@@ -508,8 +508,8 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
       {b1 && (
         <Revela className="mt-8">
           <div className="vidro px-5 py-6 text-left">
-            <p className="text-[10.5px] font-bold uppercase tracking-[.2em] text-alerta">Por que nada resolveu até agora</p>
-            <p className="mt-2 font-serif text-[21px] leading-snug text-marfim">{d.primeiro}, você provavelmente já tentou:</p>
+            <h2 className="font-serif text-[25px] leading-tight text-marfim">Por que nada resolveu <span className="text-alerta">até agora?</span></h2>
+            <p className="mt-2 text-[16px] leading-snug text-marfim/85">{d.primeiro}, você provavelmente já tentou:</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {d.tentativas.map((t) => (
                 <span key={t} className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[.04] px-3 py-1.5 text-[13.5px] text-marfim/60 line-through decoration-alerta/70">
@@ -529,7 +529,7 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
                   <div className={`flex items-center gap-3 rounded-2xl border px-4 py-3 ${x.c}`}>
                     {x.m && <span className="flex h-10 min-w-[40px] shrink-0 items-center justify-center rounded-xl bg-alerta-escuro px-1.5 font-serif text-[16px] text-white">{x.m}</span>}
                     <div className="min-w-0 flex-1">
-                      <p className={`text-[10px] font-bold uppercase tracking-[.16em] ${x.l}`}>{x.r}</p>
+                      <p className={`text-[12px] font-bold uppercase tracking-[.12em] ${x.l}`}>{x.r}</p>
                       <p className="mt-0.5 text-[15.5px] font-semibold leading-snug text-marfim">{x.t}</p>
                     </div>
                     {x.aqui && <span className="shrink-0 rounded-full bg-ouro px-2.5 py-1 text-[11px] font-bold text-ameixa">O mapa age aqui</span>}
@@ -547,8 +547,8 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
       <Revela className="mt-12">
         <div className="moldura relative overflow-hidden rounded-[30px] border border-ouro/60 bg-gradient-to-b from-[#3A2C48] to-ameixa-noite px-5 pb-7 pt-8 text-center shadow-brilho">
           <Mandala className="absolute -left-20 -top-20 h-60 w-60 opacity-20" />
-          <p className="rotulo">A solução para os seus {d.bloqueios.length} bloqueios</p>
-          <h2 className="mt-3 font-serif text-[30px] leading-[1.1] text-marfim">
+          <p className="font-serif text-[22px] leading-snug text-marfim">A solução para os seus {d.bloqueios.length} bloqueios se chama:</p>
+          <h2 className="mt-2 font-serif text-[32px] leading-[1.1] text-marfim">
             Meu Mapa Numerológico <span className="ouro-texto">da Prosperidade</span>
           </h2>
           <p className="mx-auto mt-3 max-w-[340px] text-[15.5px] leading-snug text-marfim/80">
@@ -583,7 +583,7 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
       <Revela className="mt-8">
         <div className="space-y-3 text-left">
           <div className="rounded-[22px] border border-alerta-vivo/50 bg-alerta-fundo px-5 py-4 shadow-[0_0_40px_-20px_rgba(255,77,99,.8)]">
-            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-alerta">Se você fechar esta página</p>
+            <p className="font-serif text-[21px] leading-tight text-alerta">Se você fechar esta página:</p>
             <ul className="mt-3 space-y-2.5">
               {[`Os ${d.bloqueios.length} bloqueios continuam ativos`, d.futuro[0], `Você entra em ${mc.anoRef} repetindo o mesmo padrão`].map((t) => (
                 <li key={t} className="flex items-start gap-2.5 text-[15.5px] leading-snug text-marfim">
@@ -594,7 +594,7 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
             </ul>
           </div>
           <div className="rounded-[22px] border border-ouro/55 bg-ouro/[.08] px-5 py-4 shadow-[0_0_40px_-22px_rgba(217,182,120,.8)]">
-            <p className="text-[11px] font-bold uppercase tracking-[.2em] text-ouro">Com o seu mapa completo</p>
+            <p className="font-serif text-[21px] leading-tight text-ouro">Com o seu mapa da prosperidade:</p>
             <p className="mt-2 font-serif text-[19px] leading-snug text-ouro-claro">{d.desejo}.</p>
             <ul className="mt-3 space-y-2.5">
               {['Você sabe exatamente o que trava e de onde vem', 'Recebe uma chave prática para cada bloqueio', `Passa a assinar e se apresentar com um nome que vibra no ${ni.alvo}`, ...d.persona.conquistas.slice(0, 1)].map((t) => (
@@ -611,7 +611,8 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
       {/* Página do mapa */}
       {b1 && (
         <Revela className="mt-12">
-          <p className="rotulo text-center">Uma página do seu mapa</p>
+          <h2 className="titulo text-center text-[26px]">Veja por dentro: <span className="ouro-texto">uma página do seu mapa</span></h2>
+          <p className="texto mt-2 text-center">Cada um dos seus {d.bloqueios.length} bloqueios vem explicado assim, com a chave para destravar.</p>
           <div className="relative mx-auto mt-5 max-w-[360px] rotate-[-1deg]">
             <div className="papel overflow-hidden px-5 pb-5 pt-5 text-left">
               <div className="flex items-center justify-between">
@@ -646,7 +647,7 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
       {/* Nome Ideal (prévia) */}
       <Revela className="mt-12">
         <div className="vidro moldura px-5 py-6 text-center">
-          <p className="rotulo">Seu Nome Ideal</p>
+          <p className="font-serif text-[19px] text-ouro-claro">E dentro do mapa: o seu Nome Ideal</p>
           <h3 className="mt-3 font-serif text-[24px] leading-tight text-marfim">
             {d.primeiro}, o número ideal para o seu nome é o <span className="ouro-texto">{ni.alvo}</span>.
           </h3>
@@ -654,7 +655,7 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
           <p className="mt-2 text-[14.5px] leading-snug text-marfim/75">{ni.porque.split('. ')[0]}.</p>
           <div className={`mt-5 flex items-center gap-3 rounded-2xl border px-4 py-3 text-left ${ni.atual.base === ni.alvo ? 'border-ouro/40 bg-ouro/10' : 'border-alerta-vivo/45 bg-alerta-fundo'}`}>
             <div className="min-w-0 flex-1">
-              <p className={`text-[10.5px] font-bold uppercase tracking-[.18em] ${ni.atual.base === ni.alvo ? 'text-ouro' : 'text-alerta-vivo'}`}>Seus dois primeiros nomes</p>
+              <p className={`text-[12px] font-bold uppercase tracking-[.12em] ${ni.atual.base === ni.alvo ? 'text-ouro' : 'text-alerta-vivo'}`}>Seus dois primeiros nomes</p>
               <p className="mt-0.5 font-serif text-[20px] leading-tight text-marfim">{ni.atual.nome}</p>
             </div>
             <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full font-serif text-[20px] ${ni.atual.base === ni.alvo ? 'bg-ouro text-ameixa' : 'border border-alerta-vivo/60 text-white'}`}>{ni.atual.numero}</span>
@@ -669,7 +670,7 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
             </p>
           )}
           <div className="relative mt-4 overflow-hidden rounded-2xl border-2 border-ouro/60 bg-ouro/[.07] px-4 py-5">
-            <p className="text-[10.5px] font-bold uppercase tracking-[.2em] text-ouro">{ni.atual.base === ni.alvo ? 'Onde usar para render mais' : 'O seu Nome Ideal'}</p>
+            <p className="text-[12px] font-bold uppercase tracking-[.12em] text-ouro">{ni.atual.base === ni.alvo ? 'Onde usar para render mais' : 'O seu Nome Ideal'}</p>
             <p className="mt-2 select-none font-serif text-[26px] text-marfim blur-[7px]" aria-hidden>{(ni.atual.base === ni.alvo ? ni.usos[0] : ni.recomendado.nome).replace(/[^\s.]/g, (c, i: number) => (i === 0 ? c : 'aeinorstlm'[i % 10]))}</p>
             <button type="button" onClick={irParaPreco} aria-label="Ver como liberar o seu Nome Ideal" className="absolute inset-0 flex items-end justify-center pb-3">
               <span className="flex items-center gap-1.5 rounded-full bg-ouro px-3 py-1 text-[11px] font-bold text-ameixa shadow-brilho animate-pulsa">
@@ -687,8 +688,8 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
       <Divisor />
       <section className="text-center">
         <Revela>
-          <p className="rotulo">O que você recebe</p>
-          <h2 className="titulo mt-3 text-[27px]">{marca.produto}</h2>
+          <h2 className="titulo text-[28px]">Tudo o que vem no <span className="ouro-texto">seu mapa</span></h2>
+          <p className="mt-2 font-serif text-[19px] text-ouro-claro">{marca.produto}</p>
           <p className="texto mt-2">Edição {mc.anoRef}. Um mapa pessoal, feito com o seu nome completo e a sua data, para ler no celular e baixar em PDF.</p>
         </Revela>
         <Revela className="mt-8">
@@ -722,14 +723,14 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
 
       {/* Especialista */}
       <Revela className="mt-12">
-        <p className="rotulo mb-4 text-center">Quem criou o método</p>
+        <h2 className="titulo mb-5 text-center text-[26px]">Quem está por trás do mapa</h2>
         <CartaoEspecialista />
       </Revela>
 
       {/* Prints */}
       <Revela className="mt-12 text-center">
-        <p className="rotulo">Quem já recebeu o mapa</p>
-        <h2 className="titulo mt-3 text-[26px]">O que chega no WhatsApp da Casa</h2>
+        <h2 className="titulo text-[26px]">Quem já recebeu o mapa</h2>
+        <p className="texto mt-2">Mensagens que chegam todos os dias no WhatsApp da Casa.</p>
         <div className="mt-6">
           <CarrosselPrints />
         </div>
@@ -741,7 +742,7 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
         <Revela>
           <div className="moldura relative overflow-hidden rounded-[30px] border border-ouro/60 bg-gradient-to-b from-[#3A2C48] to-ameixa-noite px-5 pb-7 pt-8 text-center shadow-brilho">
             <Mandala className="absolute -right-16 -top-16 h-56 w-56 opacity-25" />
-            <p className="rotulo">Mapa completo + 3 bônus</p>
+            <p className="font-serif text-[19px] text-ouro-claro">Mapa completo + 3 bônus</p>
             <p className="mt-2 font-serif text-[22px] leading-tight text-marfim">{marca.produto}</p>
             <p className="mt-1 font-serif text-[15px] italic text-ouro-claro">de {mc.nome}</p>
             <div className="mx-auto mt-5 flex max-w-[300px] flex-wrap justify-center gap-1.5">
@@ -776,7 +777,7 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
 
       {/* FAQ */}
       <Revela className="mt-12">
-        <p className="rotulo text-center">Perguntas frequentes</p>
+        <h2 className="titulo text-center text-[26px]">Perguntas frequentes</h2>
         <div className="mt-4">
           {FAQ.map(([q, a]) => (
             <Pergunta key={q} q={q} a={a} />
