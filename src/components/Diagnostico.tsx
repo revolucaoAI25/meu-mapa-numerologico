@@ -94,7 +94,7 @@ function CartaoBloqueio({ b, i, contagem, area, onDestravar }: { b: Bloqueio; i:
       <article className="relative overflow-hidden rounded-[24px] border border-alerta-vivo/45 bg-gradient-to-b from-alerta-fundo via-[#221019] to-ameixa-noite shadow-[0_0_40px_-18px_rgba(255,77,99,.7)]">
         <div className="flex items-center gap-2 bg-alerta-vivo/15 px-5 py-2">
           <AlertTriangle size={14} className="text-alerta-vivo" />
-          <p className="text-[10px] font-bold uppercase tracking-[.2em] text-alerta">
+          <p className="text-[12px] font-bold uppercase tracking-[.14em] text-alerta">
             Bloqueio {i + 1} · {TIPO[b.tipo]}
           </p>
         </div>
@@ -115,7 +115,7 @@ function CartaoBloqueio({ b, i, contagem, area, onDestravar }: { b: Bloqueio; i:
           )}
           <p className="mt-4 text-[15.5px] leading-snug text-marfim/85">{b.texto}</p>
           <div className="mt-3 rounded-2xl border-l-[3px] border-alerta-vivo bg-white/[.04] px-4 py-3">
-            <p className="text-[10px] font-bold uppercase tracking-[.18em] text-alerta">Como aparece em {area}</p>
+            <p className="text-[13px] font-bold text-alerta">Como aparece em {area}</p>
             <p className="mt-1 text-[15px] font-medium leading-snug text-marfim">{b.sintoma}</p>
           </div>
           <button type="button" onClick={onDestravar} className="mt-3 flex w-full items-center gap-3 rounded-2xl border border-ouro/25 bg-ouro/[.05] px-4 py-2.5 text-left transition hover:bg-ouro/10">
@@ -135,10 +135,10 @@ function MomentoVida({ mo }: { mo: Momento }) {
   const [faseNome, faseTexto] = mo.fase.split('|');
   return (
     <div className="vidro px-5 py-6 text-left">
-      <p className="text-[10px] font-bold uppercase tracking-[.22em] text-ouro">Por que isso pesa agora</p>
-      <h3 className="mt-2 font-serif text-[22px] leading-tight text-marfim">
+      <h3 className="font-serif text-[25px] leading-tight text-marfim">Por que isso pesa <span className="text-alerta">mais agora</span></h3>
+      <p className="mt-1.5 font-serif text-[19px] leading-snug text-marfim/90">
         {mo.idade} anos: a sua <span className="ouro-texto">{faseNome}</span>
-      </h3>
+      </p>
       {/* Linha dos 4 pináculos */}
       <div className="mt-9 flex gap-1.5">
         {mo.pinaculos.map((p, i) => {
@@ -162,16 +162,6 @@ function MomentoVida({ mo }: { mo: Momento }) {
         })}
       </div>
       <p className="mt-4 text-[14.5px] leading-snug text-marfim/80">{faseTexto}</p>
-      <div className="mt-4 space-y-2.5">
-        <div className="rounded-2xl bg-white/[.04] px-4 py-3">
-          <p className="text-[9.5px] font-bold uppercase tracking-[.16em] text-ouro">Este período pede</p>
-          <p className="mt-1 text-[14.5px] leading-snug text-marfim/90">{mo.pede.replace(/^./, (c) => c.toUpperCase())}.</p>
-        </div>
-        <div className="rounded-2xl bg-white/[.04] px-4 py-3">
-          <p className="text-[9.5px] font-bold uppercase tracking-[.16em] text-alerta">O seu desafio agora · {mo.desafio.n}</p>
-          <p className="mt-1 text-[14.5px] leading-snug text-marfim/90">{mo.desafio.texto.replace(/^./, (c) => c.toUpperCase())}.</p>
-        </div>
-      </div>
       {mo.liga.texto && (
         <p className={`mt-4 rounded-2xl px-4 py-3 text-[14.5px] leading-snug ${mo.liga.forte ? 'border border-alerta-vivo/40 bg-alerta-fundo text-marfim' : 'text-marfim/80'}`}>
           {mo.liga.forte && <AlertTriangle size={15} className="mb-0.5 mr-1.5 inline text-alerta" />}
@@ -228,7 +218,7 @@ export function Diagnostico({ r, onSeguir, onDestravar }: { r: Respostas; onSegu
       <Revela className="mt-9">
         <div className="vidro relative overflow-hidden px-5 pb-6 pt-6 text-center ring-1 ring-ouro/40">
           <Mandala className="pointer-events-none absolute -right-14 -top-14 h-48 w-48 opacity-25" />
-          <p className="text-[10px] font-bold uppercase tracking-[.22em] text-ouro">☀ O que o seu mapa tem de forte</p>
+          <p className="text-[13.5px] font-semibold text-ouro">☀ O que o seu mapa tem de forte</p>
           <p className="mt-2 font-serif text-[30px] leading-tight">
             <span className="ouro-texto">{d.arquetipo}</span>
           </p>
@@ -263,39 +253,10 @@ export function Diagnostico({ r, onSeguir, onDestravar }: { r: Respostas; onSegu
         ))}
       </div>
 
-      {/* Planos */}
-      <Revela className="mt-10">
-        <div className="vidro px-5 py-6">
-          <p className="text-[10px] font-bold uppercase tracking-[.22em] text-ouro">Onde a energia do seu nome está</p>
-          <div className="mt-4 space-y-3">
-            {d.planos.map((p) => {
-              const fraco = p.nome === d.planoFraco;
-              return (
-                <div key={p.nome}>
-                  <div className="flex items-baseline justify-between text-[13.5px]">
-                    <span className={fraco ? 'font-bold text-alerta' : 'text-marfim/85'}>
-                      {p.nome}
-                      {fraco && ' · em falta'}
-                    </span>
-                    <span className={fraco ? 'text-alerta' : 'text-ouro-claro'}>{p.pct}%</span>
-                  </div>
-                  <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-white/[.07]">
-                    <div className={`h-full rounded-full ${fraco ? 'bg-alerta-vivo shadow-[0_0_10px_rgba(255,77,99,.8)]' : 'bg-gradient-to-r from-ouro-escuro to-ouro-claro'}`} style={{ width: `${Math.max(4, p.pct)}%` }} />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          <p className="mt-4 text-[14.5px] leading-snug text-marfim/80">
-            Sobra força no plano <b className="text-ouro-claro">{d.planoForte}</b>. Falta no <b className="text-alerta">{d.planoFraco}</b>: {gen(d.planos.find((p) => p.nome === d.planoFraco)!.fraco, g)} tende a custar mais para você.
-          </p>
-        </div>
-      </Revela>
-
       {/* Custo: efeito dominó */}
       <Revela className="mt-6">
         <div className="relative overflow-hidden rounded-[26px] border border-alerta-vivo/40 bg-alerta-fundo px-5 py-6">
-          <p className="text-[10px] font-bold uppercase tracking-[.22em] text-alerta">O que isso já está custando</p>
+          <h3 className="font-serif text-[25px] leading-tight text-marfim">O que isso <span className="text-alerta">já está custando</span></h3>
           <p className="mt-3 font-serif text-[21px] italic leading-snug text-marfim">“{gen(cena.texto, g)}”</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {d.tempo && (
@@ -318,14 +279,14 @@ export function Diagnostico({ r, onSeguir, onDestravar }: { r: Respostas; onSegu
                 <span className="absolute -left-11 flex h-8 w-8 items-center justify-center rounded-full border border-alerta-vivo/70 bg-alerta-escuro text-white shadow-[0_0_12px_rgba(255,77,99,.45)]">
                   <Ic size={15} />
                 </span>
-                <p className="text-[10.5px] font-bold uppercase tracking-[.18em] text-alerta">{rot}</p>
+                <p className="text-[13px] font-bold text-alerta">{rot}</p>
                 <p className="mt-1 text-[15.5px] leading-snug"><Destaque t={t} claro /></p>
               </li>
             ))}
           </ol>
           <div className="mt-6 rounded-2xl border border-alerta-vivo/50 bg-black/25 px-4 py-4">
-            <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[.2em] text-alerta">
-              <AlertTriangle size={13} /> Se nada mudar
+            <p className="flex items-center gap-2 font-serif text-[20px] text-alerta">
+              <AlertTriangle size={17} /> Se nada mudar
             </p>
             <ul className="mt-3 space-y-2.5">
               {d.futuro.map((t) => (
@@ -364,7 +325,7 @@ export function Diagnostico({ r, onSeguir, onDestravar }: { r: Respostas; onSegu
               <span className="numero-grande text-[32px] text-ouro-claro">{d.ano.n}</span>
             </div>
             <div className="text-left">
-              <p className="text-[10.5px] font-bold uppercase tracking-[.2em] text-ouro">
+              <p className="font-serif text-[18px] leading-tight text-ouro-claro">
                 Ano Pessoal {m.anoRef} · {ano.tema}
               </p>
               <p className="mt-1 text-[15px] leading-snug text-marfim/90">{d.janela}</p>
@@ -377,7 +338,7 @@ export function Diagnostico({ r, onSeguir, onDestravar }: { r: Respostas; onSegu
       <Revela className="mt-10">
         <div className="papel relative overflow-hidden px-6 pb-6 pt-7">
           <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-alerta-escuro via-alerta-vivo to-alerta-escuro" />
-          <p className="text-[10px] font-bold uppercase tracking-[.22em] text-alerta-escuro">Em resumo</p>
+          <p className="font-serif text-[19px] text-alerta-escuro">Em resumo</p>
           <p className="mt-3 font-serif text-[20px] leading-snug text-ameixa">
             {d.primeiro}, você tem o dom de <b>{d.dom.charAt(0).toLowerCase() + d.dom.slice(1)}</b>. O que trava a sua prosperidade não é falta de esforço: é <span className="text-alerta-escuro">{lista}</span>.
           </p>
