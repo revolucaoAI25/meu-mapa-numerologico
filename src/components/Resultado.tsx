@@ -439,24 +439,15 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
     );
 
   const b1 = d.bloqueios[0];
-  const passos = [
-    { t: 'Entender cada bloqueio', x: 'De onde ele vem no seu nome ou na sua data, com a conta para você conferir.' },
-    { t: 'Receber a chave de cada um', x: `Uma prática específica para cada um dos seus ${d.bloqueios.length} bloqueios.` },
-    { t: 'Usar o seu Nome Ideal', x: `A forma do seu nome que vibra no ${ni.alvo}, para assinar e se apresentar a partir de hoje.` },
-    { t: 'Aplicar em 7 dias', x: 'O Ritual das 7 Chaves: 5 minutos por dia, um passo de cada vez.' },
-    { t: 'Usar o seu ciclo a favor', x: `O que o seu Ano Pessoal ${mc.anoRef} pede e onde colocar energia agora.` },
-  ];
   const viradas = mc.bussola.viradas;
   const recebe: { titulo: string; tag?: string; itens: string[] }[] = [
     {
       titulo: 'O seu mapa completo',
       itens: [
-        `**Os seus ${d.bloqueios.length} bloqueios explicados:** de onde vem cada um, como aparece em ${area} e a chave para destravar`,
-        '**Os 5 números do seu mapa**, com a conta de cada um: Caminho, Expressão, Motivação, Personalidade e Ano Pessoal',
-        '**O triângulo do seu nome completo**, linha por linha, com as sequências que se repetem',
-        '**A leitura integrada:** o que os seus números dizem juntos sobre dinheiro, trabalho e convivência',
-        `**O seu Nome Ideal:** a forma do seu próprio nome que vibra no ${ni.alvo}, os ajustes na escrita e onde usar`,
-        `**Um plano para ${area}**, a área que você escolheu, com a sua primeira chave`,
+        `**Os seus ${d.bloqueios.length} bloqueios explicados:** de onde vem cada um e a chave para destravar`,
+        '**Os 5 números do seu mapa e o triângulo do seu nome**, com a conta de cada um',
+        `**O seu Nome Ideal:** a forma do seu próprio nome que vibra no ${ni.alvo} e onde usar`,
+        `**Um plano para ${area}**, a área que você escolheu`,
       ],
     },
     {
@@ -470,8 +461,7 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
       itens: [
         `**O seu Ano Pessoal ${mc.anoRef}** (${d.ano.n} · ${d.ano.tema}) e o que ele pede de você`,
         ...(viradas.length ? [`**Os seus 3 meses de virada:** ${viradas.map((v) => `${v.mes} (${v.titulo.replace('Mês de ', '')})`).join(', ')}`] : []),
-        `**O que pode travar o seu ${mc.anoRef}** e por qual bloqueio começar em janeiro`,
-        '**3 perguntas para os primeiros 30 dias** e espaço para a sua prioridade do ano',
+        `**O que pode travar o seu ${mc.anoRef}** e por qual bloqueio começar`,
       ],
     },
     {
@@ -492,10 +482,27 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
           <Sparkles size={13} /> Edição {mc.anoRef} · {dias > 0 && dias <= 60 ? `seu novo ciclo começa em ${dias} ${dias === 1 ? 'dia' : 'dias'}` : 'seu novo ciclo começa em janeiro'}
         </p>
         <h1 className="titulo mt-4 text-[28px]">
-          {d.primeiro}, cada bloqueio do seu mapa <span className="ouro-texto">tem uma chave.</span>
+          {d.primeiro}, o seu nome tem {d.bloqueios.length} {d.bloqueios.length === 1 ? 'bloqueio' : 'bloqueios'}. <span className="ouro-texto">Cada um tem uma chave.</span>
         </h1>
-        <p className="texto mt-3">O {marca.produto} mostra quais são as suas e como usar cada uma.</p>
+        <p className="texto mt-3">É daí que vem o que você marcou no quiz: <b className="text-marfim">{AREAS[r.area].opcao.toLowerCase()}</b>. O {marca.produto} mostra de onde vem cada bloqueio e o que fazer para destravar.</p>
       </section>
+      {/* Problemas → chaves, logo no topo */}
+      <Revela className="mt-6">
+        <div className="vidro space-y-2.5 px-4 py-5">
+          <p className="mb-1 flex items-center justify-between text-[10.5px] font-bold uppercase tracking-[.18em]"><span className="text-alerta">O que te trava</span><span className="text-ouro">A chave</span></p>
+          {d.bloqueios.map((b) => (
+            <div key={b.titulo} className="flex items-center gap-2.5">
+              <span className="flex h-11 min-w-[44px] items-center justify-center rounded-xl border border-alerta-vivo/60 bg-alerta-escuro px-1.5 font-serif text-[15px] text-white">{b.marca}</span>
+              <p className="min-w-0 flex-1 break-words text-[13.5px] leading-tight text-marfim/80 [hyphens:auto]" lang="pt-BR">{b.titulo}</p>
+              <ArrowRight size={16} className="hidden shrink-0 text-ouro/70 min-[370px]:block" />
+              <button type="button" onClick={irParaPreco} className="flex min-w-0 max-w-[50%] shrink-0 items-center gap-1.5 min-[370px]:min-w-[108px] rounded-xl border border-ouro/50 bg-ouro/10 px-2.5 py-2 text-left text-[12.5px] font-bold text-ouro-claro transition hover:bg-ouro/20">
+                <KeyRound size={13} /> {b.chave.nome}
+              </button>
+            </div>
+          ))}
+        </div>
+      </Revela>
+
 
       {/* Por que nada resolveu: a lógica que leva ao mapa */}
       {b1 && (
@@ -554,7 +561,7 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
             <p className="text-[11px] font-bold uppercase tracking-[.2em] text-ouro">Com o seu mapa completo</p>
             <p className="mt-2 font-serif text-[19px] leading-snug text-ouro-claro">{d.desejo}.</p>
             <ul className="mt-3 space-y-2.5">
-              {['Você sabe exatamente o que trava e de onde vem', 'Recebe uma chave prática para cada bloqueio', `Passa a assinar e se apresentar com um nome que vibra no ${ni.alvo}`, ...d.persona.conquistas].map((t) => (
+              {['Você sabe exatamente o que trava e de onde vem', 'Recebe uma chave prática para cada bloqueio', `Passa a assinar e se apresentar com um nome que vibra no ${ni.alvo}`, ...d.persona.conquistas.slice(0, 1)].map((t) => (
                 <li key={t} className="flex items-start gap-2.5 text-[15.5px] leading-snug text-marfim">
                   <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ouro text-ameixa"><Check size={13} strokeWidth={3} /></span>
                   {t}
@@ -563,37 +570,6 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
             </ul>
           </div>
         </div>
-      </Revela>
-
-      {/* Bloqueio → chave */}
-      <Revela className="mt-8">
-        <div className="vidro space-y-2.5 px-4 py-5">
-          {d.bloqueios.map((b) => (
-            <div key={b.titulo} className="flex items-center gap-2.5">
-              <span className="flex h-11 min-w-[44px] items-center justify-center rounded-xl border border-alerta-vivo/60 bg-alerta-escuro px-1.5 font-serif text-[15px] text-white">{b.marca}</span>
-              <p className="min-w-0 flex-1 break-words text-[13.5px] leading-tight text-marfim/80 [hyphens:auto]" lang="pt-BR">{b.titulo}</p>
-              <ArrowRight size={16} className="hidden shrink-0 text-ouro/70 min-[370px]:block" />
-              <button type="button" onClick={irParaPreco} className="flex min-w-0 max-w-[50%] shrink-0 items-center gap-1.5 min-[370px]:min-w-[108px] rounded-xl border border-ouro/50 bg-ouro/10 px-2.5 py-2 text-left text-[12.5px] font-bold text-ouro-claro transition hover:bg-ouro/20">
-                <KeyRound size={13} /> {b.chave.nome}
-              </button>
-            </div>
-          ))}
-        </div>
-      </Revela>
-
-      {/* Como funciona */}
-      <Revela className="mt-10">
-        <p className="rotulo text-center">Como o mapa funciona</p>
-        <ol className="relative mt-5 space-y-5 pl-12 text-left">
-          <span className="absolute bottom-4 left-[19px] top-4 w-px bg-gradient-to-b from-ouro via-ouro/50 to-transparent" />
-          {passos.map((p, k) => (
-            <li key={p.t} className="relative">
-              <span className="absolute -left-12 flex h-10 w-10 items-center justify-center rounded-full border border-ouro bg-ameixa font-serif text-[18px] text-ouro-claro shadow-brilho">{k + 1}</span>
-              <p className="font-serif text-[19px] leading-tight text-marfim">{p.t}</p>
-              <p className="mt-0.5 text-[14px] leading-snug text-marfim/65">{p.x}</p>
-            </li>
-          ))}
-        </ol>
       </Revela>
 
       {/* Página do mapa */}
