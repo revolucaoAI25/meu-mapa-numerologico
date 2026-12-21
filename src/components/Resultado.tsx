@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowRight, BookOpen, Check, ChevronDown, ChevronLeft, Download, KeyRound, Lock, ShieldCheck, Smartphone, Sparkles, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, ChevronDown, ChevronLeft, Compass, Download, Gift, KeyRound, Lock, PenLine, Search, ShieldCheck, Smartphone, Sparkles, X } from 'lucide-react';
 import { mapaCompleto, nomeIdeal } from '@/lib/leitura';
 import { codificar, gen, AREAS, type Respostas } from '@/lib/quiz';
 import { brl, marca, preco } from '@/config/oferta';
@@ -489,7 +489,7 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
       {/* Problemas → chaves, logo no topo */}
       <Revela className="mt-6">
         <div className="vidro space-y-2.5 px-4 py-5">
-          <p className="mb-1 flex items-center justify-between text-[10.5px] font-bold uppercase tracking-[.18em]"><span className="text-alerta">O que te trava</span><span className="text-ouro">A chave</span></p>
+          <p className="mb-1 flex items-center justify-between text-[10.5px] font-bold uppercase tracking-[.18em]"><span className="text-alerta">O que te trava</span><span className="text-ouro">A chave no seu mapa</span></p>
           {d.bloqueios.map((b) => (
             <div key={b.titulo} className="flex items-center gap-2.5">
               <span className="flex h-11 min-w-[44px] items-center justify-center rounded-xl border border-alerta-vivo/60 bg-alerta-escuro px-1.5 font-serif text-[15px] text-white">{b.marca}</span>
@@ -542,6 +542,42 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
           </div>
         </Revela>
       )}
+
+      {/* O mapa como a solução */}
+      <Revela className="mt-12">
+        <div className="moldura relative overflow-hidden rounded-[30px] border border-ouro/60 bg-gradient-to-b from-[#3A2C48] to-ameixa-noite px-5 pb-7 pt-8 text-center shadow-brilho">
+          <Mandala className="absolute -left-20 -top-20 h-60 w-60 opacity-20" />
+          <p className="rotulo">A solução para os seus {d.bloqueios.length} bloqueios</p>
+          <h2 className="mt-3 font-serif text-[30px] leading-[1.1] text-marfim">
+            Meu Mapa Numerológico <span className="ouro-texto">da Prosperidade</span>
+          </h2>
+          <p className="mx-auto mt-3 max-w-[340px] text-[15.5px] leading-snug text-marfim/80">
+            Feito com o seu nome completo e a sua data de nascimento, ele mostra <b className="text-marfim">o que trava a sua prosperidade e como destravar</b>, um bloqueio de cada vez.
+          </p>
+          <div className="relative mt-7">
+            <div className="pointer-events-none absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ouro/25 blur-3xl" />
+            <Livro nome={mc.nome} numero={d.mapa.caminho.numero} className="w-[170px]" />
+          </div>
+          <div className="mt-7 grid grid-cols-2 gap-2.5 text-left">
+            {[
+              { i: Search, t: 'Descobre o que trava', x: `Os ${d.bloqueios.length} bloqueios do seu nome e de onde vem cada um` },
+              { i: KeyRound, t: 'Recebe a chave', x: 'Uma prática simples para destravar cada bloqueio' },
+              { i: PenLine, t: 'Usa o Nome Ideal', x: `A forma do seu nome que vibra no ${ni.alvo}` },
+              { i: Compass, t: `Sabe o que fazer em ${mc.anoRef}`, x: 'O que o seu novo ciclo pede e por onde começar' },
+            ].map(({ i: I, t, x }) => (
+              <div key={t} className="rounded-2xl border border-ouro/30 bg-white/[.04] px-3.5 py-3.5">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ouro/15 text-ouro"><I size={18} /></span>
+                <p className="mt-2 font-serif text-[16.5px] leading-tight text-marfim">{t}</p>
+                <p className="mt-1 text-[12.5px] leading-snug text-marfim/65">{x}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-4 flex items-center justify-center gap-1.5 text-[13px] font-semibold text-ouro-claro">
+            <Gift size={15} /> + 3 bônus: Ritual das 7 Chaves, Bússola {mc.anoRef} e Carta do Meu Nome
+          </p>
+          <Cta className="mt-6 w-full" texto="Quero o meu mapa da prosperidade" />
+        </div>
+      </Revela>
 
       {/* Sem × com */}
       <Revela className="mt-8">
@@ -654,10 +690,6 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
           <p className="rotulo">O que você recebe</p>
           <h2 className="titulo mt-3 text-[27px]">{marca.produto}</h2>
           <p className="texto mt-2">Edição {mc.anoRef}. Um mapa pessoal, feito com o seu nome completo e a sua data, para ler no celular e baixar em PDF.</p>
-        </Revela>
-        <Revela className="relative mt-8">
-          <div className="pointer-events-none absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ouro/20 blur-3xl" />
-          <Livro nome={mc.nome} numero={d.mapa.caminho.numero} className="w-[190px]" />
         </Revela>
         <Revela className="mt-8">
           <div className="space-y-3 text-left">
