@@ -721,12 +721,6 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
         </Revela>
       </section>
 
-      {/* Especialista */}
-      <Revela className="mt-12">
-        <h2 className="titulo mb-5 text-center text-[26px]">Quem está por trás do mapa</h2>
-        <CartaoEspecialista />
-      </Revela>
-
       {/* Prints */}
       <Revela className="mt-12 text-center">
         <h2 className="titulo text-[26px]">Quem já recebeu o mapa</h2>
@@ -734,6 +728,12 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
         <div className="mt-6">
           <CarrosselPrints />
         </div>
+      </Revela>
+
+      {/* Especialista */}
+      <Revela className="mt-12">
+        <h2 className="titulo mb-5 text-center text-[26px]">Quem está por trás do mapa</h2>
+        <CartaoEspecialista />
       </Revela>
 
       {/* Preço */}
