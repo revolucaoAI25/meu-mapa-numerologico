@@ -433,7 +433,7 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
     return (
       <div className="pb-16">
         <Etapas etapa={1} onIr={ir} onVoltar={onVoltar} />
-        <Diagnostico r={r} onSeguir={() => ir(2)} onDestravar={irParaPreco} />
+        <Diagnostico r={r} onSeguir={() => ir(2)} onDestravar={() => ir(2)} />
         <PopupSaida r={r} nBloqueios={d.bloqueios.length} href={href} onComprar={comprar} />
       </div>
     );
@@ -495,9 +495,9 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
               <span className="flex h-11 min-w-[44px] items-center justify-center rounded-xl border border-alerta-vivo/60 bg-alerta-escuro px-1.5 font-serif text-[15px] text-white">{b.marca}</span>
               <p className="min-w-0 flex-1 break-words text-[13.5px] leading-tight text-marfim/80 [hyphens:auto]" lang="pt-BR">{b.titulo}</p>
               <ArrowRight size={16} className="hidden shrink-0 text-ouro/70 min-[370px]:block" />
-              <button type="button" onClick={irParaPreco} className="flex min-w-0 max-w-[50%] shrink-0 items-center gap-1.5 min-[370px]:min-w-[108px] rounded-xl border border-ouro/50 bg-ouro/10 px-2.5 py-2 text-left text-[12.5px] font-bold text-ouro-claro transition hover:bg-ouro/20">
+              <span className="flex min-w-0 max-w-[50%] shrink-0 items-center gap-1.5 min-[370px]:min-w-[108px] rounded-xl border border-ouro/50 bg-ouro/10 px-2.5 py-2 text-left text-[12.5px] font-bold text-ouro-claro">
                 <KeyRound size={13} /> {b.chave.nome}
-              </button>
+              </span>
             </div>
           ))}
         </div>
