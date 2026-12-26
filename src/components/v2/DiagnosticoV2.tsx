@@ -4,7 +4,8 @@ import { useMemo } from 'react';
 import { AlertTriangle, ArrowRight, Clock, Eye, Lock, Repeat, Share2, Weight } from 'lucide-react';
 import { AREAS, CENAS, gen, type Respostas } from '@/lib/quiz';
 import { diagnosticar, type Bloqueio, type Momento } from '@/lib/diagnostico';
-import { NA_AREA, PADRAO_CONTINUA, TRAVA_OBJ, VIRA, urgencia } from '@/lib/v2';
+import { NA_AREA, PADRAO_CONTINUA, TRAVA_OBJ, urgencia } from '@/lib/v2';
+import { ESPELHO, FUNDO_V2, PROBLEMA, TEMPO_INF } from '@/lib/v2conteudo';
 import { ANOS } from '@/lib/numeros';
 import { Revela } from '../Resultado';
 import { Mandala } from '../Simbolos';
@@ -190,11 +191,23 @@ function Destaque({ t, claro }: { t: string; claro?: boolean }) {
   );
 }
 
+/** **negrito** simples. */
+function Neg({ t, cor = 'text-marfim' }: { t: string; cor?: string }) {
+  return (
+    <>
+      {t.split(/(\*\*[^*]+\*\*)/g).map((p, i) => (p.startsWith('**') ? <b key={i} className={`font-semibold ${cor}`}>{p.slice(2, -2)}</b> : <span key={i}>{p}</span>))}
+    </>
+  );
+}
+
 export function DiagnosticoV2({ r, onSeguir, onDestravar }: { r: Respostas; onSeguir: () => void; onDestravar?: () => void }) {
   const d = useMemo(() => diagnosticar(r), [r]);
   const g = r.genero;
   const m = d.mapa;
-  const cena = CENAS[r.area][r.cena];
+  const prob = PROBLEMA[r.area][r.cena] ?? PROBLEMA[r.area][0];
+  const espelho = gen(ESPELHO[r.area][r.cena] ?? ESPELHO[r.area][0], g);
+  const fundo = gen(FUNDO_V2[r.area][r.consequencia] ?? FUNDO_V2[r.area][0], g);
+  const tempoInf = r.tempo !== undefined ? TEMPO_INF[r.tempo] : '';
   const ano = ANOS[d.ano.n];
   const nB = d.bloqueios.length;
   const area = NA_AREA[r.area];
@@ -207,9 +220,48 @@ export function DiagnosticoV2({ r, onSeguir, onDestravar }: { r: Respostas; onSe
       <section className="cascata pt-2 text-center">
         <p className="rotulo">Etapa 1 · O seu diagnóstico</p>
         <h1 className="titulo mt-4 text-[29px]">
-          {d.primeiro}, o seu mapa tem um potencial alto <span className="text-alerta">e {nB} bloqueios impedindo que ele vire {VIRA[r.area]}.</span>
+          {d.primeiro}, o seu nome tem <span className="text-alerta">{nB} {nB === 1 ? 'bloqueio' : 'bloqueios'}</span> que {gen(prob.faz, g)}.
         </h1>
       </section>
+
+      {/* Raio-X: tudo o que importa, logo de cara */}
+      <div className="mt-6 overflow-hidden rounded-[26px] border border-alerta-vivo/45 bg-gradient-to-b from-alerta-fundo to-ameixa-noite text-left shadow-[0_0_40px_-20px_rgba(255,77,99,.8)]">
+        <div className="px-5 pb-4 pt-5">
+          <p className="text-[12px] font-bold uppercase tracking-[.16em] text-alerta">O que está acontecendo</p>
+          <p className="mt-2 text-[16px] leading-snug text-marfim/80"><Neg t={espelho} /></p>
+        </div>
+        <div className="border-t border-white/10 px-5 py-4">
+          <p className="text-[12px] font-bold uppercase tracking-[.16em] text-alerta">Por que isso se repete</p>
+          <ul className="mt-3 space-y-2.5">
+            {d.bloqueios.map((b, i) => {
+              const repetido = d.bloqueios.slice(0, i).some((x) => x.sintoma === b.sintoma);
+              return (
+                <li key={b.titulo} className="flex items-start gap-3">
+                  <span className="flex h-9 min-w-[36px] shrink-0 items-center justify-center rounded-lg border border-alerta-vivo/60 bg-alerta-escuro px-1 font-serif text-[14px] text-white">{b.marca}</span>
+                  <p className="text-[15px] leading-snug text-marfim">{repetido ? b.texto : b.sintoma}</p>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+        <div className="border-t border-white/10 px-5 py-4">
+          <p className="text-[12px] font-bold uppercase tracking-[.16em] text-alerta">O que isso já está custando</p>
+          <p className="mt-2 text-[15.5px] leading-snug text-marfim">{fundo}</p>
+          {tempoInf && <p className="mt-2 text-[14.5px] leading-snug text-marfim/70">{tempoInf}</p>}
+        </div>
+        <div className="border-t border-alerta-vivo/30 bg-black/25 px-5 py-4">
+          <p className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[.16em] text-alerta"><AlertTriangle size={14} /> Se nada mudar</p>
+          <p className="mt-2 font-serif text-[19px] leading-snug text-marfim">{d.futuro[1] ?? d.futuro[0]}</p>
+        </div>
+        <div className="px-5 pb-5 pt-1">
+          <button type="button" onClick={onSeguir} className="btn-ouro w-full">
+            Ver como destravar <ArrowRight size={18} />
+          </button>
+          <p className="mt-2 text-center text-[12.5px] text-marfim/55">Ou continue lendo o seu diagnóstico completo ↓</p>
+        </div>
+      </div>
+
+      <p className="rotulo mt-12 text-center">O seu diagnóstico completo</p>
       <div className="mt-8 flex justify-center gap-4">
         <Orbe n={m.caminho.numero} rotulo="Caminho" i={0} />
         <Orbe n={m.motivacao.numero} rotulo="Motivação" i={1} />
@@ -239,7 +291,7 @@ export function DiagnosticoV2({ r, onSeguir, onDestravar }: { r: Respostas; onSe
       {/* Virada */}
       <Revela className="mt-12 text-center">
         <p className="font-serif text-[25px] leading-snug text-marfim">
-          Então por que isso <span className="text-alerta">ainda não virou {VIRA[r.area]}?</span>
+          Com um mapa tão forte, <span className="text-alerta">por que isso ainda acontece com você?</span>
         </p>
         <div className="mt-6">
           <Medidor n={nB} />
@@ -259,17 +311,7 @@ export function DiagnosticoV2({ r, onSeguir, onDestravar }: { r: Respostas; onSe
       <Revela className="mt-6">
         <div className="relative overflow-hidden rounded-[26px] border border-alerta-vivo/40 bg-alerta-fundo px-5 py-6">
           <h3 className="font-serif text-[25px] leading-tight text-marfim">O que isso <span className="text-alerta">já está custando</span></h3>
-          <p className="mt-3 font-serif text-[21px] italic leading-snug text-marfim">“{gen(cena.texto, g)}”</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {d.tempo && (
-              <span className="flex items-center gap-1.5 rounded-full border border-alerta-vivo/40 bg-black/20 px-3 py-1.5 text-[13px] text-marfim">
-                <Clock size={14} className="text-alerta" /> {d.tempo}
-              </span>
-            )}
-            <span className="flex items-center gap-1.5 rounded-full border border-alerta-vivo/40 bg-black/20 px-3 py-1.5 text-[13px] text-marfim">
-              <Weight size={14} className="text-alerta" /> {d.pesa}
-            </span>
-          </div>
+          <p className="mt-3 font-serif text-[20px] leading-snug text-marfim">{gen(prob.fato, g)}. E isso não fica parado num canto da vida:</p>
           <ol className="relative mt-6 space-y-5 pl-11">
             <span className="absolute bottom-3 left-[15px] top-3 w-[2px] bg-gradient-to-b from-alerta-vivo/80 via-alerta-vivo/50 to-alerta-vivo" />
             {[
@@ -291,7 +333,7 @@ export function DiagnosticoV2({ r, onSeguir, onDestravar }: { r: Respostas; onSe
               <AlertTriangle size={17} /> Se nada mudar
             </p>
             <ul className="mt-3 space-y-2.5">
-              {d.futuro.map((t) => (
+              {d.futuro.slice(1).map((t) => (
                 <li key={t} className="flex gap-2.5 text-[15.5px] leading-snug text-marfim">
                   <span className="mt-[7px] h-2 w-2 shrink-0 rounded-full bg-alerta-vivo shadow-[0_0_8px_rgba(255,77,99,.9)]" />
                   {t}

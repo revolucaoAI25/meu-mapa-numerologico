@@ -8,11 +8,11 @@ export type CaminhoV2 = 'dinheiro' | 'trabalho' | 'amor' | 'familia' | 'rumo';
 
 /** Cada caminho mostra 4 cenas; cada cena aponta para a área e a cena do conteúdo. */
 export const CAMINHOS_V2: Record<CaminhoV2, { opcao: string; desc: string; icone: 'moedas' | 'maleta' | 'coracao' | 'casa' | 'ciclo'; cenas: [Area, number][] }> = {
-  dinheiro: { opcao: 'Dinheiro', desc: 'Trabalho, me esforço, e o dinheiro não fica.', icone: 'moedas', cenas: [['dinheiro', 0], ['dinheiro', 1], ['dinheiro', 2], ['dinheiro', 3]] },
+  dinheiro: { opcao: 'Dinheiro', desc: 'Trabalho, me esforço e o dinheiro não fica.', icone: 'moedas', cenas: [['dinheiro', 0], ['dinheiro', 1], ['dinheiro', 2], ['dinheiro', 3]] },
   trabalho: { opcao: 'Trabalho', desc: 'Não me valorizam, ou nada do que eu começo vai para a frente.', icone: 'maleta', cenas: [['reconhecimento', 0], ['reconhecimento', 1], ['projetos', 0], ['projetos', 1]] },
   amor: { opcao: 'Amor', desc: 'Os relacionamentos acabam do mesmo jeito, ou a relação esfriou.', icone: 'coracao', cenas: [['amor', 0], ['amor', 1], ['amor', 2], ['amor', 3]] },
   familia: { opcao: 'Família', desc: 'Carrego todo mundo nas costas, ou a convivência virou briga.', icone: 'casa', cenas: [['familia', 0], ['familia', 1], ['familia', 2], ['familia', 3]] },
-  rumo: { opcao: 'Rumo na vida', desc: 'A vida mudou e não sei qual caminho seguir agora.', icone: 'ciclo', cenas: [['recomeco', 0], ['recomeco', 1], ['recomeco', 2], ['recomeco', 3]] },
+  rumo: { opcao: 'Rumo na vida', desc: 'A vida mudou e não sei qual caminho seguir agora.', icone: 'ciclo', cenas: [['recomeco', 0], ['recomeco', 1], ['recomeco', 2]] },
 };
 export const CAMINHO_IDS_V2 = Object.keys(CAMINHOS_V2) as CaminhoV2[];
 

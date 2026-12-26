@@ -135,34 +135,34 @@ export const CENAS: Record<Area, { texto: string; micro: string; retrato: string
   ],
   amor: [
     {
-      texto: 'Todo relacionamento meu acaba do mesmo jeito.',
+      texto: 'Meus relacionamentos sempre acabam do mesmo jeito.',
       micro: 'Pessoas diferentes, o mesmo final. Quando o roteiro se repete, a origem costuma estar em quem está presente em todas as histórias.',
       retrato: 'Os relacionamentos mudam de rosto, mas acabam sempre do mesmo jeito.',
     },
     {
-      texto: 'Estou sem ninguém há muito tempo e não entendo por quê.',
+      texto: 'Estou sem ninguém há muito tempo e não sei por quê.',
       micro: 'Não falta valor em você. O que trava costuma ser um padrão que você ainda não enxergou.',
       retrato: 'O tempo passa, você se abre, tenta de novo, e o amor continua sem chegar.',
     },
     {
-      texto: 'Estou numa relação, mas sinto que o amor esfriou.',
+      texto: 'Estou com alguém, mas o amor esfriou.',
       micro: 'Vocês continuam juntos, mas cada vez mais distantes. A distância quase nunca começa de uma vez.',
       retrato: 'Vocês dividem a casa e a rotina, mas o carinho foi sumindo pelo caminho.',
     },
     {
-      texto: 'Uma traição ou um abandono me marcou e eu não consigo seguir em frente.',
+      texto: 'Sofri uma traição ou um abandono e não consigo superar.',
       micro: 'O que aconteceu acabou, mas continua decidindo por você quem entra e quem não entra na sua vida.',
       retrato: 'Uma traição ou um abandono ficou para trás, mas ainda pesa em cada nova tentativa.',
     },
   ],
   familia: [
     {
-      texto: 'Eu carrego a família nas costas e ninguém percebe.',
+      texto: 'Eu seguro a família inteira e ninguém vê.',
       micro: 'Quem segura tudo raramente ouve a pergunta “e você, está bem?”.',
       retrato: 'Você resolve, paga, organiza e segura as pontas de todo mundo, e quase ninguém percebe o peso.',
     },
     {
-      texto: 'Em casa, qualquer conversa vira briga.',
+      texto: 'Em casa, toda conversa vira briga.',
       micro: 'Quando toda conversa vira briga, o assunto já não importa: o que está em jogo é outra coisa.',
       retrato: 'Qualquer assunto vira discussão, e a casa que deveria ser descanso virou tensão.',
     },
@@ -172,7 +172,7 @@ export const CENAS: Record<Area, { texto: string; micro: string; retrato: string
       retrato: 'Você ama seu filho, mas a convivência virou cobrança, porta batida e silêncio.',
     },
     {
-      texto: 'A relação com minha mãe ou meu pai me machuca até hoje.',
+      texto: 'A relação com minha mãe ou meu pai ainda me machuca.',
       micro: 'Algumas feridas não ficam no passado: aparecem em cada ligação e em cada encontro de família.',
       retrato: 'A relação com sua mãe ou seu pai ainda dói, e cada encontro reabre o que nunca foi resolvido.',
     },
@@ -185,8 +185,8 @@ export const CONSEQUENCIAS: Record<Area, string[]> = {
   reconhecimento: ['Ganhar menos do que eu valho', 'Ver outros crescendo no meu lugar', 'Trabalhar demais e não ser lembrad{o|a}', 'Duvidar do meu próprio valor'],
   projetos: ['Ver o tempo passar e nada sair do papel', 'Sentir que desperdiço meu potencial', 'Recomeçar do zero toda vez', 'Me sentir para trás em relação aos outros'],
   recomeco: ['Me sentir perdid{o|a}, sem rumo', 'Medo de errar de novo', 'Viver no automático', 'Ver a vida passar e eu parad{o|a}'],
-  amor: ['O medo de ficar sozinh{o|a} de vez', 'Repetir a mesma história com outra pessoa', 'Viver uma relação sem carinho', 'Não conseguir mais confiar em ninguém'],
-  familia: ['Viver cansad{o|a} de carregar todo mundo', 'A casa sem paz', 'Ver a família se afastando', 'Repetir com meus filhos o que eu vivi'],
+  amor: ['Medo de ficar sozinh{o|a} para sempre', 'Viver a mesma história de novo', 'Viver sem carinho', 'Não conseguir confiar em ninguém'],
+  familia: ['Cansaço de cuidar de todo mundo', 'Não ter paz em casa', 'Ver a família se afastando', 'Repetir com meus filhos o que eu vivi'],
 };
 
 /** Como a consequência entra no texto: "o que mais pesa é ..." */

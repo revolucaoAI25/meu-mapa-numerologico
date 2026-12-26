@@ -6,25 +6,10 @@ import { AlertTriangle, ArrowRight, ChevronLeft, Lock, Sparkles } from 'lucide-r
 import { caminhoDeVida, dataValida, expressao, idade, letras as letrasDe, motivacao, normalizarNome, primeiroNome, triangulo, valor, type Data } from '@/lib/numerologia';
 import { num, type Area } from '@/lib/numeros';
 import { AREAS, CENAS, CONSEQUENCIAS, INTENCOES, MESES, TEMPOS, codificar, gen, type Genero, type Respostas } from '@/lib/quiz';
-import { BIO_V2, CAMINHOS_V2, CAMINHO_IDS_V2, caminhoDaArea, type CaminhoV2 } from '@/lib/v2';
+import { BIO_V2, CAMINHOS_V2, CAMINHO_IDS_V2, NA_AREA, TRAVA_OBJ, caminhoDaArea, type CaminhoV2 } from '@/lib/v2';
+import { CAMINHO_PERGUNTA, CRUZA, DEPO_TEXTO, FAMOSOS_PONTE, FAMOSOS_REVELA, PRINTS_V2, VOGAIS_LIGA } from '@/lib/v2conteudo';
 
-const PERGUNTA_DESEJO: Record<Area, string> = {
-  dinheiro: 'Se você pudesse dar um primeiro passo no seu dinheiro ainda esta semana, qual seria?',
-  reconhecimento: 'Se você pudesse dar um primeiro passo no seu trabalho ainda esta semana, qual seria?',
-  projetos: 'Se você pudesse dar um primeiro passo no seu projeto ainda esta semana, qual seria?',
-  recomeco: 'Se você pudesse dar um primeiro passo no seu recomeço ainda esta semana, qual seria?',
-  amor: 'Se você pudesse dar um primeiro passo no amor ainda esta semana, qual seria?',
-  familia: 'Se você pudesse dar um primeiro passo na sua família ainda esta semana, qual seria?',
-};
-
-const PERGUNTA_FINAL: Record<Area, string> = {
-  dinheiro: 'Por causa do dinheiro, o que mais te machuca hoje?',
-  reconhecimento: 'Por não ser valorizad{o|a}, o que mais te machuca hoje?',
-  projetos: 'Por não tirar os planos do papel, o que mais te machuca hoje?',
-  recomeco: 'Nessa fase, o que mais te machuca hoje?',
-  amor: 'No amor, o que mais te machuca hoje?',
-  familia: 'Na família, o que mais te machuca hoje?',
-};
+const PERGUNTA_FINAL = 'E o que mais dói em tudo isso?';
 import { arquetipo, DOM, TRAVA } from '@/lib/diagnostico';
 import { trackCustom } from '@/lib/tracking';
 import { etapa as etapaFunil, ETAPAS_FUNIL, usarVersao } from '@/lib/funil';
@@ -47,9 +32,9 @@ const Resultado = dynamic(() => carregarResultado().then((m) => m.Resultado), {
   loading: () => <div className="flex min-h-[60vh] items-center justify-center"><span className="h-8 w-8 animate-spin rounded-full border-2 border-ouro/30 border-t-ouro" /></div>,
 });
 
-type Tela = 'abertura' | 'cena' | 'tempo' | 'genero' | 'data' | 'caminho' | 'famosos' | 'nome' | 'vogais' | 'depoimento' | 'especialista' | 'trava' | 'desejo' | 'analise' | 'resultado';
+type Tela = 'abertura' | 'cena' | 'tempo' | 'genero' | 'data' | 'caminho' | 'famosos' | 'nome' | 'vogais' | 'depoimento' | 'especialista' | 'trava' | 'analise' | 'resultado';
 
-const ORDEM: Tela[] = ['abertura', 'cena', 'tempo', 'genero', 'data', 'caminho', 'famosos', 'nome', 'vogais', 'depoimento', 'especialista', 'trava', 'desejo', 'analise', 'resultado'];
+const ORDEM: Tela[] = ['abertura', 'cena', 'tempo', 'genero', 'data', 'caminho', 'famosos', 'nome', 'vogais', 'depoimento', 'especialista', 'trava', 'analise', 'resultado'];
 const CHAVE = 'cdn:v2:quiz';
 export const CHAVE_LEITURA = 'cdn:leitura';
 
@@ -108,7 +93,7 @@ export function FunilV2() {
   const voltar = () => {
     let ant = historico.current.pop();
     if (ant === 'analise') ant = historico.current.pop();
-    if (!ant && tela === 'resultado') ant = 'desejo';
+    if (!ant && tela === 'resultado') ant = 'trava';
     if (!ant) return;
     setSaindo(true);
     setTimeout(() => {
@@ -138,7 +123,7 @@ export function FunilV2() {
         {tela === 'cena' && cam && (
           <Escolha
             rotulo={CAMINHOS_V2[cam].opcao}
-            titulo="Qual dessas frases parece ter sido escrita sobre você?"
+            titulo="Qual dessas frases mais parece com a sua vida hoje?"
             opcoes={CAMINHOS_V2[cam].cenas.map(([a, i]) => `“${gen(CENAS[a][i].texto, g)}”`)}
             serif
             onEscolher={(k) => {
@@ -152,17 +137,14 @@ export function FunilV2() {
         )}
         {tela === 'genero' && <TelaGenero onEscolher={(genero) => ir('data', { genero })} />}
         {tela === 'data' && <TelaData g={g} inicial={r} onPronto={(d) => ir('caminho', d)} />}
-        {tela === 'caminho' && r.dia && r.mes && r.ano && <Caminho data={{ dia: r.dia, mes: r.mes, ano: r.ano }} g={g} onSeguir={() => ir('famosos')} />}
-        {tela === 'famosos' && <Famosos onSeguir={() => ir('nome')} />}
+        {tela === 'caminho' && r.dia && r.mes && r.ano && <Caminho data={{ dia: r.dia, mes: r.mes, ano: r.ano }} g={g} area={r.area!} onSeguir={() => ir('famosos')} />}
+        {tela === 'famosos' && <Famosos g={g} area={r.area!} onSeguir={() => ir('nome')} />}
         {tela === 'nome' && <TelaNome inicial={r.nome} onPronto={(nome) => ir('vogais', { nome })} />}
-        {tela === 'vogais' && r.nome && <Vogais nome={r.nome} g={g} onSeguir={() => ir('depoimento')} />}
-        {tela === 'depoimento' && <Depoimento g={g} onSeguir={() => ir('especialista')} />}
+        {tela === 'vogais' && r.nome && <Vogais nome={r.nome} g={g} area={r.area!} onSeguir={() => ir('depoimento')} />}
+        {tela === 'depoimento' && <Depoimento g={g} area={r.area!} onSeguir={() => ir('especialista')} />}
         {tela === 'especialista' && <Especialista onSeguir={() => ir('trava')} />}
         {tela === 'trava' && r.area && (
-          <Escolha rotulo="Quase lá" titulo={gen(PERGUNTA_FINAL[r.area], g)} opcoes={CONSEQUENCIAS[r.area].map((c) => gen(c, g))} onEscolher={(i) => ir('desejo', { consequencia: i, civil: 1 })} />
-        )}
-        {tela === 'desejo' && r.area && (
-          <Escolha rotulo="Última pergunta" titulo={gen(PERGUNTA_DESEJO[r.area], g)} opcoes={INTENCOES[r.area].map((c) => gen(c.texto, g))} onEscolher={(intencao) => ir('analise', { intencao })} />
+          <Escolha rotulo="Última pergunta" titulo={PERGUNTA_FINAL} opcoes={CONSEQUENCIAS[r.area].map((c) => gen(c, g))} onEscolher={(i) => ir('analise', { consequencia: i, civil: 1, intencao: (r.cena ?? 0) % INTENCOES[r.area!].length })} />
         )}
         {tela === 'analise' && completo(r) && <Analise r={r} onFim={() => ir('resultado')} />}
         {tela === 'resultado' && completo(r) && <Resultado r={r} onVoltar={voltar} />}
@@ -444,7 +426,7 @@ function Abertura({ onEscolher }: { onEscolher: (c: CaminhoV2) => void }) {
 
 /* ------------------------------------------------------------------ */
 
-function Caminho({ data, g, onSeguir }: { data: Data; g?: Genero; onSeguir: () => void }) {
+function Caminho({ data, g, area, onSeguir }: { data: Data; g?: Genero; area: Area; onSeguir: () => void }) {
   const conta = useMemo(() => caminhoDeVida(data), [data]);
   const [fim, setFim] = useState(false);
   const N = num(conta.numero);
@@ -476,11 +458,18 @@ function Caminho({ data, g, onSeguir }: { data: Data; g?: Genero; onSeguir: () =
               <span className="mt-1 block text-[13.5px] text-marfim/65">{gen(trava.texto, g)}</span>
             </p>
           </div>
+          <div className="flex items-start gap-3 rounded-2xl border border-white/15 bg-white/[.04] px-4 py-3.5">
+            <span className="mt-0.5 text-[18px] text-ouro">✦</span>
+            <p className="text-[15px] leading-snug text-marfim/85">
+              <span className="block text-[11px] font-bold uppercase tracking-[.2em] text-ouro">{`O que o seu número pede ${NA_AREA[area]}`}</span>
+              {gen(N.area[area], g)}
+            </p>
+          </div>
         </div>
         <p className="mt-7 font-serif text-[22px] leading-snug text-marfim">
-          Se o seu dom é esse, <span className="text-ouro-claro">por que ele ainda não virou resultado?</span>
+          Se o seu dom é esse, <span className="text-ouro-claro">{gen(CAMINHO_PERGUNTA[area], g)}</span>
         </p>
-        <p className="texto mt-2">A data mostra o seu potencial. O nome mostra o que está travando, e enquanto isso não for visto, o mesmo problema continua voltando.</p>
+        <p className="texto mt-2">A data mostra quem você é. O nome mostra o que está travando {TRAVA_OBJ[area]}, e enquanto isso não for visto, o mesmo problema continua voltando.</p>
         <button type="button" className="btn-ouro mt-7" onClick={onSeguir}>
           Descobrir o que trava <ArrowRight size={18} />
         </button>
@@ -491,7 +480,7 @@ function Caminho({ data, g, onSeguir }: { data: Data; g?: Genero; onSeguir: () =
 
 const ORDEM_FAMOSOS = ['bonner', 'anitta', 'pele', 'silvio'];
 
-function Famosos({ onSeguir }: { onSeguir: () => void }) {
+function Famosos({ g, area, onSeguir }: { g?: Genero; area: Area; onSeguir: () => void }) {
   const lista = ORDEM_FAMOSOS.map((id) => famosos.find((f) => f.id === id)).filter((f): f is (typeof famosos)[number] => !!f);
   return (
     <section className="pt-4 text-center">
@@ -501,7 +490,7 @@ function Famosos({ onSeguir }: { onSeguir: () => void }) {
           O seu nome não é só um nome. <span className="ouro-texto italic">É uma vibração.</span>
         </h1>
         <p className="texto mt-3">
-          Toda vez que alguém te chama, que você assina ou se apresenta, essa vibração se repete. Na numerologia, ela revela os seus talentos, os bloqueios que voltam sempre e até os traumas que você carrega sem perceber.
+          Toda vez que alguém te chama, que você assina ou se apresenta, essa vibração se repete. Na numerologia, ela revela os seus talentos, os bloqueios que voltam sempre e {gen(FAMOSOS_REVELA[area], g)}.
         </p>
       </div>
       <div className="mt-6 grid grid-cols-3 gap-2 tela-entra" style={{ animationDelay: '200ms' }}>
@@ -551,8 +540,9 @@ function Famosos({ onSeguir }: { onSeguir: () => void }) {
         <p className="font-serif text-[21px] leading-snug text-marfim">
           Eles não mudaram quem eram. <span className="text-ouro-claro">Mudaram a vibração que carregavam.</span>
         </p>
+        <p className="mt-3 font-serif text-[17px] italic leading-snug text-ouro-claro">{gen(FAMOSOS_PONTE[area], g)}</p>
         <p className="texto mt-2 text-[15px]">
-          Você não precisa ir ao cartório para mudar a sua. Primeiro, precisa saber o que ela diz hoje: onde o seu nome te favorece, onde ele te trava e quais traumas ele ajuda a explicar. Depois, dá para escolher a forma do seu nome que vibra a seu favor, como eles escolheram. <b className="text-marfim">Enquanto você não sabe o que o seu nome vibra, é ele que decide por você.</b>
+          Você não precisa ir ao cartório para mudar a sua. Primeiro, precisa saber o que ela diz hoje: onde o seu nome te favorece, onde ele te trava e o que ele explica sobre a sua história. Depois, dá para escolher a forma do seu nome que vibra a seu favor, como eles escolheram. <b className="text-marfim">Enquanto você não sabe o que o seu nome vibra, é ele que decide por você.</b>
         </p>
       </div>
       <button type="button" className="btn-ouro mt-7" onClick={onSeguir}>
@@ -613,7 +603,7 @@ function TelaNome({ inicial, onPronto }: { inicial?: string; onPronto: (nome: st
 }
 
 /** As vogais acendem e formam a Motivação; depois o primeiro nome vira triângulo. Pouco texto. */
-function Vogais({ nome, g, onSeguir }: { nome: string; g?: Genero; onSeguir: () => void }) {
+function Vogais({ nome, g, area, onSeguir }: { nome: string; g?: Genero; area: Area; onSeguir: () => void }) {
   const mot = useMemo(() => motivacao(nome), [nome]);
   const prim = primeiroNome(nome);
   const tri = useMemo(() => triangulo(prim), [prim]);
@@ -645,6 +635,7 @@ function Vogais({ nome, g, onSeguir }: { nome: string; g?: Genero; onSeguir: () 
             Motivação <span className="ouro-texto">{mot.numero}</span> · {M.tema}
           </p>
           <p className="mt-1 text-[15px] text-marfim/70">O que move você por dentro: {gen(M.porDentro, g)}.</p>
+          <p className="mx-auto mt-3 max-w-[340px] rounded-2xl border border-ouro/30 bg-ouro/[.06] px-4 py-3 text-[14.5px] leading-snug text-marfim/85">{VOGAIS_LIGA[area]}</p>
           <p className="rotulo mt-8">O triângulo de {primeiro}</p>
           <p className="mt-2 text-[13.5px] text-marfim/55">Cada casa nasce da soma das duas de cima. Toque para conferir.</p>
           <div className="vidro mt-4 overflow-x-auto px-2 py-6">
@@ -681,7 +672,7 @@ function Vogais({ nome, g, onSeguir }: { nome: string; g?: Genero; onSeguir: () 
               </div>
             )}
             <p className="mt-4 text-[15px] leading-snug text-marfim/80">
-              {faltam.length ? 'Cada número que falta é uma energia que você precisa buscar fora. É aí que a vida trava, e é por isso que o mesmo problema volta, ' : 'São esses pontos que fazem o mesmo problema voltar, '}
+              {faltam.length ? `Cada número que falta é uma energia que você precisa buscar fora. É aí que trava ${TRAVA_OBJ[area]}, e é por isso que o mesmo problema volta, ` : 'São esses pontos que fazem o mesmo problema voltar, '}
               <b className="text-marfim">por mais que você se esforce.</b>
             </p>
           </div>
@@ -694,16 +685,16 @@ function Vogais({ nome, g, onSeguir }: { nome: string; g?: Genero; onSeguir: () 
   );
 }
 
-function Depoimento({ g, onSeguir }: { g?: Genero; onSeguir: () => void }) {
+function Depoimento({ g, area, onSeguir }: { g?: Genero; area: Area; onSeguir: () => void }) {
   return (
     <section className="cascata pt-4 text-center">
       <p className="rotulo">Quem já fez o mapa</p>
       <h1 className="titulo mt-3 text-[27px]">{gen('Você não é a única pessoa que se reconhece nos números', g)}</h1>
       <Avaliacao className="mt-3" mapas />
       <div className="mt-6">
-        <CarrosselPrints itens={prints.slice(0, 5)} intervalo={3500} />
+        <CarrosselPrints itens={PRINTS_V2[area] ?? prints.slice(0, 5)} intervalo={3500} />
       </div>
-      <p className="texto mt-6">{gen('Elas também achavam que era azar ou falta de esforço. Quando o bloqueio ganhou nome, ficou claro por que o mesmo problema se repetia.', g)}</p>
+      <p className="texto mt-6">{gen(DEPO_TEXTO[area], g)}</p>
       <button type="button" className="btn-ouro mt-7" onClick={onSeguir}>
         Continuar minha leitura
       </button>
@@ -718,7 +709,7 @@ function Especialista({ onSeguir }: { onSeguir: () => void }) {
       <div className="mt-5">
         <CartaoEspecialista bio={BIO_V2} />
       </div>
-      <p className="texto mt-6">Antes de fechar o seu diagnóstico, só mais duas perguntas.</p>
+      <p className="texto mt-6">Antes de fechar o seu diagnóstico, só mais uma pergunta.</p>
       <button type="button" className="btn-ouro mt-5" onClick={onSeguir}>
         Responder
       </button>
@@ -728,7 +719,7 @@ function Especialista({ onSeguir }: { onSeguir: () => void }) {
 
 function Analise({ r, onFim }: { r: Respostas; onFim: () => void }) {
   const ls = letrasDe(r.nome);
-  const etapas = ['Somando os algarismos da sua data', `Convertendo as ${ls.length} letras do seu nome`, 'Separando vogais e consoantes', 'Procurando números ausentes', 'Montando o triângulo do nome completo', 'Cruzando os bloqueios com o que você vive', 'Medindo o que isso já está te custando'];
+  const etapas = ['Somando os algarismos da sua data', `Convertendo as ${ls.length} letras do seu nome`, 'Separando vogais e consoantes', 'Procurando números ausentes', 'Montando o triângulo do nome completo', CRUZA[r.area], 'Medindo o que isso já está te custando'];
   const [i, setI] = useState(0);
   useEffect(() => {
     if (i >= etapas.length) {

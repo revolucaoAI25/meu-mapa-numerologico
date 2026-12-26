@@ -17,6 +17,7 @@ import { CarrosselPrints } from '../Prints';
 import { Avaliacao, Contador, mmss, useReserva } from '../Prova';
 import { DiagnosticoV2 as Diagnostico } from './DiagnosticoV2';
 import { BIO_V2, PRODUTO_V2, SOBRE, SUBTITULO_V2, TRAVA_OBJ, urgencia } from '@/lib/v2';
+import { COMO_RESOLVE, PROBLEMA } from '@/lib/v2conteudo';
 
 /* ----------------------------- utilidades ----------------------------- */
 
@@ -368,6 +369,7 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
   const base = process.env.NEXT_PUBLIC_CHECKOUT_V2 || process.env.NEXT_PUBLIC_CHECKOUT || '';
   const g = r.genero;
   const u = urgencia(mc.anoRef);
+  const prob = PROBLEMA[r.area][r.cena] ?? PROBLEMA[r.area][0];
   const resta = useReserva(etapa === 2);
 
   useEffect(() => {
@@ -484,7 +486,7 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
         <h1 className="titulo mt-4 text-[28px]">
           {d.primeiro}, o seu nome tem {d.bloqueios.length} {d.bloqueios.length === 1 ? 'bloqueio' : 'bloqueios'}. <span className="ouro-texto">Cada um tem uma chave.</span>
         </h1>
-        <p className="texto mt-3">É daí que vem o que você marcou no quiz: <b className="text-marfim">{AREAS[r.area].opcao.toLowerCase()}</b>. O {PRODUTO_V2} mostra de onde vem cada bloqueio e o que fazer para destravar.</p>
+        <p className="texto mt-3">São eles que {gen(prob.faz, g)}. <b className="text-marfim">Não é azar e não é falta de esforço: é um padrão do seu nome.</b> E padrão tem saída.</p>
       </section>
       {/* Problemas → chaves, logo no topo */}
       <Revela className="mt-6">
@@ -520,7 +522,7 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
             <p className="mt-3 text-[15px] leading-snug text-marfim/85">E o problema voltou. Essas saídas cuidam do que você sente, mas não do que causa o problema.</p>
             <div className="mt-5">
               {[
-                { r: 'O que você sente', t: d.pesa.charAt(0).toUpperCase() + d.pesa.slice(1), c: 'border-alerta/40 bg-alerta-fundo/70', l: 'text-alerta' },
+                { r: 'O que acontece', t: gen(prob.fato, g), c: 'border-alerta/40 bg-alerta-fundo/70', l: 'text-alerta' },
                 { r: 'O que causa', t: b1.titulo, c: 'border-alerta-vivo/60 bg-alerta-fundo', l: 'text-alerta', m: b1.marca },
                 { r: 'De onde vem', t: b1.origem, c: 'border-ouro/60 bg-ouro/[.09] shadow-[0_0_30px_-14px_rgba(217,182,120,.9)]', l: 'text-ouro', aqui: true },
               ].map((x, k) => (
@@ -559,20 +561,25 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
             <div className="pointer-events-none absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ouro/25 blur-3xl" />
             <Livro nome={mc.nome} numero={d.mapa.caminho.numero} className="w-[170px]" />
           </div>
-          <div className="mt-7 grid grid-cols-2 gap-2.5 text-left">
+          <p className="mt-7 font-serif text-[21px] text-marfim">Como ele resolve:</p>
+          <ol className="mt-3 space-y-2.5 text-left">
             {[
-              { i: Search, t: 'Descobre o que trava', x: `Os ${d.bloqueios.length} bloqueios do seu nome e de onde vem cada um` },
-              { i: KeyRound, t: 'Recebe a chave', x: 'Uma prática simples para destravar cada bloqueio' },
-              { i: PenLine, t: 'Usa o Nome Ideal', x: `A forma do seu nome que vibra no ${ni.alvo}` },
-              { i: Compass, t: `Sabe o que fazer em ${mc.anoRef}`, x: 'O que o seu novo ciclo pede e por onde começar' },
-            ].map(({ i: I, t, x }) => (
-              <div key={t} className="rounded-2xl border border-ouro/30 bg-white/[.04] px-3.5 py-3.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ouro/15 text-ouro"><I size={18} /></span>
-                <p className="mt-2 font-serif text-[16.5px] leading-tight text-marfim">{t}</p>
-                <p className="mt-1 text-[12.5px] leading-snug text-marfim/65">{x}</p>
-              </div>
+              { i: Search, t: 'Mostra de onde vem', x: `Os ${d.bloqueios.length} bloqueios do seu nome, explicados em palavras simples, e por que cada um faz isso acontecer com você.` },
+              { i: KeyRound, t: 'Entrega a chave de cada um', x: `Uma prática de 5 minutos para cada bloqueio, pensada para ${SOBRE[r.area]}.` },
+              { i: Compass, t: 'Mostra o caminho', x: gen(COMO_RESOLVE[r.area], g) },
+            ].map(({ i: I, t, x }, k) => (
+              <li key={t} className="flex items-start gap-3 rounded-2xl border border-ouro/30 bg-white/[.04] px-4 py-3.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ouro text-ameixa font-serif text-[17px]">{k + 1}</span>
+                <div>
+                  <p className="flex items-center gap-1.5 font-serif text-[17px] leading-tight text-marfim"><I size={15} className="text-ouro" /> {t}</p>
+                  <p className="mt-1 text-[13.5px] leading-snug text-marfim/75">{x}</p>
+                </div>
+              </li>
             ))}
-          </div>
+          </ol>
+          <p className="mt-4 flex items-start gap-2 text-left text-[13.5px] leading-snug text-marfim/75">
+            <PenLine size={15} className="mt-0.5 shrink-0 text-ouro" /> E ainda: o seu Nome Ideal, a forma do seu nome que vibra no {ni.alvo}, e o que o seu {mc.anoRef} pede de você.
+          </p>
           <p className="mt-4 flex items-center justify-center gap-1.5 text-[13px] font-semibold text-ouro-claro">
             <Gift size={15} /> + 3 bônus: Ritual das 7 Chaves, Bússola {mc.anoRef} e Carta do Meu Nome
           </p>
@@ -586,7 +593,7 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
           <div className="rounded-[22px] border border-alerta-vivo/50 bg-alerta-fundo px-5 py-4 shadow-[0_0_40px_-20px_rgba(255,77,99,.8)]">
             <p className="font-serif text-[21px] leading-tight text-alerta">Se você fechar esta página:</p>
             <ul className="mt-3 space-y-2.5">
-              {[`Os ${d.bloqueios.length} bloqueios continuam ativos`, d.futuro[0], u.tipo === 'antes' ? `Você entra em ${mc.anoRef} repetindo o mesmo padrão` : `Você segue o seu ${mc.anoRef} repetindo o mesmo padrão`].map((t) => (
+              {[`Os ${d.bloqueios.length} bloqueios continuam ativos`, d.futuro[2] ?? d.futuro[1], u.tipo === 'antes' ? `Você entra em ${mc.anoRef} repetindo o mesmo padrão` : `Você segue o seu ${mc.anoRef} repetindo o mesmo padrão`].map((t) => (
                 <li key={t} className="flex items-start gap-2.5 text-[15.5px] leading-snug text-marfim">
                   <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-alerta-vivo/25 text-alerta"><X size={13} strokeWidth={3} /></span>
                   {t}
@@ -596,9 +603,8 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
           </div>
           <div className="rounded-[22px] border border-ouro/55 bg-ouro/[.08] px-5 py-4 shadow-[0_0_40px_-22px_rgba(217,182,120,.8)]">
             <p className="font-serif text-[21px] leading-tight text-ouro">Com o seu mapa completo:</p>
-            <p className="mt-2 font-serif text-[19px] leading-snug text-ouro-claro">{d.desejo}.</p>
             <ul className="mt-3 space-y-2.5">
-              {['Você sabe exatamente o que trava e de onde vem', 'Recebe uma chave prática para cada bloqueio', `Passa a assinar e se apresentar com um nome que vibra no ${ni.alvo}`, ...d.persona.conquistas.slice(0, 1)].map((t) => (
+              {[...d.persona.conquistas, 'Você sabe exatamente o que trava e o que fazer com cada bloqueio'].map((t) => (
                 <li key={t} className="flex items-start gap-2.5 text-[15.5px] leading-snug text-marfim">
                   <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ouro text-ameixa"><Check size={13} strokeWidth={3} /></span>
                   {t}
