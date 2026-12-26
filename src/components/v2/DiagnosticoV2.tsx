@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { AlertTriangle, ArrowRight, Clock, Eye, Lock, Repeat, Share2, Weight } from 'lucide-react';
+import { AlertTriangle, ArrowRight, ChevronDown, Clock, Eye, Lock, Repeat, Share2, Weight } from 'lucide-react';
 import { AREAS, CENAS, gen, type Respostas } from '@/lib/quiz';
 import { diagnosticar, type Bloqueio, type Momento } from '@/lib/diagnostico';
 import { NA_AREA, PADRAO_CONTINUA, TRAVA_OBJ, urgencia } from '@/lib/v2';
@@ -254,14 +254,16 @@ export function DiagnosticoV2({ r, onSeguir, onDestravar }: { r: Respostas; onSe
           <p className="mt-2 font-serif text-[19px] leading-snug text-marfim">{d.futuro[1] ?? d.futuro[0]}</p>
         </div>
         <div className="px-5 pb-5 pt-1">
-          <button type="button" onClick={onSeguir} className="btn-ouro w-full">
-            Ver como destravar <ArrowRight size={18} />
+          <a href="#diagnostico-completo" className="btn-ouro w-full">
+            Ler o diagnóstico completo <ChevronDown size={18} />
+          </a>
+          <button type="button" onClick={onSeguir} className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-full border border-ouro/45 px-4 py-3 text-[14px] font-semibold text-ouro-claro transition hover:border-ouro hover:bg-ouro/10">
+            Já entendi, quero destravar <ArrowRight size={15} />
           </button>
-          <p className="mt-2 text-center text-[12.5px] text-marfim/55">Ou continue lendo o seu diagnóstico completo ↓</p>
         </div>
       </div>
 
-      <p className="rotulo mt-12 text-center">O seu diagnóstico completo</p>
+      <p id="diagnostico-completo" className="rotulo mt-12 scroll-mt-24 text-center">O seu diagnóstico completo</p>
       <div className="mt-8 flex justify-center gap-4">
         <Orbe n={m.caminho.numero} rotulo="Caminho" i={0} />
         <Orbe n={m.motivacao.numero} rotulo="Motivação" i={1} />

@@ -110,7 +110,7 @@ export function Funil() {
   const mostraProgresso = tela !== 'abertura' && tela !== 'resultado' && tela !== 'analise';
 
   return (
-    <div className="min-h-dvh pb-16">
+    <div className="v1 min-h-dvh pb-16">
       {mostraProgresso && (
         <header className="wrap sticky top-0 z-20 flex items-center gap-3 bg-gradient-to-b from-ameixa-fundo via-ameixa-fundo/85 to-transparent pb-4 pt-3">
           <button type="button" onClick={voltar} aria-label="Voltar" className="-ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ouro/80 transition hover:bg-white/5 hover:text-ouro">
@@ -374,7 +374,7 @@ function Abertura({ onEscolher }: { onEscolher: (a: Area) => void }) {
         {['Seu nome', 'Sua data', 'Seus bloqueios'].map((t, i) => (
           <span key={t} className="flex items-center gap-2">
             {i > 0 && <span className="text-ouro/50">→</span>}
-            <span className={`rounded-full border px-2.5 py-1 ${i === 2 ? 'border-alerta/50 text-alerta' : 'border-ouro/35 text-ouro-claro'}`}>{t}</span>
+            <span className={`whitespace-nowrap rounded-full border px-2.5 py-1 ${i === 2 ? 'border-alerta/50 text-alerta' : 'border-ouro/35 text-ouro-claro'}`}>{t}</span>
           </span>
         ))}
       </div>
