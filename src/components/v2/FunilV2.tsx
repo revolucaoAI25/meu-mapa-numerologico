@@ -108,7 +108,7 @@ export function FunilV2() {
   const mostraProgresso = tela !== 'abertura' && tela !== 'resultado' && tela !== 'analise';
 
   return (
-    <div className="min-h-dvh pb-16">
+    <div className="v2 min-h-dvh pb-16">
       {mostraProgresso && (
         <header className="wrap sticky top-0 z-20 flex items-center gap-3 bg-gradient-to-b from-ameixa-fundo via-ameixa-fundo/85 to-transparent pb-4 pt-3">
           <button type="button" onClick={voltar} aria-label="Voltar" className="-ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ouro/80 transition hover:bg-white/5 hover:text-ouro">
@@ -369,7 +369,7 @@ function Abertura({ onEscolher }: { onEscolher: (c: CaminhoV2) => void }) {
             <span className="ouro-texto italic whitespace-nowrap">data de nascimento</span>
           </h1>
           <p className="mt-3 font-serif text-[20px] leading-snug text-marfim/90">
-            e os <span className="text-alerta">bloqueios</span> que travam a área da sua vida que mais pesa hoje.
+            e os <span className="text-alerta">bloqueios</span> que estão travando a sua vida.
           </p>
           <div className="mx-auto mt-5 flex max-w-[340px] flex-wrap items-center justify-center gap-1.5 text-[12.5px]">
             {CAMINHO_IDS_V2.map((id) => (
