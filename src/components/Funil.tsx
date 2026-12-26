@@ -512,7 +512,7 @@ function Famosos({ onSeguir }: { onSeguir: () => void }) {
               </div>
               <div className="min-w-0 flex-1 py-1 pr-1">
                 <div className="flex items-center gap-2">
-                  <p className="truncate text-[12.5px] text-marfim/45 line-through decoration-marfim/30">{f.nascimento}</p>
+                  <p className="text-[12.5px] leading-tight text-marfim/45 line-through decoration-marfim/30">{f.nascimento}</p>
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-marfim/25 font-serif text-[13px] text-marfim/50">{de}</span>
                 </div>
                 <div className="mt-1 flex items-center gap-2">
