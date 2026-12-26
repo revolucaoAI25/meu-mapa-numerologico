@@ -4,7 +4,7 @@
  * (onde precisar de concordância, use {o|a}: o motor de leitura troca pela forma certa).
  */
 
-export type Area = 'dinheiro' | 'reconhecimento' | 'projetos' | 'recomeco';
+export type Area = 'dinheiro' | 'reconhecimento' | 'projetos' | 'recomeco' | 'amor' | 'familia';
 export type Tom = 'frente' | 'ponte' | 'voz' | 'base' | 'movimento' | 'cuidado' | 'olhar' | 'forca' | 'horizonte';
 
 export type Numero = {
@@ -80,6 +80,8 @@ export const NUMEROS: Record<number, Numero> = {
       reconhecimento: 'No reconhecimento, o 1 favorece dizer o próprio valor primeiro, com clareza, antes que o outro defina por você.',
       projetos: 'Nos projetos, o 1 favorece começar pequeno e começar hoje: o seu ritmo nasce do movimento.',
       recomeco: 'No recomeço, o 1 favorece escolher um primeiro passo concreto, mesmo sem ter o mapa inteiro na mão.',
+      amor: 'No amor, o 1 favorece dizer o que você quer em vez de esperar que o outro adivinhe.',
+      familia: 'Na família, o 1 favorece ocupar o seu lugar: dizer o que você pensa sem pedir licença.',
     },
   },
   2: {
@@ -119,6 +121,8 @@ export const NUMEROS: Record<number, Numero> = {
       reconhecimento: 'No reconhecimento, o 2 favorece parcerias em que o seu cuidado é visto e combinado, e não presumido.',
       projetos: 'Nos projetos, o 2 favorece ter companhia: alguém para prestar contas costuma fazer o seu plano continuar.',
       recomeco: 'No recomeço, o 2 favorece conversar antes de decidir: uma boa escuta pode mostrar o caminho que sozinh{o|a} você não via.',
+      amor: 'No amor, o 2 favorece a escuta e o combinado: a relação cresce quando os dois falam e os dois cedem.',
+      familia: 'Na família, o 2 favorece a conversa calma que evita a briga de sempre.',
     },
   },
   3: {
@@ -159,6 +163,8 @@ export const NUMEROS: Record<number, Numero> = {
       reconhecimento: 'No reconhecimento, o 3 favorece apresentar o seu trabalho com as suas palavras, em vez de deixar que ele fale sozinho.',
       projetos: 'Nos projetos, o 3 favorece escolher uma ideia e mostrar uma primeira versão, mesmo imperfeita.',
       recomeco: 'No recomeço, o 3 favorece escrever ou conversar sobre o que você quer: a direção costuma aparecer quando ganha palavras.',
+      amor: 'No amor, o 3 favorece colocar em palavras o que você sente, antes que o silêncio vire distância.',
+      familia: 'Na família, o 3 favorece falar do que dói com leveza, antes que vire mágoa guardada.',
     },
   },
   4: {
@@ -198,6 +204,8 @@ export const NUMEROS: Record<number, Numero> = {
       reconhecimento: 'No reconhecimento, o 4 favorece deixar combinado por escrito o que está incluído no seu trabalho.',
       projetos: 'Nos projetos, o 4 favorece um horário protegido na agenda, sempre o mesmo, para o que é seu.',
       recomeco: 'No recomeço, o 4 favorece criar uma pequena rotina nova antes de tentar mudar tudo de uma vez.',
+      amor: 'No amor, o 4 favorece a constância: pequenos gestos repetidos constroem a segurança que você procura.',
+      familia: 'Na família, o 4 favorece combinados claros: quem faz o quê, e até onde vai cada um.',
     },
   },
   5: {
@@ -237,6 +245,8 @@ export const NUMEROS: Record<number, Numero> = {
       reconhecimento: 'No reconhecimento, o 5 favorece mostrar a sua versatilidade como valor, e não como extra gratuito.',
       projetos: 'Nos projetos, o 5 favorece ciclos curtos: um prazo de sete dias combina mais com você do que um plano de um ano.',
       recomeco: 'No recomeço, o 5 favorece experimentar antes de decidir: testar um caminho por um período curto revela mais do que pensar nele.',
+      amor: 'No amor, o 5 favorece trazer novidade para a relação sem precisar fugir dela.',
+      familia: 'Na família, o 5 favorece dar espaço: cada um precisa respirar para conseguir conviver.',
     },
   },
   6: {
@@ -276,6 +286,8 @@ export const NUMEROS: Record<number, Numero> = {
       reconhecimento: 'No reconhecimento, o 6 favorece separar o que é favor do que é serviço, e cobrar pelo segundo.',
       projetos: 'Nos projetos, o 6 favorece proteger o tempo do seu projeto como você protegeria o compromisso com alguém que ama.',
       recomeco: 'No recomeço, o 6 favorece perguntar o que faz bem a você, e não só o que deixa os outros tranquilos.',
+      amor: 'No amor, o 6 favorece cuidar sem se anular: receber também faz parte de amar.',
+      familia: 'Na família, o 6 favorece cuidar de todos sem esquecer de cuidar de você.',
     },
   },
   7: {
@@ -315,6 +327,8 @@ export const NUMEROS: Record<number, Numero> = {
       reconhecimento: 'No reconhecimento, o 7 favorece mostrar o raciocínio por trás do seu trabalho: é ali que mora o seu valor.',
       projetos: 'Nos projetos, o 7 favorece definir um limite para a pesquisa e uma data para o primeiro teste.',
       recomeco: 'No recomeço, o 7 favorece um tempo de silêncio para ouvir o que você quer, longe das opiniões de todos.',
+      amor: 'No amor, o 7 favorece abrir o que você guarda: quem ama você precisa ter acesso ao que você sente.',
+      familia: 'Na família, o 7 favorece contar o que você sente em vez de se fechar e esperar que percebam.',
     },
   },
   8: {
@@ -354,6 +368,8 @@ export const NUMEROS: Record<number, Numero> = {
       reconhecimento: 'No reconhecimento, o 8 favorece negociar a partir do resultado que você entrega, e não do tempo que você gasta.',
       projetos: 'Nos projetos, o 8 favorece metas mensuráveis: um número claro para alcançar dá força ao seu plano.',
       recomeco: 'No recomeço, o 8 favorece decidir com firmeza o que fica e o que sai, sem esperar que a vida decida por você.',
+      amor: 'No amor, o 8 favorece escolher quem soma com você e não aceitar menos do que você oferece.',
+      familia: 'Na família, o 8 favorece colocar limites, inclusive com o dinheiro, sem culpa.',
     },
   },
   9: {
@@ -393,6 +409,8 @@ export const NUMEROS: Record<number, Numero> = {
       reconhecimento: 'No reconhecimento, o 9 favorece entender que receber bem também é parte da troca.',
       projetos: 'Nos projetos, o 9 favorece concluir antes de começar outro: o fim de um ciclo libera a energia do próximo.',
       recomeco: 'No recomeço, o 9 favorece fechar com cuidado a fase anterior, agradecendo o que ela ensinou, para abrir espaço de verdade.',
+      amor: 'No amor, o 9 favorece encerrar o que já acabou para abrir espaço para o que pode começar.',
+      familia: 'Na família, o 9 favorece perdoar e encerrar as brigas antigas que ainda pesam nas conversas de hoje.',
     },
   },
   11: {
@@ -433,6 +451,8 @@ export const NUMEROS: Record<number, Numero> = {
       reconhecimento: 'No reconhecimento, o 11 favorece valorizar a sua percepção como trabalho: enxergar antes também é entrega.',
       projetos: 'Nos projetos, o 11 favorece começar pela parte que inspira e, logo depois, colocar um passo prático no calendário.',
       recomeco: 'No recomeço, o 11 favorece confiar no chamado que você sente, mesmo que ainda não saiba explicá-lo para os outros.',
+      amor: 'No amor, o 11 favorece confiar na intuição sobre quem faz bem a você, e agir com base nela.',
+      familia: 'Na família, o 11 favorece ouvir o que não está sendo dito: muitas brigas escondem um pedido.',
     },
   },
   22: {
@@ -473,6 +493,8 @@ export const NUMEROS: Record<number, Numero> = {
       reconhecimento: 'No reconhecimento, o 22 favorece mostrar a dimensão do que você constrói: o seu trabalho costuma valer mais do que parece por fora.',
       projetos: 'Nos projetos, o 22 favorece dividir o grande em fases e chamar as pessoas certas para cada uma.',
       recomeco: 'No recomeço, o 22 favorece perguntar o que você quer construir nos próximos anos e escolher a primeira fundação.',
+      amor: 'No amor, o 22 favorece construir junto: uma relação com planos em comum, e não só com promessas.',
+      familia: 'Na família, o 22 favorece construir uma base que funcione para todos, e não só para quem carrega mais.',
     },
   },
   33: {
@@ -513,6 +535,8 @@ export const NUMEROS: Record<number, Numero> = {
       reconhecimento: 'No reconhecimento, o 33 favorece cobrar pelo que você ensina e cuida: valor reconhecido também é cuidado com você.',
       projetos: 'Nos projetos, o 33 favorece projetos que ajudam pessoas, desde que você esteja entre elas.',
       recomeco: 'No recomeço, o 33 favorece perguntar como você quer servir agora, e não como sempre serviu.',
+      amor: 'No amor, o 33 favorece amar sem se sacrificar: você também precisa ser cuidad{o|a}.',
+      familia: 'Na família, o 33 favorece dividir o peso: quem cuida de todo mundo também precisa de colo.',
     },
   },
 };

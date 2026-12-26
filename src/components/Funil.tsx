@@ -5,13 +5,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, ArrowRight, ChevronLeft, Lock, Sparkles } from 'lucide-react';
 import { caminhoDeVida, dataValida, expressao, idade, letras as letrasDe, motivacao, normalizarNome, primeiroNome, triangulo, valor, type Data } from '@/lib/numerologia';
 import { num, type Area } from '@/lib/numeros';
-import { AREAS, AREA_IDS, CENAS, CONSEQUENCIAS, MESES, TEMPOS, codificar, gen, type Genero, type Respostas } from '@/lib/quiz';
+import { AREAS, AREAS_V1 as AREA_IDS, CENAS, CONSEQUENCIAS, MESES, TEMPOS, codificar, gen, type Genero, type Respostas } from '@/lib/quiz';
 
 const PERGUNTA_FINAL: Record<Area, string> = {
   dinheiro: 'Por causa do dinheiro, o que mais te machuca hoje?',
   reconhecimento: 'Por não ser valorizad{o|a}, o que mais te machuca hoje?',
   projetos: 'Por não tirar os planos do papel, o que mais te machuca hoje?',
   recomeco: 'Nessa fase, o que mais te machuca hoje?',
+  amor: 'No amor, o que mais te machuca hoje?',
+  familia: 'Na família, o que mais te machuca hoje?',
 };
 import { arquetipo, DOM, TRAVA } from '@/lib/diagnostico';
 import { trackCustom } from '@/lib/tracking';

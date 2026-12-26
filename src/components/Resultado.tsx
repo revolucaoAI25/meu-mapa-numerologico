@@ -479,7 +479,7 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
       <section className="cascata text-center">
         <p className="rotulo">Etapa 2 · Como destravar</p>
         <p className="mx-auto mt-3 inline-flex items-center gap-1.5 rounded-full border border-ouro/40 bg-ouro/10 px-3 py-1 text-[12px] font-semibold text-ouro-claro">
-          <Sparkles size={13} /> Edição {mc.anoRef} · {dias > 0 && dias <= 60 ? `seu novo ciclo começa em ${dias} ${dias === 1 ? 'dia' : 'dias'}` : 'seu novo ciclo começa em janeiro'}
+          <Sparkles size={13} /> Edição {mc.anoRef} · {dias > 0 && dias <= 60 ? `seu novo ciclo começa em ${dias} ${dias === 1 ? 'dia' : 'dias'}` : dias > 60 ? 'seu novo ciclo começa em janeiro' : 'seu novo ciclo já começou'}
         </p>
         <h1 className="titulo mt-4 text-[28px]">
           {d.primeiro}, o seu nome tem {d.bloqueios.length} {d.bloqueios.length === 1 ? 'bloqueio' : 'bloqueios'}. <span className="ouro-texto">Cada um tem uma chave.</span>

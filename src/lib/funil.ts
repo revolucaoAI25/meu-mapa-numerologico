@@ -22,14 +22,22 @@ export const ETAPAS_FUNIL = [
 ] as const;
 export type EtapaFunil = (typeof ETAPAS_FUNIL)[number][0];
 
-const SESSAO = 'cdn:sessao';
-const FEITAS = 'cdn:etapas';
+let SESSAO = 'cdn:sessao';
+let FEITAS = 'cdn:etapas';
+let PREFIXO = '';
+
+/** A V2 do quiz conta as etapas numa sessão própria (id começa com "v2"), separada da V1 no banco. */
+export function usarVersao(v: 'v2') {
+  SESSAO = `cdn:${v}:sessao`;
+  FEITAS = `cdn:${v}:etapas`;
+  PREFIXO = v;
+}
 
 function sessao(): string {
   try {
     let s = localStorage.getItem(SESSAO);
     if (!s) {
-      s = (crypto.randomUUID?.() || `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`).replace(/-/g, '').slice(0, 24);
+      s = PREFIXO + (crypto.randomUUID?.() || `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`).replace(/-/g, '').slice(0, 24);
       localStorage.setItem(SESSAO, s);
     }
     return s;

@@ -177,6 +177,28 @@ export const SINTOMA: Record<Area, Record<number, string>> = {
     8: 'O medo de perder o pouco que tem impede o passo seguinte.',
     9: 'Você ainda carrega o que acabou e não abre espaço para o novo.',
   },
+  amor: {
+    1: 'Você espera o outro decidir pela relação e engole o que queria dizer.',
+    2: 'Você se adapta tanto ao outro que acaba sumindo dentro da relação.',
+    3: 'Você não diz o que sente, e o outro nunca sabe o que se passa com você.',
+    4: 'Você entra em relações instáveis e gasta a energia tentando dar segurança a elas.',
+    5: 'Quando a relação fica séria, algo em você quer fugir, ou você escolhe justamente quem foge.',
+    6: 'Você cuida tanto do outro que esquece de ser cuidad{o|a}.',
+    7: 'Você se fecha, e o outro sente que nunca chega de verdade até você.',
+    8: 'Você aceita menos do que merece para não ficar sozinh{o|a}.',
+    9: 'Você ainda carrega uma história que acabou, e ela ocupa o lugar de uma nova.',
+  },
+  familia: {
+    1: 'Você cede em tudo em casa para evitar conflito e depois fica com a mágoa.',
+    2: 'Você vira a ponte entre todo mundo, e ninguém faz a ponte por você.',
+    3: 'O que machuca fica engolido, até explodir na hora errada.',
+    4: 'A casa funciona porque você segura a rotina sozinh{o|a}.',
+    5: 'Falta espaço para cada um, e qualquer detalhe vira briga.',
+    6: 'Você cuida de todos e se sente culpad{o|a} quando pensa em si.',
+    7: 'Você se fecha, e a família entende o seu silêncio como distância.',
+    8: 'Você ajuda a família com dinheiro, e o dinheiro vira cobrança e mágoa.',
+    9: 'Mágoas antigas voltam em toda conversa, como se nada tivesse sido resolvido.',
+  },
 };
 
 /** A chave (prática) para trabalhar cada número no mapa completo. */
@@ -191,6 +213,32 @@ export const CHAVE_NUM: Record<number, { nome: string; pratica: string }> = {
   8: { nome: 'O Valor', pratica: 'Escreva o valor do seu trabalho e repita em voz alta até conseguir dizer sem oferecer desconto. Separe 10% de tudo que entrar antes de pagar qualquer conta.' },
   9: { nome: 'O Encerramento', pratica: 'Liste três coisas que já acabaram e ainda ocupam espaço na sua vida. Encerre uma delas esta semana: uma conversa, um objeto, uma pendência.' },
 };
+/** Chaves com a prática voltada para a área (quando existe); senão vale CHAVE_NUM. */
+export const CHAVE_AREA: Partial<Record<Area, Record<number, { nome: string; pratica: string }>>> = {
+  amor: {
+    1: { nome: 'A Decisão', pratica: 'Por 7 dias, diga uma vez por dia o que você quer, sem esperar que adivinhem: um programa, um carinho, um limite. À noite, anote como foi.' },
+    2: { nome: 'A Parceria', pratica: 'Escreva três coisas que você deixou de fazer por você para caber numa relação. Retome uma delas nesta semana.' },
+    3: { nome: 'A Voz', pratica: 'Diga em voz alta, para quem importa, uma coisa que você sente e nunca disse. Comece pela frase “eu sinto que…”.' },
+    4: { nome: 'O Ritmo', pratica: 'Escolha um gesto pequeno de cuidado (uma mensagem, um café, uma conversa sem celular) e repita no mesmo horário por 7 dias seguidos.' },
+    5: { nome: 'A Etapa', pratica: 'Antes de sair de uma relação ou de um encontro por impulso, espere 48 horas e escreva o que você está sentindo. Só depois decida.' },
+    6: { nome: 'O Primeiro Lugar', pratica: 'Nesta semana, peça uma coisa para você antes de fazer algo pelo outro. Observe quem continua ao seu lado quando você também pede.' },
+    7: { nome: 'O Silêncio Útil', pratica: 'Escreva por 5 minutos, sem parar, o que você sente e não mostra. Escolha uma frase dessa lista e conte para alguém de confiança no mesmo dia.' },
+    8: { nome: 'O Valor', pratica: 'Escreva três coisas que você não aceita mais numa relação. Leia a lista antes de responder a próxima mensagem que mexer com você.' },
+    9: { nome: 'O Encerramento', pratica: 'Escreva uma carta para a história que acabou, com tudo o que ficou preso. Não envie. Depois guarde ou rasgue, e observe o que ficou mais leve.' },
+  },
+  familia: {
+    1: { nome: 'A Decisão', pratica: 'Por 7 dias, dê a sua opinião uma vez por dia em casa, sem pedir desculpa por ela. À noite, anote como foi.' },
+    2: { nome: 'A Parceria', pratica: 'Escolha uma pessoa da família e combine com ela uma tarefa para fazerem juntos nesta semana, com dia e hora.' },
+    3: { nome: 'A Voz', pratica: 'Diga para alguém da família uma coisa que magoou você, com calma, começando por “eu senti que…” e não por “você sempre…”.' },
+    4: { nome: 'O Ritmo', pratica: 'Crie um momento fixo da família (uma refeição sem celular, um café no domingo) e repita por duas semanas.' },
+    5: { nome: 'A Etapa', pratica: 'Na próxima discussão, peça uma pausa de 20 minutos antes de responder. Volte à conversa só depois.' },
+    6: { nome: 'O Primeiro Lugar', pratica: 'Separe uma hora da semana só para você e avise a família com antecedência. Mantenha mesmo que alguém reclame.' },
+    7: { nome: 'O Silêncio Útil', pratica: 'Escreva o que você sente e não diz em casa. Escolha uma frase e compartilhe com uma pessoa da família ainda nesta semana.' },
+    8: { nome: 'O Valor', pratica: 'Defina quanto você pode ajudar a família este mês, em dinheiro e em tempo, e avise antes que peçam.' },
+    9: { nome: 'O Encerramento', pratica: 'Escolha uma mágoa antiga com alguém da família e decida: conversar sobre ela ou deixar ir. Faça uma das duas nesta semana.' },
+  },
+};
+export const chaveDe = (area: Area, n: number) => CHAVE_AREA[area]?.[n] ?? CHAVE_NUM[n];
 const CHAVE_TENSAO = { nome: 'O Alinhamento', pratica: 'Antes de responder “tá tudo bem”, diga uma frase sobre o que você realmente está sentindo ou querendo. Faça isso uma vez por dia.' };
 
 /** Qual lição pesa mais em cada área (ordem de prioridade). */
@@ -199,6 +247,8 @@ export const PRIORIDADE: Record<Area, number[]> = {
   reconhecimento: [1, 8, 3, 2, 4, 6, 5, 7, 9],
   projetos: [4, 1, 5, 8, 3, 7, 2, 6, 9],
   recomeco: [5, 9, 1, 7, 4, 8, 3, 2, 6],
+  amor: [9, 3, 2, 6, 8, 7, 5, 1, 4],
+  familia: [6, 2, 3, 9, 8, 4, 1, 7, 5],
 };
 
 export type Diagnostico = {
@@ -322,7 +372,7 @@ export function momento(r: Respostas, ausentes: number[], b1: { titulo: string; 
     idade: anos,
     pinaculos,
     atual,
-    fase: gen(`${FASE[atual].nome}|${FASE[atual].texto}`, g),
+    fase: gen(`${FASE[atual].nome}|${r.area === 'amor' || r.area === 'familia' ? FASE[atual].texto.replace('bloqueio de prosperidade', r.area === 'amor' ? 'bloqueio no amor' : 'bloqueio na família') : FASE[atual].texto}`, g),
     pede: gen(PINACULO[b(P.n)], g),
     desafio: { n: dn, texto: gen(DESAFIO[dn], g) },
     desafios: des.map((n) => ({ n, texto: gen(DESAFIO[n], g) })),
@@ -338,6 +388,8 @@ const SE_NADA_MUDAR: Record<Area, string[]> = {
   reconhecimento: ['Você continua entregando mais do que recebe, enquanto outros sobem no seu lugar.', 'O preço baixo e o “sim” fácil viram a sua reputação.'],
   projetos: ['A ideia continua na gaveta, e alguém faz antes de você.', 'Cada recomeço do zero gasta a energia que faltaria para terminar.'],
   recomeco: ['Mais um ano no automático, esperando uma hora certa que não chega.', 'A fase de transição vira o seu jeito de viver.'],
+  amor: ['A próxima relação começa diferente e termina igual.', 'Você se acostuma a esperar pouco do amor, e passa a aceitar pouco.'],
+  familia: ['Você continua segurando tudo até o corpo ou a cabeça cobrarem a conta.', 'As brigas de hoje viram a distância de amanhã, e um dia ninguém mais se procura.'],
 };
 
 /** O que está por trás de cada cena (uma leitura nova, não a repetição da resposta). */
@@ -363,6 +415,18 @@ export const FUNDO_CENA: Record<Area, string[]> = {
     'Quando uma porta fecha, o maior risco não é a demora: é escolher a próxima no desespero, só para sair do vazio.',
     'A comparação com a vida dos outros rouba energia justamente do passo que tiraria você do lugar.',
     'O medo de errar de novo parece proteção, mas cobra caro: enquanto você espera ter certeza, a vida decide por você.',
+  ],
+  amor: [
+    'Quando todas as histórias terminam do mesmo jeito, a pessoa troca, mas o roteiro fica. E enquanto o roteiro não muda, cada novo começo já carrega o mesmo fim.',
+    'Ficar muito tempo sem ninguém não é falta de valor. Muitas vezes é um padrão de escolha e de defesa que se repete sem você perceber, e afasta justamente quem poderia ficar.',
+    'O amor raramente acaba de uma vez. Ele esfria em pequenas faltas: uma conversa que não aconteceu, um carinho que ninguém pediu, uma mágoa guardada.',
+    'Uma traição ou um abandono não machuca só no dia. Ele ensina você a se proteger, e essa proteção, com o tempo, fecha a porta para quem chega querendo ficar.',
+  ],
+  familia: [
+    'Quem segura tudo acaba invisível justamente por fazer bem. E o cansaço de carregar a família vira irritação, culpa e solidão dentro da própria casa.',
+    'Quando toda conversa vira briga, o assunto quase nunca é o problema. Existe algo antigo, não dito, que aparece em cada discussão.',
+    'A distância com um filho raramente nasce de falta de amor. Ela nasce de dois jeitos diferentes de sentir e de falar, que ninguém ensinou a traduzir.',
+    'O que não foi resolvido com mãe ou pai não fica no passado. Aparece no jeito de amar, de brigar e até de criar os próprios filhos.',
   ],
 };
 
@@ -392,6 +456,18 @@ export const EFEITO: Record<Area, string[]> = {
     'No automático, você cumpre tudo e não vive nada. Um dia vira semana, a semana vira ano.',
     'Ver a vida passar dá uma angústia que aparece à noite, quando tudo fica em silêncio.',
   ],
+  amor: [
+    'O medo de ficar sozinh{o|a} faz você aceitar menos, e aceitar menos é o caminho mais rápido para se sentir só mesmo acompanhad{o|a}.',
+    'Cada história repetida tira um pouco da esperança, até você entrar na próxima já esperando o fim.',
+    'Uma relação sem carinho cansa o corpo e a autoestima, e esse cansaço aparece no trabalho, na saúde e no humor.',
+    'Sem confiança, você se protege de todo mundo, inclusive de quem chega para somar.',
+  ],
+  familia: [
+    'O cansaço de carregar todo mundo vira irritação, e a irritação vira culpa: um ciclo que tira a sua paz até nos dias bons.',
+    'Uma casa sem paz não deixa ninguém descansar. O estresse vai junto para o trabalho, para o sono e para a saúde.',
+    'Cada encontro que não acontece deixa a família mais distante, até o dia em que só as datas obrigatórias juntam todo mundo.',
+    'O que não é resolvido em você passa adiante. Os filhos aprendem mais com o que veem do que com o que ouvem.',
+  ],
 };
 
 /** O que a pessoa provavelmente já tentou (ataca o sintoma, não a origem). */
@@ -400,6 +476,8 @@ export const TENTATIVAS: Record<Area, string[]> = {
   reconhecimento: ['Trabalhar ainda mais', 'Fazer mais um curso', 'Esperar ser notad{o|a}'],
   projetos: ['Fazer listas e planos', 'Esperar a motivação certa', 'Recomeçar do zero'],
   recomeco: ['Pedir conselho a todo mundo', 'Esperar a hora certa', 'Mudar tudo de uma vez'],
+  amor: ['Ter paciência e esperar o outro mudar', 'Mudar a si mesm{o|a} para agradar', 'Desistir do amor por um tempo'],
+  familia: ['Engolir para evitar briga', 'Fazer tudo sozinh{o|a}', 'Se afastar para ter paz'],
 };
 
 type Persona = { dor: string; desejo: string; conquistas: [string, string, string] };
@@ -425,6 +503,16 @@ export const PERSONA: Record<Area, [Persona, Persona, Persona]> = {
     { dor: 'Todo mundo parece saber o que quer, e você ainda está tentando entender qual caminho é o seu.', desejo: 'Escolher o seu caminho com segurança e parar de se comparar', conquistas: ['Saber qual caminho combina com você', 'Decidir sem travar', 'Sentir que a vida voltou a andar'] },
     { dor: 'A vida mudou, e o que funcionava antes não serve mais. Recomeçar agora dá medo de perder o que você já construiu.', desejo: 'Recomeçar com direção, sem jogar fora o que você construiu', conquistas: ['Clareza do próximo passo', 'Coragem para mudar com critério', 'Uma fase nova que faça sentido'] },
     { dor: 'Uma fase da vida acabou, e fica a pergunta: e agora, o que é meu daqui para a frente?', desejo: 'Viver os próximos anos de um jeito que seja seu', conquistas: ['Descobrir o que você quer para esta fase', 'Soltar o que já acabou', 'Começar algo novo com tranquilidade'] },
+  ],
+  amor: [
+    { dor: 'Você vê todo mundo em volta se acertando, namorando, casando, e se pergunta o que há de errado com você.', desejo: 'Viver um amor que dá certo, sem repetir as mesmas histórias', conquistas: ['Entender o padrão que se repete nas suas relações', 'Escolher melhor quem entra na sua vida', 'Viver uma relação leve, que soma'] },
+    { dor: 'Você já amou, já se doou, já recomeçou. E a sensação é de que o amor dá certo para todo mundo, menos para você.', desejo: 'Ter ao seu lado alguém que fica, cuida e soma', conquistas: ['Parar de aceitar menos do que você merece', 'Ter de volta o carinho e a conversa', 'Construir uma relação com planos em comum'] },
+    { dor: 'Depois de tudo o que você viveu, ficou a pergunta: ainda dá tempo de ser feliz no amor?', desejo: 'Viver os próximos anos com alguém que faça bem, ou em paz consigo', conquistas: ['Fazer as pazes com as histórias que acabaram', 'Abrir espaço para um amor maduro', 'Sentir-se querid{o|a} de novo'] },
+  ],
+  familia: [
+    { dor: 'Você ama a sua família, mas a convivência pesa: cobranças, comparações e a sensação de nunca ser entendid{o|a}.', desejo: 'Ter paz em casa e ser entendid{o|a} por quem você ama', conquistas: ['Conversar sem que vire briga', 'Colocar limites sem culpa', 'Ter a sua casa como lugar de descanso'] },
+    { dor: 'Você é quem segura tudo: casa, filhos, pais, contas. E quando você cai, não tem ninguém para segurar você.', desejo: 'Dividir o peso e ter de volta a paz dentro de casa', conquistas: ['Parar de carregar todo mundo sozinh{o|a}', 'Ter conversas difíceis sem briga', 'Ver a família mais unida'] },
+    { dor: 'Você deu a vida pela família e hoje sente a distância: filhos ocupados, mágoas antigas, encontros que viraram obrigação.', desejo: 'Ter a família por perto e em paz', conquistas: ['Resolver mágoas que se arrastam há anos', 'Reaproximar quem se afastou', 'Viver os encontros de família com alegria'] },
   ],
 };
 
@@ -500,7 +588,7 @@ export function diagnosticar(r: Respostas, anoRef = ANO_REF): Diagnostico {
     .filter((b): b is Omit<Bloqueio, 'sintoma' | 'chave'> & Partial<Bloqueio> => !!b)
     .slice(0, 4)
     .map((b) => {
-      const k = b.tipo === 'tensao' ? CHAVE_TENSAO : CHAVE_NUM[base(b.n)];
+      const k = b.tipo === 'tensao' ? CHAVE_TENSAO : chaveDe(r.area, base(b.n));
       const sintoma = b.tipo === 'tensao' ? gen('Você diz que está tudo bem quando não está, e as pessoas acreditam.', g) : gen(SINTOMA[r.area][base(b.n)], g);
       return { ...b, sintoma, chave: { nome: k.nome, pratica: gen(k.pratica, g) } } as Bloqueio;
     });

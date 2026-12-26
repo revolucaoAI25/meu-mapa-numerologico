@@ -20,7 +20,7 @@ export function Retrato({ className = '' }: { className?: string }) {
 }
 
 /** Apresentação da especialista: foto, nome, frase, história curta e selos. */
-export function CartaoEspecialista({ compacto = false }: { compacto?: boolean }) {
+export function CartaoEspecialista({ compacto = false, bio = especialista.bio }: { compacto?: boolean; bio?: string[] }) {
   return (
     <div className="vidro relative overflow-hidden text-center">
       {/* Retrato */}
@@ -36,7 +36,7 @@ export function CartaoEspecialista({ compacto = false }: { compacto?: boolean })
         <p className="mx-auto max-w-[330px] font-serif text-[21px] italic leading-snug text-ouro-claro">“{especialista.chamada}”</p>
         {!compacto && (
           <div className="mt-5 space-y-3 text-left">
-            {especialista.bio.map((t, i) => (
+            {bio.map((t, i) => (
               <div key={i}>
                 <p className="text-[15px] leading-[1.6] text-marfim/75"><Md t={t} /></p>
                 {i === 1 && (

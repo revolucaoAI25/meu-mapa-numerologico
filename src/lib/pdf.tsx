@@ -1,4 +1,5 @@
 // PDF do mapa completo (servidor). Mesma convenção e mesmos textos da leitura no celular.
+import { produtoDaArea } from './v2';
 import path from 'path';
 import type { ReactNode } from 'react';
 import { type Styles, Document, Font, Page, Path, Circle, Line, Svg, Text, View, StyleSheet, renderToBuffer } from '@react-pdf/renderer';
@@ -130,10 +131,10 @@ function ContaPdf({ c, titulo = 'A conta' }: { c: Conta; titulo?: string }) {
   );
 }
 
-function Rodape({ nome }: { nome: string }) {
+function Rodape({ nome, produto = marca.produto }: { nome: string; produto?: string }) {
   return (
     <View style={s.rodape} fixed>
-      <Text>{marca.nome} · {marca.produto}</Text>
+      <Text>{marca.nome} · {produto}</Text>
       <Text render={({ pageNumber }) => `${nome} · ${pageNumber}`} />
     </View>
   );
@@ -326,7 +327,7 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPd
   if (temCompat) sumario.push(['+', 'Meu Mapa de Compatibilidade', comp ? `${comp.a.primeiro} e ${comp.b.primeiro}` : 'o seu mapa cruzado com o de outra pessoa']);
 
   const doc = (
-    <Document title={`${marca.produto} · ${mc.nome}`} author={marca.nome}>
+    <Document title={`${produtoDaArea(r.area, marca.produto)} · ${mc.nome}`} author={marca.nome}>
       {/* ============ Capa ============ */}
       <Page size="A4" style={s.escura}>
         <View style={{ position: 'absolute', top: 170, left: 48 }}>
@@ -346,7 +347,7 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPd
             ))}
           </View>
           <Text style={{ marginTop: 50, fontFamily: 'Serif', fontSize: 30, textAlign: 'center', lineHeight: 1.15 }}>Meu Mapa Numerológico</Text>
-          <Text style={{ fontFamily: 'Serif', fontSize: 30, lineHeight: 1.15, color: K.ouro, textAlign: 'center' }}>da Prosperidade</Text>
+          <Text style={{ fontFamily: 'Serif', fontSize: 30, lineHeight: 1.15, color: K.ouro, textAlign: 'center' }}>{r.area === 'amor' || r.area === 'familia' ? 'Completo' : 'da Prosperidade'}</Text>
           <Ornamento />
           <Text style={{ fontFamily: 'Serif', fontStyle: 'italic', fontSize: 18, color: K.ouroClaro }}>{mc.nome}</Text>
           <Text style={{ fontSize: 10, color: K.malva, marginTop: 4 }}>{data} · Edição {mc.anoRef}</Text>
@@ -391,7 +392,7 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPd
             <Text style={{ fontSize: 8, color: K.malva, marginTop: 3 }}>{especialista.nome} · {especialista.funcao}</Text>
           </View>
         </View>
-        <Rodape nome={nome} />
+        <Rodape nome={nome} produto={produtoDaArea(r.area, marca.produto)} />
       </Page>
 
       {/* ============ 1. Mapa em uma página ============ */}
@@ -434,7 +435,7 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPd
             <Text>{G(num(C.numero).atencao)}</Text>
           </Cartao>
         </View>
-        <Rodape nome={nome} />
+        <Rodape nome={nome} produto={produtoDaArea(r.area, marca.produto)} />
       </Page>
 
       {/* ============ 2. Bloqueios ============ */}
@@ -464,7 +465,7 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPd
             </View>
           </View>
         ))}
-        <Rodape nome={nome} />
+        <Rodape nome={nome} produto={produtoDaArea(r.area, marca.produto)} />
       </Page>
 
       {/* ============ 3. O que falta no nome ============ */}
@@ -528,7 +529,7 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPd
         ) : (
           <Text style={s.p}>Nenhum número falta no seu nome. A atenção vai para o excesso: o {mc.grade.dominante} aparece {mc.grade.contagem[mc.grade.dominante]} vezes e tende a dominar as suas escolhas.</Text>
         )}
-        <Rodape nome={nome} />
+        <Rodape nome={nome} produto={produtoDaArea(r.area, marca.produto)} />
       </Page>
 
       {/* ============ 4–7. Fichas dos números ============ */}
@@ -579,7 +580,7 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPd
                 <Linhas n={2} alto={18} />
               </View>
             </View>
-            <Rodape nome={nome} />
+            <Rodape nome={nome} produto={produtoDaArea(r.area, marca.produto)} />
           </Page>
         );
       })}
@@ -619,7 +620,7 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPd
             <Linhas n={1} alto={18} />
           </View>
         ))}
-        <Rodape nome={nome} />
+        <Rodape nome={nome} produto={produtoDaArea(r.area, marca.produto)} />
       </Page>
 
       {/* ============ 9. Maturidade e Dia + 10. Ciclos ============ */}
@@ -694,7 +695,7 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPd
           </View>
         ))}
         {mc.ciclos.proximo ? <Text style={[s.p, { fontFamily: 'Serif', fontStyle: 'italic', fontSize: 11 }]}>{mc.ciclos.proximo}</Text> : null}
-        <Rodape nome={nome} />
+        <Rodape nome={nome} produto={produtoDaArea(r.area, marca.produto)} />
       </Page>
 
       {/* ============ 11. Triângulo ============ */}
@@ -739,7 +740,7 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPd
             <Text>{num(tri.linhas.at(-1)?.[0] || 1).tema}: {G(num(tri.linhas.at(-1)?.[0] || 1).facilidade)}.</Text>
           </Cartao>
         </View>
-        <Rodape nome={nome} />
+        <Rodape nome={nome} produto={produtoDaArea(r.area, marca.produto)} />
       </Page>
 
       {/* ============ 12. Leitura integrada ============ */}
@@ -761,7 +762,7 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPd
             );
           })}
         </View>
-        <Rodape nome={nome} />
+        <Rodape nome={nome} produto={produtoDaArea(r.area, marca.produto)} />
       </Page>
 
       {/* ============ 13. Nome Ideal ============ */}
@@ -817,7 +818,7 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPd
           </Cartao>
         </View>
         <Text style={{ marginTop: 8, fontSize: 8.5, color: K.uva }}>Use por 21 dias seguidos e anote o que muda na forma como as pessoas te respondem. Documentos e cartório continuam com o seu nome de registro.</Text>
-        <Rodape nome={nome} />
+        <Rodape nome={nome} produto={produtoDaArea(r.area, marca.produto)} />
       </Page>
 
       {/* ============ 14. Plano de destrave ============ */}
@@ -856,7 +857,7 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPd
         <View style={{ marginTop: 6 }}>
           <Linhas n={2} alto={20} />
         </View>
-        <Rodape nome={nome} />
+        <Rodape nome={nome} produto={produtoDaArea(r.area, marca.produto)} />
       </Page>
 
       {/* ============ BÔNUS ============ */}
@@ -914,7 +915,7 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPd
             </View>
           ))}
         </View>
-        <Rodape nome={nome} />
+        <Rodape nome={nome} produto={produtoDaArea(r.area, marca.produto)} />
       </Page>
 
       {/* Bônus 2 */}
@@ -959,7 +960,7 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPd
         ))}
         <Text style={s.h2}>Minha prioridade para {mc.bussola.ano}</Text>
         <Linhas n={3} alto={20} />
-        <Rodape nome={nome} />
+        <Rodape nome={nome} produto={produtoDaArea(r.area, marca.produto)} />
       </Page>
 
       {/* Bônus 3 */}
@@ -990,7 +991,7 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPd
             <Text>No seu mapa online há uma versão da carta para salvar como imagem e usar de papel de parede.</Text>
           </Cartao>
         </View>
-        <Rodape nome={nome} />
+        <Rodape nome={nome} produto={produtoDaArea(r.area, marca.produto)} />
       </Page>
 
       {/* ============ COMPLEMENTO: Calendário ============ */}
@@ -1048,7 +1049,7 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPd
                 </View>
               </View>
             ))}
-            <Rodape nome={nome} />
+            <Rodape nome={nome} produto={produtoDaArea(r.area, marca.produto)} />
           </Page>
         ))}
 
@@ -1116,7 +1117,7 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPd
           <Cartao titulo="Quando não der para esperar" cor="lilas" style={{ marginTop: 12 }}>
             <Text>Nem tudo pode esperar o dia ideal, e tudo bem. Nesses casos, use o dia para preparar (anotar o valor, ensaiar a conversa) e faça a parte decisiva no próximo dia favorável.</Text>
           </Cartao>
-          <Rodape nome={nome} />
+          <Rodape nome={nome} produto={produtoDaArea(r.area, marca.produto)} />
         </Page>
       )}
       {temDias &&
@@ -1173,7 +1174,7 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPd
               ))}
               <Text style={{ fontSize: 7.5, marginTop: 3 }}>Borda escura = Dia de Ouro duplo</Text>
             </View>
-            <Rodape nome={nome} />
+            <Rodape nome={nome} produto={produtoDaArea(r.area, marca.produto)} />
           </Page>
         ))}
 
@@ -1225,14 +1226,14 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPd
                   <Text style={{ marginTop: 2 }}>{e.texto}</Text>
                 </View>
               ))}
-              <Rodape nome={nome} />
+              <Rodape nome={nome} produto={produtoDaArea(r.area, marca.produto)} />
             </>
           ) : (
             <>
               <Cartao titulo="Faça a sua compatibilidade" cor="lilas" style={{ marginTop: 10 }}>
                 <Text>Abra o seu mapa online, vá até “Meu Mapa de Compatibilidade”, escolha quem é a pessoa para você (amor, família, trabalho ou amizade) e coloque o nome completo e a data de nascimento dela. O resultado aparece na hora e você pode baixar o seu PDF já com a compatibilidade preenchida. Dá para comparar com quantas pessoas quiser.</Text>
               </Cartao>
-              <Rodape nome={nome} />
+              <Rodape nome={nome} produto={produtoDaArea(r.area, marca.produto)} />
             </>
           )}
         </Page>
@@ -1277,7 +1278,7 @@ export async function pdfDoMapa(r: Respostas, bumps: string[] = [], op: OpcoesPd
               <Linhas n={1} alto={16} />
             </View>
           ))}
-          <Rodape nome={nome} />
+          <Rodape nome={nome} produto={produtoDaArea(r.area, marca.produto)} />
         </Page>
       )}
 

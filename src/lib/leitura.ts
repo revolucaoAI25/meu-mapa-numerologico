@@ -5,7 +5,7 @@
  * - Gênero só ajusta a concordância. Estado civil só entra quando a pessoa escolheu uma cena de convivência.
  */
 import { ANO_REF, TABELA, normalizarNome, calcularMapa, idade, mesPessoal, reducao, reduzir, motivacao as contaMotivacao, personalidade as contaPersonalidade, expressao as contaExpressao, primeiroNome, nomeBonito, type Conta, type Data, type Mapa } from './numerologia';
-import { CHAVE_NUM, diagnosticar, PINACULO, PRIORIDADE, SINTOMA, type Bloqueio } from './diagnostico';
+import { CHAVE_NUM, diagnosticar, PINACULO, PRIORIDADE, SINTOMA, type Bloqueio, chaveDe } from './diagnostico';
 import { ANOS, NUMEROS, num, type Area } from './numeros';
 import { AREAS, CENAS, CONSEQUENCIA_FRASE, INTENCOES, MESES, gen, type Respostas } from './quiz';
 
@@ -415,7 +415,7 @@ export function mapaCompleto(r: Respostas, anoRef = ANO_REF, hoje = new Date()):
 
   return {
     ciclos,
-    grade: { contagem: dg.contagem, ausentes: dg.ausentes, licoes: dg.licoes.map((l) => ({ ...l, sintoma: G(SINTOMA[area][l.n]), chave: { nome: CHAVE_NUM[l.n].nome, pratica: G(CHAVE_NUM[l.n].pratica) } })), dominante: dg.dominante, planos: dg.planos, planoForte: dg.planoForte, planoFraco: dg.planoFraco },
+    grade: { contagem: dg.contagem, ausentes: dg.ausentes, licoes: dg.licoes.map((l) => ({ ...l, sintoma: G(SINTOMA[area][l.n]), chave: { nome: chaveDe(area, l.n).nome, pratica: G(chaveDe(area, l.n).pratica) } })), dominante: dg.dominante, planos: dg.planos, planoForte: dg.planoForte, planoFraco: dg.planoFraco },
     extras,
     nome: nomeBonito(r.nome),
     primeiro: pv.primeiro,
@@ -544,9 +544,10 @@ export function nomeIdeal(r: Respostas): NomeIdeal {
   const caminho = baseNum(d.mapa.caminho.numero);
   const alvo = d.licoes[0]?.n ?? PRIORIDADE[r.area][0];
   const T = num(alvo);
-  const areaTxt = AREAS[r.area].titulo.toLowerCase();
+  const areaTxt = r.area === 'amor' ? 'o amor' : r.area === 'familia' ? 'a família' : AREAS[r.area].titulo.toLowerCase();
+  const emArea = r.area === 'amor' ? 'no amor' : r.area === 'familia' ? 'na família' : `em ${areaTxt}`;
   const porque = d.licoes[0]
-    ? `O ${alvo} é o número que falta no seu nome e o que mais pesa em ${areaTxt}. Um nome de uso que vibra no ${alvo} leva para o seu dia a dia a energia que o nome de nascimento não tem.`
+    ? `O ${alvo} é o número que falta no seu nome e o que mais pesa ${emArea}. Um nome de uso que vibra no ${alvo} leva para o seu dia a dia a energia que o nome de nascimento não tem.`
     : `O seu nome tem todos os números de 1 a 9. Para ${areaTxt}, o número que mais abre caminho é o ${alvo}: um nome de uso que vibra nele reforça exatamente o que você quer destravar.`;
 
   // Palavras do nome com a grafia original (acentos) para exibir.

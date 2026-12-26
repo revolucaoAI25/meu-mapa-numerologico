@@ -22,12 +22,17 @@ export const TEMPOS = ['Há poucos meses', 'Há 1 ou 2 anos', 'Há mais de 3 ano
 /** Como o tempo entra no diagnóstico: "isso já dura ..." */
 export const TEMPO_FRASE = ['alguns meses', 'um ou dois anos', 'mais de três anos', 'praticamente a vida toda'];
 
-export const AREAS: Record<Area, { titulo: string; opcao: string; desc: string; icone: 'moedas' | 'estrela' | 'foguete' | 'ciclo'; tema: string }> = {
+export const AREAS: Record<Area, { titulo: string; opcao: string; desc: string; icone: 'moedas' | 'estrela' | 'foguete' | 'ciclo' | 'coracao' | 'casa'; tema: string }> = {
   dinheiro: { titulo: 'Dinheiro', opcao: 'Falta de dinheiro', desc: 'Pago as contas e não sobra nada. Ou nem as contas fecham.', icone: 'moedas', tema: 'liberdade com o dinheiro' },
   reconhecimento: { titulo: 'Reconhecimento', opcao: 'Ganho menos do que mereço', desc: 'Trabalho muito, entrego bem e isso não aparece no que eu ganho.', icone: 'estrela', tema: 'reconhecimento pelo trabalho' },
   projetos: { titulo: 'Projetos', opcao: 'Meus planos não saem do papel', desc: 'Começo, paro no meio e vejo o tempo passar.', icone: 'foguete', tema: 'realização de projetos' },
   recomeco: { titulo: 'Recomeço', opcao: 'Perdi o rumo', desc: 'Minha vida mudou e não sei qual caminho seguir agora.', icone: 'ciclo', tema: 'direção para recomeçar' },
+  amor: { titulo: 'Amor', opcao: 'Meu amor não dá certo', desc: 'Os relacionamentos acabam do mesmo jeito, ou a relação esfriou.', icone: 'coracao', tema: 'um amor que dá certo' },
+  familia: { titulo: 'Família', opcao: 'Falta paz na minha família', desc: 'Carrego todo mundo nas costas, ou a convivência virou briga.', icone: 'casa', tema: 'paz na família' },
 };
+
+/** Áreas oferecidas na V1 do quiz (a V2 oferece também amor e família). */
+export const AREAS_V1: Area[] = ['dinheiro', 'reconhecimento', 'projetos', 'recomeco'];
 
 export const AREA_IDS = Object.keys(AREAS) as Area[];
 
@@ -128,6 +133,50 @@ export const CENAS: Record<Area, { texto: string; micro: string; retrato: string
       retrato: 'Você quer mudar, mas o medo de errar de novo segura o passo.',
     },
   ],
+  amor: [
+    {
+      texto: 'Todo relacionamento meu acaba do mesmo jeito.',
+      micro: 'Pessoas diferentes, o mesmo final. Quando o roteiro se repete, a origem costuma estar em quem está presente em todas as histórias.',
+      retrato: 'Os relacionamentos mudam de rosto, mas acabam sempre do mesmo jeito.',
+    },
+    {
+      texto: 'Estou sem ninguém há muito tempo e não entendo por quê.',
+      micro: 'Não falta valor em você. O que trava costuma ser um padrão que você ainda não enxergou.',
+      retrato: 'O tempo passa, você se abre, tenta de novo, e o amor continua sem chegar.',
+    },
+    {
+      texto: 'Estou numa relação, mas sinto que o amor esfriou.',
+      micro: 'Vocês continuam juntos, mas cada vez mais distantes. A distância quase nunca começa de uma vez.',
+      retrato: 'Vocês dividem a casa e a rotina, mas o carinho foi sumindo pelo caminho.',
+    },
+    {
+      texto: 'Uma traição ou um abandono me marcou e eu não consigo seguir em frente.',
+      micro: 'O que aconteceu acabou, mas continua decidindo por você quem entra e quem não entra na sua vida.',
+      retrato: 'Uma traição ou um abandono ficou para trás, mas ainda pesa em cada nova tentativa.',
+    },
+  ],
+  familia: [
+    {
+      texto: 'Eu carrego a família nas costas e ninguém percebe.',
+      micro: 'Quem segura tudo raramente ouve a pergunta “e você, está bem?”.',
+      retrato: 'Você resolve, paga, organiza e segura as pontas de todo mundo, e quase ninguém percebe o peso.',
+    },
+    {
+      texto: 'Em casa, qualquer conversa vira briga.',
+      micro: 'Quando toda conversa vira briga, o assunto já não importa: o que está em jogo é outra coisa.',
+      retrato: 'Qualquer assunto vira discussão, e a casa que deveria ser descanso virou tensão.',
+    },
+    {
+      texto: 'Não consigo me entender com meu filho ou minha filha.',
+      micro: 'Você ama, se esforça, e mesmo assim parece que vocês falam línguas diferentes.',
+      retrato: 'Você ama seu filho, mas a convivência virou cobrança, porta batida e silêncio.',
+    },
+    {
+      texto: 'A relação com minha mãe ou meu pai me machuca até hoje.',
+      micro: 'Algumas feridas não ficam no passado: aparecem em cada ligação e em cada encontro de família.',
+      retrato: 'A relação com sua mãe ou seu pai ainda dói, e cada encontro reabre o que nunca foi resolvido.',
+    },
+  ],
 };
 
 /** Tela 8: o que mais pesa (consequência) e o que começar nos próximos sete dias (intenção). */
@@ -136,6 +185,8 @@ export const CONSEQUENCIAS: Record<Area, string[]> = {
   reconhecimento: ['Ganhar menos do que eu valho', 'Ver outros crescendo no meu lugar', 'Trabalhar demais e não ser lembrad{o|a}', 'Duvidar do meu próprio valor'],
   projetos: ['Ver o tempo passar e nada sair do papel', 'Sentir que desperdiço meu potencial', 'Recomeçar do zero toda vez', 'Me sentir para trás em relação aos outros'],
   recomeco: ['Me sentir perdid{o|a}, sem rumo', 'Medo de errar de novo', 'Viver no automático', 'Ver a vida passar e eu parad{o|a}'],
+  amor: ['O medo de ficar sozinh{o|a} de vez', 'Repetir a mesma história com outra pessoa', 'Viver uma relação sem carinho', 'Não conseguir mais confiar em ninguém'],
+  familia: ['Viver cansad{o|a} de carregar todo mundo', 'A casa sem paz', 'Ver a família se afastando', 'Repetir com meus filhos o que eu vivi'],
 };
 
 /** Como a consequência entra no texto: "o que mais pesa é ..." */
@@ -144,6 +195,8 @@ export const CONSEQUENCIA_FRASE: Record<Area, string[]> = {
   reconhecimento: ['ganhar menos do que você vale', 'ver outros crescendo no seu lugar', 'trabalhar demais e não ser lembrad{o|a}', 'duvidar do seu próprio valor'],
   projetos: ['ver o tempo passar e nada sair do papel', 'sentir que desperdiça seu potencial', 'recomeçar do zero toda vez', 'se sentir para trás em relação aos outros'],
   recomeco: ['se sentir perdid{o|a}, sem rumo', 'o medo de errar de novo', 'viver no automático', 'ver a vida passar e você parad{o|a}'],
+  amor: ['o medo de ficar sozinh{o|a} de vez', 'repetir a mesma história com outra pessoa', 'viver uma relação sem carinho', 'não conseguir mais confiar em ninguém'],
+  familia: ['viver cansad{o|a} de carregar todo mundo', 'viver numa casa sem paz', 'ver a família se afastando', 'repetir com os seus filhos o que você viveu'],
 };
 
 export type Chave = { nome: string; pratica: string };
@@ -266,6 +319,64 @@ export const INTENCOES: Record<Area, { texto: string; frase: string; chave: Chav
       },
     },
   ],
+  amor: [
+    {
+      texto: 'Dizer o que eu sinto',
+      frase: 'dizer com clareza o que você sente e o que você quer',
+      chave: {
+        nome: 'A Palavra',
+        pratica:
+          'Escolha uma coisa que você sente e nunca disse. Escreva em uma frase e diga em voz alta nesta semana, para quem importa ou para você mesm{o|a}. Depois, observe o que muda quando o que você sente deixa de ser segredo.',
+      },
+    },
+    {
+      texto: 'Enxergar o padrão',
+      frase: 'enxergar o padrão que se repete nos seus relacionamentos',
+      chave: {
+        nome: 'O Espelho',
+        pratica:
+          'Escreva as suas últimas relações e, ao lado de cada uma, como ela terminou. Circule o que se repete. Depois, observe qual parte desse padrão depende de você.',
+      },
+    },
+    {
+      texto: 'Fechar uma história',
+      frase: 'encerrar de verdade uma história que já acabou',
+      chave: {
+        nome: 'O Fim',
+        pratica:
+          'Escolha algo que ainda prende você a uma história que acabou: uma foto, uma conversa guardada, um hábito. Desfaça-se de uma coisa só nesta semana. Depois, observe o espaço que fica.',
+      },
+    },
+  ],
+  familia: [
+    {
+      texto: 'Dividir o peso',
+      frase: 'dividir o peso que você carrega sozinh{o|a}',
+      chave: {
+        nome: 'A Divisão',
+        pratica:
+          'Escolha uma tarefa da casa ou da família que sempre fica com você e peça, com dia e jeito combinados, que outra pessoa assuma. Depois, observe como é não carregar tudo.',
+      },
+    },
+    {
+      texto: 'Conversar sem brigar',
+      frase: 'ter uma conversa difícil sem que ela vire briga',
+      chave: {
+        nome: 'A Trégua',
+        pratica:
+          'Antes da próxima conversa difícil, combine uma regra: cada um fala até terminar, sem ser interrompido. Comece pela frase “eu quero entender o seu lado”. Depois, observe o tom da conversa.',
+      },
+    },
+    {
+      texto: 'Colocar um limite',
+      frase: 'colocar um limite com quem sempre passa dele',
+      chave: {
+        nome: 'O Limite',
+        pratica:
+          'Pense num pedido que você sempre atende sem querer. Prepare uma frase curta e gentil para dizer não, e use na próxima vez. Depois, observe o que sentiu ao se colocar.',
+      },
+    },
+  ],
 };
 
 export const CIVIS: { v: Civil; texto: string }[] = [
@@ -282,7 +393,7 @@ export const gen = (s: string, g?: Genero) => s.replace(/\{([^|}]*)\|([^}]*)\}/g
 
 /* ---------- Leitura compacta no link do checkout (sck) e no token de acesso ---------- */
 
-const AREA_COD: Record<Area, string> = { dinheiro: 'd', reconhecimento: 'r', projetos: 'p', recomeco: 'n' };
+const AREA_COD: Record<Area, string> = { dinheiro: 'd', reconhecimento: 'r', projetos: 'p', recomeco: 'n', amor: 'a', familia: 'f' };
 const COD_AREA = Object.fromEntries(Object.entries(AREA_COD).map(([k, v]) => [v, k])) as Record<string, Area>;
 
 /** "cdn_MARINA-SILVA_05041990-fr2r131": nome normalizado, data, gênero, estado civil, área, cena, consequência, intenção. */
@@ -300,7 +411,7 @@ export function codificar(r: Respostas): string {
 }
 
 export function decodificar(s: string | null | undefined): Respostas | null {
-  const m = /cdn_([A-Z-]+)_(\d{2})(\d{2})(\d{4})-([fm])([1-4])([drpn])(\d)(\d)(\d)([0-3])?/i.exec(String(s ?? ''));
+  const m = /cdn_([A-Z-]+)_(\d{2})(\d{2})(\d{4})-([fm])([1-4])([drpnaf])(\d)(\d)(\d)([0-3])?/i.exec(String(s ?? ''));
   if (!m) return null;
   const area = COD_AREA[m[7].toLowerCase()];
   const r: Respostas = {

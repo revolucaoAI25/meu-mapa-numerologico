@@ -137,7 +137,7 @@ export function Faiscas({ n = 22 }: { n?: number }) {
   );
 }
 
-export function IconeArea({ tipo, className = '' }: { tipo: 'moedas' | 'estrela' | 'foguete' | 'ciclo'; className?: string }) {
+export function IconeArea({ tipo, className = '' }: { tipo: 'moedas' | 'estrela' | 'foguete' | 'ciclo' | 'coracao' | 'casa' | 'maleta'; className?: string }) {
   const p = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden>
@@ -156,6 +156,20 @@ export function IconeArea({ tipo, className = '' }: { tipo: 'moedas' | 'estrela'
           <path d="M18.5 5.5c4.2-1 7.6-.8 8 .1.9 1.1-.2 4.6-1.5 7.9-1.6 4-5.5 7.3-9 9.2l-6.2-6.2c1.9-3.5 5.2-7.4 8.7-11z" />
           <circle cx="20.5" cy="11.5" r="2.2" />
           <path d="M9.8 16.5l-4.3.6 3-4.2 5.2-.3M15.5 22.2l-.6 4.3 4.2-3 .3-5.2M8.5 21.5c-1.6 1.2-2.4 3.4-2.5 5 1.6-.1 3.8-.9 5-2.5" />
+        </g>
+      )}
+      {tipo === 'coracao' && <path {...p} d="M16 26.5S5 19.8 5 12.4C5 8.9 7.6 6.5 10.6 6.5c2.3 0 4.1 1.3 5.4 3.2 1.3-1.9 3.1-3.2 5.4-3.2 3 0 5.6 2.4 5.6 5.9 0 7.4-11 14.1-11 14.1z" />}
+      {tipo === 'casa' && (
+        <g {...p}>
+          <path d="M5 15.5L16 6l11 9.5" />
+          <path d="M8 13v13h16V13" />
+          <path d="M13.5 26v-6.5h5V26" />
+        </g>
+      )}
+      {tipo === 'maleta' && (
+        <g {...p}>
+          <rect x="4.5" y="10" width="23" height="15" rx="2.5" />
+          <path d="M12 10V7.5c0-1 .8-1.8 1.8-1.8h4.4c1 0 1.8.8 1.8 1.8V10M4.5 16.5h23M14 16.5v2.5h4v-2.5" />
         </g>
       )}
       {tipo === 'ciclo' && (
