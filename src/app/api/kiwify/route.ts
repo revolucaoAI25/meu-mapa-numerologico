@@ -17,7 +17,8 @@ const str = (o: Obj, ...k: string[]): string => {
 
 /** A Kiwify assina o corpo com HMAC-SHA1 usando o token do webhook (?signature=…). */
 function assinaturaOk(raw: string, sig: string | null): boolean {
-  const tokens = (process.env.KIWIFY_WEBHOOK_TOKEN ?? '').split(/[\s,;]+/).filter(Boolean);
+  // KIWIFY_WEBHOOK_TOKEN: produtos da V1 · KIWIFY_WEBHOOK_TOKEN_V2: produto da V2 (qualquer um dos dois vale).
+  const tokens = `${process.env.KIWIFY_WEBHOOK_TOKEN ?? ''},${process.env.KIWIFY_WEBHOOK_TOKEN_V2 ?? ''}`.split(/[\s,;]+/).filter(Boolean);
   if (!tokens.length) return true; // sem token configurado: aceita (configure em produção)
   if (!sig) return false;
   return tokens.some((t) => {
