@@ -2,13 +2,19 @@
 import { createHmac, timingSafeEqual } from 'crypto';
 import { marca, preco } from '@/config/oferta';
 import { decodificar } from '@/lib/quiz';
+import { PRODUTO_V2 } from '@/lib/v2';
 
 export const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
 const segredo = () => process.env.ENTREGA_SECRET || '';
 
 /** e: e-mail · n: nome · o: pedido · b: complementos comprados · r: leitura (código cdn_… do quiz) */
 /** ed = link de correção liberado no painel: reabre o formulário e a nova leitura substitui a anterior. */
-export type Acesso = { e: string; n?: string; o?: string; b?: string[]; r?: string; ed?: 1 };
+/** v = 2: comprou o produto da V2 (Meu Mapa Numerológico Completo). */
+export type Acesso = { e: string; n?: string; o?: string; b?: string[]; r?: string; ed?: 1; v?: 2 };
+
+/** Produto principal da V2 na Kiwify: o nome tem "Completo". */
+export const ehProdutoV2 = (nomeProduto: string | null | undefined) => /completo/i.test(String(nomeProduto || ''));
+export const nomeDoProduto = (a: Pick<Acesso, 'v'>) => (a.v === 2 ? PRODUTO_V2 : marca.produto);
 
 export const BUMP_IDS = preco.bumps.map((b) => b.id);
 
@@ -111,7 +117,7 @@ export async function enviarMapa(a: Acesso, chave?: string) {
     (a.r ? botao(linkPdf(t), 'Baixar meu PDF', true) : '') +
     `<tr><td style="padding-top:22px;font-size:15px;line-height:1.6;color:${K.marfim}"><b style="color:${K.ouro}">Por onde começar:</b> leia “Seu mapa em uma página” e, amanhã, abra a primeira das suas <b>7 Chaves</b>. São cinco minutos por dia.</td></tr>` +
     (a.r ? '' : `<tr><td style="padding-top:14px;font-size:14px;line-height:1.55;color:${K.malva}">Ao abrir o link, confirme seu nome completo de nascimento e sua data: o mapa é calculado na hora.</td></tr>`);
-  return enviar(a.e, `${p ? `${p}, seu` : 'Seu'} mapa numerológico está pronto ✦`, moldura(`${p ? `${p}, seu` : 'Seu'} mapa está pronto`, `<b>${esc(marca.produto)}</b> + Ritual das 7 Chaves, Bússola do Ano Pessoal e Carta do Meu Nome.`, miolo), chave);
+  return enviar(a.e, `${p ? `${p}, seu` : 'Seu'} mapa numerológico está pronto ✦`, moldura(`${p ? `${p}, seu` : 'Seu'} mapa está pronto`, `<b>${esc(nomeDoProduto(a))}</b> + Ritual das 7 Chaves, Bússola do Ano Pessoal e Carta do Meu Nome.`, miolo), chave);
 }
 
 /** Complemento aprovado (a Kiwify registra como compra à parte). */

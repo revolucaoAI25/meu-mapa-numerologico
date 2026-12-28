@@ -1,5 +1,5 @@
 'use client';
-import { produtoDaArea } from '@/lib/v2';
+import { PRODUTO_V2, produtoDaArea } from '@/lib/v2';
 
 import { useEffect, useMemo, useState } from 'react';
 import { BookOpen, Check, Download, Image as ImageIcon, KeyRound, Smartphone } from 'lucide-react';
@@ -137,7 +137,7 @@ export function FormLeitura({ nomeInicial = '', onPronto }: { nomeInicial?: stri
 
 /* ---------- Mapa completo ---------- */
 
-export function MapaView({ r, bumps = [], token, avisoBumps = false }: { r: Respostas; bumps?: string[]; token?: string; avisoBumps?: boolean }) {
+export function MapaView({ r, bumps = [], token, avisoBumps = false, v }: { r: Respostas; bumps?: string[]; token?: string; avisoBumps?: boolean; v?: 2 }) {
   const mc = useMemo(() => mapaCompleto(r), [r]);
   const ni = useMemo(() => nomeIdeal(r), [r]);
   const codigo = useMemo(() => codificar(r), [r]);
@@ -155,7 +155,7 @@ export function MapaView({ r, bumps = [], token, avisoBumps = false }: { r: Resp
     setFeitas(novo);
     gravar(chaveLocal, novo);
   };
-  const q = token ? `t=${encodeURIComponent(token)}` : `r=${encodeURIComponent(codigo)}`;
+  const q = token ? `t=${encodeURIComponent(token)}` : `r=${encodeURIComponent(codigo)}${v === 2 ? '&v=2' : ''}`;
   const [C, E, M, P, A] = mc.resumo;
   const temCompat = bumps.includes('compatibilidade');
   const temCalendario = bumps.includes('calendario');
@@ -170,7 +170,7 @@ export function MapaView({ r, bumps = [], token, avisoBumps = false }: { r: Resp
       {/* Topo */}
       <section className="cascata pt-6 text-center">
         <Selo className="mx-auto h-16 w-16" animado />
-        <p className="rotulo mt-4">{produtoDaArea(r.area, marca.produto)}</p>
+        <p className="rotulo mt-4">{v === 2 ? PRODUTO_V2 : produtoDaArea(r.area, marca.produto)}</p>
         <h1 className="titulo mt-3">
           Seu mapa está pronto, <span className="ouro-texto">{mc.primeiro}</span>
         </h1>

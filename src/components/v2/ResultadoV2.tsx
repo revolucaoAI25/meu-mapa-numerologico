@@ -421,6 +421,11 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
     }
     track('InitiateCheckout', { content_name: PRODUTO_V2, value: preco.principal, currency: 'BRL' });
     etapaFunil('checkout');
+    try {
+      localStorage.setItem('cdn:v2', String(Date.now()));
+    } catch {
+      /* ignore */
+    }
     window.location.href = comLeitura(destinoCheckout(base, e.currentTarget.href), codificar(r));
   };
   const href = base ? comLeitura(base, codificar(r)) : '#preco';

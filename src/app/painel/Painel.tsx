@@ -174,7 +174,7 @@ function ClienteCard({ c, onMudou }: { c: Cliente; onMudou: () => void }) {
         {c.pedidos.map((p) => (
           <li key={p.pedido + p.tipo} className="flex flex-wrap items-center justify-between gap-2 py-2">
             <span className="text-marfim">
-              {NOME_TIPO[p.tipo] || p.produto} <span className="text-malva">· {dataBr(p.criado_em)}</span>
+              {(p.tipo === 'principal' && p.produto) || NOME_TIPO[p.tipo] || p.produto} <span className="text-malva">· {dataBr(p.criado_em)}</span>
             </span>
             <span className="flex items-center gap-2">
               {p.valor_centavos ? <span className="text-malva">{reais(p.valor_centavos)}</span> : null}

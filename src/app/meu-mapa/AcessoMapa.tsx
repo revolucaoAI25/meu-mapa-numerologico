@@ -5,7 +5,7 @@ import { FormLeitura, MapaView } from '@/components/MapaView';
 import { codificar, decodificar, type Respostas } from '@/lib/quiz';
 
 /** Mapa do comprador. Se o pedido chegou sem a leitura, pede nome e data (ou usa a leitura salva neste aparelho). */
-export function AcessoMapa({ r, nome, bumps, token, editar = false }: { r: Respostas | null; nome: string; bumps: string[]; token: string; editar?: boolean }) {
+export function AcessoMapa({ r, nome, bumps, token, editar = false, v }: { r: Respostas | null; nome: string; bumps: string[]; token: string; editar?: boolean; v?: 2 }) {
   const [resp, setResp] = useState<Respostas | null>(r);
   const [pronto, setPronto] = useState(!!r);
   const [tok, setTok] = useState(token);
@@ -63,5 +63,5 @@ export function AcessoMapa({ r, nome, bumps, token, editar = false }: { r: Respo
       </div>
     );
   // Com token: o PDF sai pelo token se o pedido trouxe a leitura; senão, pelo código calculado aqui.
-  return <MapaView r={resp} bumps={bumps} token={r || salvo ? tok : undefined} />;
+  return <MapaView r={resp} bumps={bumps} token={r || salvo ? tok : undefined} v={v} />;
 }

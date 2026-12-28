@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from 'crypto';
-import { bumpDoProduto, enviarBump, enviarMapa, leituraDoPedido } from '@/lib/entrega';
+import { bumpDoProduto, ehProdutoV2, enviarBump, enviarMapa, leituraDoPedido } from '@/lib/entrega';
 import { sendUtmifyOrder } from '@/lib/utmify';
 import { salvarPedido } from '@/lib/server/db';
 
@@ -125,7 +125,7 @@ export async function POST(req: Request) {
   }
 
   const leitura = leituraDoPedido(obj(o, 'TrackingParameters', 'tracking_parameters'));
-  const r = await enviarMapa({ e: email, n: nome, o: pedido, r: leitura }, pedido ? `kiwify-${pedido}` : undefined);
+  const r = await enviarMapa({ e: email, n: nome, o: pedido, r: leitura, v: ehProdutoV2(nomeProduto) ? 2 : undefined }, pedido ? `kiwify-${pedido}` : undefined);
   log(r.ok ? `mapa ${leitura ? 'com leitura' : 'sem leitura (pede nome e data no link)'} · e-mail enviado` : `mapa · ${r.erro}`);
   await salvarPedido({ ...registro, status: 'pago', email_ok: r.ok, email_erro: r.ok ? null : r.erro ?? null }).catch(() => {});
   // 500 faz a Kiwify tentar de novo mais tarde se o envio falhar.

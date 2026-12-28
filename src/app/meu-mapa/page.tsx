@@ -31,7 +31,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
   }
   return (
     <main className="wrap">
-      <AcessoMapa r={decodificar(tudo.r)} nome={tudo.n || ''} bumps={tudo.b || []} token={token} />
+      <AcessoMapa r={decodificar(tudo.r)} nome={tudo.n || ''} bumps={tudo.b || []} token={token} v={tudo.v} />
     </main>
   );
 }

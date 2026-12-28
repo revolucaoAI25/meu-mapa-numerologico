@@ -49,9 +49,13 @@ export function Obrigado() {
   const [pronto, setPronto] = useState(false);
   const [confirmado, setConfirmado] = useState(false);
   const [corrigir, setCorrigir] = useState(false);
+  const [v2, setV2] = useState(false);
   useEffect(() => {
     try {
       const url = new URL(location.href);
+      // Produto da V2: ?v=2 na página de obrigado da Kiwify ou a marca gravada no clique do checkout da V2 (vale 3 horas).
+      const marcaV2 = Number(localStorage.getItem('cdn:v2') || 0);
+      setV2(url.searchParams.get('v') === '2' || Date.now() - marcaV2 < 3 * 3600e3);
       const doLink = decodificar(url.searchParams.get('sck') || url.searchParams.get('r'));
       const salvo = JSON.parse(localStorage.getItem('cdn:leitura') || 'null');
       const dec = decodificar(salvo?.codigo);
@@ -119,5 +123,5 @@ export function Obrigado() {
       </div>
     );
 
-  return <MapaView r={r} avisoBumps />;
+  return <MapaView r={r} avisoBumps v={v2 ? 2 : undefined} />;
 }

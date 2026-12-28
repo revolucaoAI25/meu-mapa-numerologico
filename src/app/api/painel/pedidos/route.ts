@@ -1,10 +1,10 @@
-import { BUMP_IDS, criarToken, enviarMapa, linkMapa } from '@/lib/entrega';
+import { BUMP_IDS, criarToken, ehProdutoV2, enviarMapa, linkMapa } from '@/lib/entrega';
 import { dbOn, rest, type Pedido } from '@/lib/server/db';
 import { ehAdmin, json } from '@/lib/server/painel';
 
 export const runtime = 'nodejs';
 
-type Cliente = { email: string; nome: string | null; leitura: string | null; bumps: string[]; pedidos: Pedido[]; ultimo: string; link: string | null; linkEditar: string | null; principal: boolean; estornado: boolean };
+type Cliente = { email: string; nome: string | null; leitura: string | null; bumps: string[]; v?: 2; pedidos: Pedido[]; ultimo: string; link: string | null; linkEditar: string | null; principal: boolean; estornado: boolean };
 
 /** Junta os pedidos de um e-mail: um link só, com a leitura e todos os complementos pagos. */
 function agrupar(pedidos: Pedido[]): Cliente[] {
@@ -15,12 +15,13 @@ function agrupar(pedidos: Pedido[]): Cliente[] {
     const bumps = [...new Set(pagos.map((p) => p.tipo).filter((t) => BUMP_IDS.includes(t)))];
     const leitura = ps.find((p) => p.tipo === 'principal' && p.leitura)?.leitura || ps.find((p) => p.leitura)?.leitura || null;
     const nome = ps.find((p) => p.nome)?.nome || null;
+    const v = pagos.some((p) => p.tipo === 'principal' && ehProdutoV2(p.produto)) ? (2 as const) : undefined;
     let link: string | null = null;
     let linkEditar: string | null = null;
     try {
-      link = linkMapa(criarToken({ e: email, n: nome || undefined, r: leitura || undefined, b: bumps, o: ps[0]?.pedido }));
+      link = linkMapa(criarToken({ e: email, n: nome || undefined, r: leitura || undefined, b: bumps, o: ps[0]?.pedido, v }));
       // Link de correção: reabre o formulário de nome e data; a nova leitura substitui a antiga.
-      linkEditar = linkMapa(criarToken({ e: email, n: nome || undefined, b: bumps, o: ps[0]?.pedido, ed: 1 }));
+      linkEditar = linkMapa(criarToken({ e: email, n: nome || undefined, b: bumps, o: ps[0]?.pedido, ed: 1, v }));
     } catch {
       link = null;
     }
@@ -29,6 +30,7 @@ function agrupar(pedidos: Pedido[]): Cliente[] {
       nome,
       leitura,
       bumps,
+      v,
       pedidos: ps,
       ultimo: ps.map((p) => p.criado_em).sort().pop() || '',
       link,
@@ -70,6 +72,6 @@ export async function POST(req: Request) {
     if (!up.ok) return json({ erro: up.erro }, 500);
     destino = em;
   } else if (acao !== 'reenviar') return json({ erro: 'ação' }, 400);
-  const r = await enviarMapa({ e: destino, n: c.nome || undefined, r: c.leitura || undefined, b: c.bumps, o: c.pedidos[0]?.pedido });
+  const r = await enviarMapa({ e: destino, n: c.nome || undefined, r: c.leitura || undefined, b: c.bumps, o: c.pedidos[0]?.pedido, v: c.v });
   return json({ ok: r.ok, erro: r.erro, email: destino });
 }
