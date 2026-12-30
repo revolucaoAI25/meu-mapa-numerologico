@@ -50,12 +50,12 @@ export const PADRAO_CONTINUA: Record<Area, string> = {
 
 /** Linha abaixo do nome do produto. */
 export const SUBTITULO_V2: Record<Area, string> = {
-  dinheiro: 'o que o seu nome revela sobre o seu dinheiro, e como destravar',
-  reconhecimento: 'o que o seu nome revela sobre o seu trabalho, e como destravar',
-  projetos: 'o que o seu nome revela sobre o seu trabalho, e como destravar',
-  recomeco: 'o que o seu nome revela sobre o seu próximo caminho, e como destravar',
-  amor: 'o que o seu nome revela sobre o seu amor, e como destravar',
-  familia: 'o que o seu nome revela sobre a sua família, e como destravar',
+  dinheiro: 'o que o seu nome e a sua data revelam sobre o seu dinheiro, e como destravar',
+  reconhecimento: 'o que o seu nome e a sua data revelam sobre o seu trabalho, e como destravar',
+  projetos: 'o que o seu nome e a sua data revelam sobre o seu trabalho, e como destravar',
+  recomeco: 'o que o seu nome e a sua data revelam sobre o seu próximo caminho, e como destravar',
+  amor: 'o que o seu nome e a sua data revelam sobre o seu amor, e como destravar',
+  familia: 'o que o seu nome e a sua data revelam sobre a sua família, e como destravar',
 };
 
 /** "Um capítulo inteiro sobre ___" */

@@ -558,9 +558,9 @@ export function Resultado({ r, onVoltar }: { r: Respostas; onVoltar?: () => void
           <h2 className="mt-2 font-serif text-[32px] leading-[1.1] text-marfim">
             Meu Mapa Numerológico <span className="ouro-texto">Completo</span>
           </h2>
-          <p className="mt-1 font-serif text-[16px] italic text-ouro-claro">{SUBTITULO_V2[r.area]}</p>
+          <p className="mt-1 font-serif text-[16px] italic text-ouro-claro">{SUBTITULO_V2[r.area]} em {mc.anoRef}</p>
           <p className="mx-auto mt-3 max-w-[340px] text-[15.5px] leading-snug text-marfim/80">
-            Feito com o seu nome completo e a sua data de nascimento, ele mostra <b className="text-marfim">o que trava {TRAVA_OBJ[r.area]} e como destravar</b>, um bloqueio de cada vez.
+            O seu <b className="text-marfim">nome</b> mostra o que trava {TRAVA_OBJ[r.area]}. A sua <b className="text-marfim">data</b> mostra o seu caminho e os meses certos de agir em {mc.anoRef}. O mapa junta os dois e mostra <b className="text-marfim">{d.bloqueios.length === 1 ? 'como destravar o seu bloqueio' : `como destravar cada um dos seus ${d.bloqueios.length} bloqueios`}</b>.
           </p>
           <div className="relative mt-7">
             <div className="pointer-events-none absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ouro/25 blur-3xl" />
