@@ -369,7 +369,7 @@ function Abertura({ onEscolher }: { onEscolher: (c: CaminhoV2) => void }) {
             <span className="ouro-texto italic whitespace-nowrap">data de nascimento</span>
           </h1>
           <p className="mt-3 font-serif text-[20px] leading-snug text-marfim/90">
-            e os <span className="text-alerta">bloqueios</span> que estão travando o seu dinheiro, o seu amor e a sua família.
+            e os <span className="text-alerta">bloqueios</span> que estão travando a sua vida.
           </p>
           <div className="mx-auto mt-5 flex max-w-[340px] flex-wrap items-center justify-center gap-1.5 text-[12.5px]">
             {CAMINHO_IDS_V2.map((id) => (
