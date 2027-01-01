@@ -55,6 +55,16 @@ export function FunilV2() {
   useEffect(() => {
     etapaFunil('abertura');
     try {
+      // Link com ?novo: começa do zero neste aparelho (ex.: fazer o mapa de outra pessoa).
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('novo')) {
+        localStorage.removeItem(CHAVE);
+        localStorage.removeItem(CHAVE_LEITURA);
+        sessionStorage.removeItem('cdn_saida');
+        url.searchParams.delete('novo');
+        window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+        return;
+      }
       const salvo = JSON.parse(localStorage.getItem(CHAVE) || 'null');
       if (salvo?.r && salvo?.tela === 'resultado' && completo(salvo.r)) {
         setR(salvo.r);
